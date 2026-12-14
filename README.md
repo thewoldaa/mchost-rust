@@ -7,7 +7,7 @@ operated entirely from the CLI (SSH-friendly).
 Players install nothing: stock **Minecraft Java 26.1.2** and join by the
 server IP. The `mchost-core` mod lives only on the server.
 
-> Beta `0.0.15`. Everything is pinned: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.16`. Everything is pinned: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Design rationale: [ARCHITECTURE.md](ARCHITECTURE.md).
 > This page is English (the project's primary language); the web panel and
 > the Android app let each user switch between English and Bahasa Indonesia.
@@ -77,6 +77,34 @@ metaspace/direct/code-cache, measured ~472 MB idle), `512M` (view 3 / sim 2),
 trade-offs: `src/profile.rs`. Measured idle RSS on a 512M heap is ~499–501 MB;
 under player load RSS approaches heap + ~300 MB of non-heap — pick the
 smallest profile that stays smooth on `/mchost perf`.
+
+## Docker (VPS / cloud / Armbian)
+
+```sh
+git clone https://github.com/thewoldaa/mchost-rust && cd mchost-rust
+docker compose up -d            # pulls ghcr.io/thewoldaa/mchost-panel:beta-0.0.16
+docker compose logs -f          # copy the panel URL (with token) and open it
+```
+
+Or plain docker:
+
+```sh
+docker volume create mchost-data
+docker run -d --name mchost --restart unless-stopped \
+  -p 8787:8787 -p 25565:25565 -v mchost-data:/data \
+  ghcr.io/thewoldaa/mchost-panel:beta-0.0.16
+docker logs mchost              # panel URL with token, printed at startup
+```
+
+The image is multi-arch (`linux/amd64` + `linux/arm64` — x86 VPSes,
+Raspberry Pi / Armbian boards). Inside, `mchost ui` serves the panel on
+`8787` (token-protected; keep it behind a firewall or an HTTPS reverse
+proxy for public use) and players join on `25565`. First start: open the
+panel and press **Install instance** — Minecraft, Fabric and the mod
+download into the `/data` volume and survive restarts. Set the container
+memory limit at least ~1G above the JVM heap profile you pick in the
+panel (compose example: `mem_limit: 3g` for a 1G/2G heap). Building from
+source instead of pulling: `docker compose up -d --build`.
 
 ## Install as a Windows app
 
@@ -202,7 +230,7 @@ Then `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.04.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) builds
 Rust (Windows+Linux), the Fabric mod, and the Android APK on every push.
-Each beta ships as a **tag `beta-0.0.15`** + GitHub Release (Windows and
+Each beta ships as a **tag `beta-0.0.16`** + GitHub Release (Windows and
 Linux binaries, mod jar, APK). Trouble? Check out the previous tag or
 grab binaries from the older Release — rollback means rolling back
 *mchost code*, not downgrading Minecraft (a 26.1.2 world format cannot

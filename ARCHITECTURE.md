@@ -156,9 +156,13 @@ see the reveal) is the remaining manual check.
 - GitHub is the source of truth: `main` always builds in CI
   (`.github/workflows/build.yml`: Rust Windows+Linux, Fabric mod,
   Android APK).
-- Each beta is a `beta-0.0.15`-style tag + GitHub Release with the
-  `mchost` binaries (Windows/Linux), `mchost-core-*.jar`, and
-  `mchost-panel.apk`.
+- Each beta is a `beta-0.0.16`-style tag + GitHub Release with the
+  `mchost` binaries (Windows/Linux), `mchost-core-*.jar`,
+  `mchost-panel.apk`, and the multi-arch Docker image
+  `ghcr.io/thewoldaa/mchost-panel:<tag>` (amd64+arm64, built by CI with a
+  smoke-run of the panel; the in-container panel binds 0.0.0.0 behind
+  the container port publish, token-protected, while bare-metal
+  defaults stay 127.0.0.1).
 - Rollback = check out the previous tag / use binaries from the older
   Release. Rolling back *mchost code* is safe; downgrading a 26.1.2
   world to an older format is not. Back up first (`mchost backup`).

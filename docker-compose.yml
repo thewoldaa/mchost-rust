@@ -1,0 +1,28 @@
+# One-command mchost on any Docker host (Ubuntu VPS, Armbian SBC, cloud VM):
+#   docker compose up -d --build     # build locally, or:
+#   docker compose up -d             # pull the GHCR image (tag below)
+# Then: docker compose logs -f   -> copy the panel URL (with token) and open it.
+# In the panel: "Install instance" (or it is already installed if /data has one).
+
+services:
+  mchost:
+    build: .
+    image: ghcr.io/thewoldaa/mchost-panel:beta-0.0.16
+    container_name: mchost
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      # Web panel (token-protected). Put it behind a firewall or an HTTPS
+      # reverse proxy before exposing it to the whole internet.
+      - "${MCHOST_PANEL_PORT:-8787}:8787"
+      # Minecraft Java (stock client, join by this host's IP/domain)
+      - "25565:25565"
+    volumes:
+      - mchost-data:/data
+    # Container ceiling: keep at least ~1G above the JVM heap profile you
+    # pick in the panel (384M/512M/1G/2G), e.g. profile 1G -> mem_limit 2g..3g.
+    mem_limit: 3g
+
+volumes:
+  mchost-data:

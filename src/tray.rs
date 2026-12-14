@@ -25,7 +25,7 @@ pub fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
     {
         eprintln!("mchost tray is Windows-only; running the regular web panel in the foreground.");
         eprintln!("On Linux, run it in the background with systemd (see README) or tmux/screen.");
-        crate::ui::serve(dir, port, open)
+        crate::ui::serve(dir, port, "127.0.0.1", open)
     }
 }
 
@@ -357,7 +357,7 @@ mod tray_win {
     }
 
     pub fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
-        let handle = ui::spawn(dir, port)?;
+        let handle = ui::spawn(dir, port, "127.0.0.1")?;
         let url = handle.url.clone();
         let _ = CTX.set(TrayCtx { url, handle });
 

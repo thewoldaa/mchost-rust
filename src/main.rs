@@ -21,7 +21,7 @@ use util::Result;
 /// to a small 512MB-1GB VPS. Players only need stock Minecraft Java 26.1.2
 /// and join by the server IP — the mchost mod lives only on the server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.15-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.16-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
@@ -151,6 +151,9 @@ enum Commands {
         /// Local web panel port (default 8787)
         #[arg(long, default_value_t = 8787)]
         port: u16,
+        /// Bind address for the panel (default 127.0.0.1; Docker sets 0.0.0.0 inside the container)
+        #[arg(long, default_value = "127.0.0.1")]
+        bind: String,
         /// Automatically open the browser to the panel
         #[arg(long)]
         open: bool,
@@ -220,7 +223,7 @@ fn no_args_experience() -> Result<()> {
         match line.trim() {
             "" | "1" => {
                 println!("Opening the web panel in your browser... (Ctrl+C to close the panel)");
-                ui::serve(&dir, 8787, true)?;
+                ui::serve(&dir, 8787, "127.0.0.1", true)?;
             }
             "2" => {
                 app_install::install_app(&dir)?;
@@ -342,6 +345,7 @@ fn main() -> Result<()> {
         Commands::Ui {
             dir,
             port,
+            bind,
             open,
             tray,
             hidden: _,
@@ -349,7 +353,7 @@ fn main() -> Result<()> {
             if tray {
                 tray::run(&util::resolve_dir(dir), port, open)?
             } else {
-                ui::serve(&util::resolve_dir(dir), port, open)?
+                ui::serve(&util::resolve_dir(dir), port, &bind, open)?
             }
         }
         Commands::InstallApp { dir } => app_install::install_app(&util::resolve_dir(dir))?,

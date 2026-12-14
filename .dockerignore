@@ -1,0 +1,13 @@
+.git
+target
+instances
+backups
+dist
+android/app/build
+android/.gradle
+mods/mchost-core/build
+mods/mchost-core/.gradle
+mods/mchost-core/run
+__pycache__
+*.log
+*.patch

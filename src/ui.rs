@@ -1538,13 +1538,15 @@ pub struct UiHandle {
     pub state: Arc<State>,
 }
 
-/// Nyalakan server HTTP panel di thread latar. Dipakai `serve` (CLI) dan tray.
-pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
+/// Start the panel HTTP server on a background thread. Used by `serve` (CLI) and tray.
+/// `bind` defaults to 127.0.0.1; Docker passes 0.0.0.0 inside the container.
+pub fn spawn(dir: &Path, port: u16, bind: &str) -> Result<UiHandle> {
     let token = util::verification_token();
-    let listener = TcpListener::bind(("127.0.0.1", port)).map_err(|e| {
-        format!("failed to bind 127.0.0.1:{port} ({e}); the port may be used by another app")
+    let listener = TcpListener::bind((bind, port)).map_err(|e| {
+        format!("failed to bind {bind}:{port} ({e}); the port may be used by another app")
     })?;
-    let url = format!("http://127.0.0.1:{port}/?t={token}");
+    let display_host = if bind == "0.0.0.0" { "127.0.0.1" } else { bind };
+    let url = format!("http://{display_host}:{port}/?t={token}");
     let state = Arc::new(State {
         dir: dir.to_path_buf(),
         token,
@@ -1568,16 +1570,16 @@ pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
 
 /// Jalankan panel web lokal di foreground. Ctrl+C menghentikan panel
 /// (stop server dulu dari panel agar tidak yatim).
-pub fn serve(dir: &Path, port: u16, open: bool) -> Result<()> {
+pub fn serve(dir: &Path, port: u16, bind: &str, open: bool) -> Result<()> {
     util::require_java().ok();
-    let handle = spawn(dir, port)?;
+    let handle = spawn(dir, port, bind)?;
     println!("mchost UI (local web, 127.0.0.1 only):");
     println!("  {}", handle.url);
     println!("instance : {}", dir.display());
     println!(
         "Note: this panel can only be opened from this machine via the URL above (per-session token)."
     );
-    println!("Jangan teruskan port panel ini ke internet. Hentikan dengan Ctrl+C setelah server stopped from the panel.");
+    println!("Do not forward this panel port to the internet. Stop it with Ctrl+C after stopping the server from the panel.");
     if open {
         open_panel(&handle.url);
     }
