@@ -475,11 +475,13 @@ pub(crate) fn open_panel(url: &str) {
     }
 }
 
+#[cfg_attr(not(windows), expect(dead_code, reason = "dipakai mode tray Windows"))]
 pub(crate) fn is_running(state: &State) -> bool {
     reap(state)
 }
 
 /// Mulai server bila berhenti, stop bila jalan. Dipakai menu tray.
+#[cfg_attr(not(windows), expect(dead_code, reason = "dipakai mode tray Windows"))]
 pub(crate) fn toggle_managed(state: &State) -> String {
     if reap(state) {
         stop_server(state).unwrap_or_else(|e| e)
@@ -490,6 +492,7 @@ pub(crate) fn toggle_managed(state: &State) -> String {
 
 pub struct UiHandle {
     pub url: String,
+    #[cfg_attr(not(windows), expect(dead_code, reason = "state dipakai mode tray Windows"))]
     pub state: Arc<State>,
 }
 
