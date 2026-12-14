@@ -55,7 +55,9 @@ jobs:
           java-version: '25'
       - name: build mchost-core
         working-directory: mods/mchost-core
-        run: ./gradlew build --console=plain
+        run: |
+          chmod +x gradlew
+          ./gradlew build --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: mchost-core-jar
