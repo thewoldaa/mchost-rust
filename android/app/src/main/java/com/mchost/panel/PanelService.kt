@@ -61,11 +61,11 @@ class PanelService : Service() {
         val builder = Notification.Builder(this, CHANNEL_ID)
         return builder
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("mchost panel aktif")
-            .setContentText("Server dikelola dari aplikasi ini — ketuk untuk membuka panel")
+            .setContentTitle(getString(R.string.notif_title))
+            .setContentText(getString(R.string.notif_text))
             .setOngoing(true)
             .setContentIntent(openIntent)
-            .addAction(Notification.Action.Builder(null, "Stop server", stopIntent).build())
+            .addAction(Notification.Action.Builder(null, getString(R.string.notif_stop), stopIntent).build())
             .build()
     }
 

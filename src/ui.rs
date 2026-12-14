@@ -1,19 +1,19 @@
-//! Panel kontrol web lokal (`mchost ui`).
+//! Local web control panel (`mchost ui`).
 //!
-//! Server HTTP mini di atas `std::net::TcpListener`, bind HANYA ke
-//! 127.0.0.1 (tidak pernah ke jaringan luar). Satu halaman HTML embedded
-//! (`src/ui.html`) + API JSON bertoken per-sesi:
-//!   GET  /              halaman panel
-//!   GET  /api/status    status instance + alamat pemain (IP utuh di API,
-//!                       halaman menyamarkannya secara default)
-//!   GET  /api/logs?n=   ekor log server yang dikelola panel ini
-//!   POST /api/start     mulai proses Minecraft (dikelola panel ini)
-//!   POST /api/stop      kirim `stop` sopan ke proses tsb
-//!   POST /api/console   {"cmd": "..."} satu baris perintah ke konsol server
+//! A mini HTTP server on `std::net::TcpListener`, bound ONLY to 127.0.0.1
+//! (never to an outside network). One embedded HTML page (`src/ui.html`)
+//! plus a per-session token JSON API:
+//!   GET  /              panel page
+//!   GET  /api/status    instance status + player address (full IP in the API,
+//!                       the page masks it by default)
+//!   GET  /api/logs?n=   tail of the log of the server managed by this panel
+//!   POST /api/start     start the Minecraft process (managed by this panel)
+//!   POST /api/stop      send a polite `stop` to that process
+//!   POST /api/console   {"cmd": "..."} one command line to the server console
 //!
-//! Panel ini tidak mengambil alih `mchost run` yang berjalan di terminal
-//! lain; keduanya bisa hidup berdampingan (dua proses Java berbeda tidak
-//! akan bentrok selama port Minecraft-nya beda instance).
+//! This panel does not take over a `mchost run` running in another terminal;
+//! the two can coexist (two different Java processes only clash if their
+//! Minecraft ports collide within the same instance).
 
 use std::collections::{HashSet, VecDeque};
 use std::io::{BufRead, BufReader, Read, Write};
@@ -164,11 +164,11 @@ pub(crate) fn activity_log(dir: &Path, msg: &str) {
 
 fn start_server(state: &State) -> std::result::Result<String, String> {
     if reap(state) {
-        return Ok("server sudah berjalan (dikelola panel)".to_string());
+        return Ok("server already running (managed by this panel)".to_string());
     }
     let jar = find_launch_jar(&state.dir).ok_or_else(|| {
         format!(
-            "{} belum terpasang; jalankan mchost install dulu",
+            "{} is not installed yet; run mchost install first",
             state.dir.display()
         )
     })?;
@@ -188,7 +188,7 @@ fn start_server(state: &State) -> std::result::Result<String, String> {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("gagal menjalankan java: {e}"))?;
+        .map_err(|e| format!("failed to launch java: {e}"))?;
     let pid = child.id();
     let stdin = Arc::new(Mutex::new(child.stdin.take()));
     if let Some(out) = child.stdout.take() {
@@ -211,28 +211,30 @@ fn start_server(state: &State) -> std::result::Result<String, String> {
     }
     push_line(
         &state.lines,
-        "[mchost-ui] server dimulai via panel web".to_string(),
+        "[mchost-ui] server started from the web panel".to_string(),
     );
-    activity_log(&state.dir, "server dimulai dari panel web");
+    activity_log(&state.dir, "server started from the web panel");
     *state.managed.lock().unwrap_or_else(|p| p.into_inner()) = Some(Managed {
         child,
         pid,
         started: Instant::now(),
         stdin,
     });
-    Ok("server dimulai; pantau log di bawah sampai 'Done'".to_string())
+    Ok("server starting; watch the log below until 'Done'".to_string())
 }
 
 fn write_console(state: &State, cmd: &str) -> std::result::Result<(), String> {
     let clean: String = cmd.chars().filter(|c| *c != '\n' && *c != '\r').collect();
     let clean = clean.trim();
     if clean.is_empty() {
-        return Err("perintah kosong".to_string());
+        return Err("empty command".to_string());
     }
     let mut guard = state.managed.lock().unwrap_or_else(|p| p.into_inner());
-    let managed = guard.as_mut().ok_or("server tidak berjalan di panel ini")?;
+    let managed = guard
+        .as_mut()
+        .ok_or("server is not running in this panel")?;
     let mut slot = managed.stdin.lock().unwrap_or_else(|p| p.into_inner());
-    let stdin = slot.as_mut().ok_or("stdin server sudah tertutup")?;
+    let stdin = slot.as_mut().ok_or("server stdin is already closed")?;
     writeln!(stdin, "{clean}").map_err(|e| e.to_string())?;
     stdin.flush().map_err(|e| e.to_string())?;
     Ok(())
@@ -240,11 +242,14 @@ fn write_console(state: &State, cmd: &str) -> std::result::Result<(), String> {
 
 pub(crate) fn stop_server(state: &State) -> std::result::Result<String, String> {
     if !reap(state) {
-        return Ok("server memang tidak sedang berjalan di panel ini".to_string());
+        return Ok("server is not running in this panel anyway".to_string());
     }
     write_console(state, "stop")?;
-    activity_log(&state.dir, "server distop dari panel");
-    Ok("perintah stop dikirim; tunggu proses selesai (log 'Stopping')".to_string())
+    activity_log(&state.dir, "server stopped from the panel");
+    Ok(
+        "stop command sent; wait for the process to finish (watch for 'Stopping' in the log)"
+            .to_string(),
+    )
 }
 
 #[cfg_attr(not(windows), expect(dead_code, reason = "dipakai mode tray Windows"))]
@@ -259,13 +264,11 @@ fn doctor_json(state: &State, port: u16) -> serde_json::Value {
             "name": "Java", "ok": major >= crate::pins::JAVA_MAJOR_MIN,
             "detail": format!("{line} (butuh {}+)", crate::pins::JAVA_MAJOR_MIN),
         })),
-        None => {
-            checks.push(json!({"name": "Java", "ok": false, "detail": "tidak ditemukan di PATH"}))
-        }
+        None => checks.push(json!({"name": "Java", "ok": false, "detail": "not found in PATH"})),
     }
     match find_launch_jar(&state.dir) {
         Some(jar) => checks.push(json!({"name": "Server jar", "ok": true, "detail": jar.display().to_string()})),
-        None => checks.push(json!({"name": "Server jar", "ok": false, "detail": "belum terpasang — pakai tombol Pasang Instance / mchost install"})),
+        None => checks.push(json!({"name": "Server jar", "ok": false, "detail": "not installed yet — use the Install Instance button / mchost install"})),
     }
     let port_free = std::net::TcpListener::bind(("0.0.0.0", port)).is_ok();
     checks.push(json!({
@@ -279,16 +282,16 @@ fn doctor_json(state: &State, port: u16) -> serde_json::Value {
             if let Some(addr) = &m.public_address {
                 let line = crate::ops::address_dns_line(addr, port);
                 let ok = line.starts_with("[OK]") || line.starts_with("[IP]");
-                checks.push(json!({"name": "DNS alamat custom", "ok": ok, "detail": line}));
-                checks.push(json!({"name": "Kepemilikan domain", "ok": m.address_verified_host.is_some(), "detail": crate::ops::verified_line(&m, addr)}));
+                checks.push(json!({"name": "Custom address DNS", "ok": ok, "detail": line}));
+                checks.push(json!({"name": "Ownership domain", "ok": m.address_verified_host.is_some(), "detail": crate::ops::verified_line(&m, addr)}));
             }
         }
-        Err(_) => checks.push(json!({"name": "Manifest", "ok": false, "detail": "instance belum terpasang lewat mchost"})),
+        Err(_) => checks.push(json!({"name": "Manifest", "ok": false, "detail": "instance not installed via mchost yet"})),
     }
     let eula_ok = std::fs::read_to_string(state.dir.join("eula.txt"))
         .map(|t| t.contains("eula=true"))
         .unwrap_or(false);
-    checks.push(json!({"name": "EULA", "ok": eula_ok, "detail": if eula_ok { "disetujui" } else { "eula=true belum ada" }}));
+    checks.push(json!({"name": "EULA", "ok": eula_ok, "detail": if eula_ok { "accepted" } else { "eula=true is missing" }}));
     checks.push(json!({"name": "Footprint", "ok": true, "detail": util::format_mb(util::dir_size(&state.dir))}));
     json!({"checks": checks})
 }
@@ -309,7 +312,7 @@ fn set_custom_address(state: &State, addr: &str) -> std::result::Result<String, 
     manifest.save(&state.dir).map_err(|e| e.to_string())?;
     activity_log(
         &state.dir,
-        &format!("alamat custom diganti ke {addr} dari panel web"),
+        &format!("custom address changed to {addr} from the web panel"),
     );
     Ok(addr.to_string())
 }
@@ -443,13 +446,13 @@ fn sandbox_path(root: &Path, rel: &str) -> std::result::Result<PathBuf, String> 
             continue;
         }
         if part == ".." || part.contains(':') {
-            return Err("path di luar folder instance".to_string());
+            return Err("path outside the instance folder".to_string());
         }
         p.push(part);
     }
-    let target = std::fs::canonicalize(&p).map_err(|_| "tidak ditemukan".to_string())?;
+    let target = std::fs::canonicalize(&p).map_err(|_| "not found".to_string())?;
     if !target.starts_with(&root_c) {
-        return Err("path di luar folder instance".to_string());
+        return Err("path outside the instance folder".to_string());
     }
     Ok(target)
 }
@@ -516,15 +519,15 @@ fn safe_backup(state: &State) -> std::result::Result<(), String> {
 fn exec_schedule(state: &State, sched: &crate::install::Schedule) -> String {
     match sched.action.as_str() {
         "backup" => match safe_backup(state) {
-            Ok(()) => format!("jadwal '{}': backup selesai", sched.label),
-            Err(e) => format!("jadwal '{}': backup gagal: {e}", sched.label),
+            Ok(()) => format!("schedule '{}': backup completed", sched.label),
+            Err(e) => format!("schedule '{}': backup failed: {e}", sched.label),
         },
         "command" => {
             let cmd = sched.command.clone().unwrap_or_default();
             match write_console(state, &cmd) {
-                Ok(()) => format!("jadwal '{}': perintah '{cmd}' terkirim", sched.label),
+                Ok(()) => format!("schedule '{}': command '{cmd}' sent", sched.label),
                 Err(e) => format!(
-                    "jadwal '{}': perintah gagal (server jalan?): {e}",
+                    "schedule '{}': command failed (is the server running?): {e}",
                     sched.label
                 ),
             }
@@ -538,11 +541,11 @@ fn exec_schedule(state: &State, sched: &crate::install::Schedule) -> String {
                 }
             }
             match start_server(state) {
-                Ok(m) => format!("jadwal '{}': restart: {m}", sched.label),
-                Err(e) => format!("jadwal '{}': restart gagal: {e}", sched.label),
+                Ok(m) => format!("schedule '{}': restart: {m}", sched.label),
+                Err(e) => format!("schedule '{}': restart failed: {e}", sched.label),
             }
         }
-        other => format!("jadwal '{}': aksi tidak dikenal '{other}'", sched.label),
+        other => format!("schedule '{}': unknown action '{other}'", sched.label),
     }
 }
 
@@ -675,9 +678,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                 &mut stream,
                 401,
                 "application/json",
-                &json_body(
-                    &json!({"message": "token tidak valid; buka URL yang dicetak mchost ui"}),
-                ),
+                &json_body(&json!({"message": "invalid token; open the URL printed by mchost ui"})),
             );
             return;
         }
@@ -779,7 +780,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                     200,
                                     "application/json",
                                     &json_body(&json!({
-                                        "message": format!("profil RAM diganti ke {} (berlaku saat server dimulai berikutnya)", profile.label()),
+                                        "message": format!("RAM profile changed to {} (applies next time the server starts)", profile.label()),
                                         "profile": profile.label(),
                                     })),
                                 ),
@@ -837,7 +838,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                         &json_body(&json!({
                             "verified": outcome.verified,
                             "messages": outcome.messages,
-                            "message": if outcome.verified { "domain terverifikasi (kontrol DNS terbukti)" } else { "belum terverifikasi; lihat messages" },
+                            "message": if outcome.verified { "domain verified (DNS control proven)" } else { "not verified yet; see messages" },
                         })),
                     )
                 }
@@ -861,7 +862,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                 &mut stream,
                                 409,
                                 "application/json",
-                                &json_body(&json!({"message": "bukan folder"})),
+                                &json_body(&json!({"message": "not a folder"})),
                             );
                         } else {
                             let mut entries = Vec::new();
@@ -912,7 +913,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                 &mut stream,
                                 409,
                                 "application/json",
-                                &json_body(&json!({"message": "bukan file"})),
+                                &json_body(&json!({"message": "not a file"})),
                             );
                         } else if meta.map(|m| m.len()).unwrap_or(0) > 512 * 1024 {
                             respond(
@@ -920,7 +921,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                 409,
                                 "application/json",
                                 &json_body(
-                                    &json!({"message": "file terlalu besar untuk ditampilkan (>512KB)"}),
+                                    &json!({"message": "file too large to display (>512KB)"}),
                                 ),
                             );
                         } else {
@@ -931,7 +932,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                         409,
                                         "application/json",
                                         &json_body(
-                                            &json!({"message": "file biner, tidak ditampilkan"}),
+                                            &json!({"message": "binary file, not displayed"}),
                                         ),
                                     )
                                 }
@@ -970,13 +971,13 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
             }
             ("POST", "/api/backups") => match safe_backup(state) {
                 Ok(()) => {
-                    activity_log(&state.dir, "backup dibuat dari panel web");
+                    activity_log(&state.dir, "backup created from the web panel");
                     respond(
                         &mut stream,
                         200,
                         "application/json",
                         &json_body(
-                            &json!({"message": "backup selesai", "backups": list_backups(&state.dir)}),
+                            &json!({"message": "backup completed", "backups": list_backups(&state.dir)}),
                         ),
                     )
                 }
@@ -1004,7 +1005,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                         &mut stream,
                         409,
                         "application/json",
-                        &json_body(&json!({"message": "stop server dulu sebelum restore"})),
+                        &json_body(&json!({"message": "stop the server before restoring"})),
                     );
                 } else if !confirm
                     || name.is_empty()
@@ -1023,7 +1024,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                     let result = (|| -> std::result::Result<String, String> {
                         let src = backups_root(&state.dir).join(&name);
                         if !src.is_dir() {
-                            return Err("folder backup tidak ditemukan".into());
+                            return Err("backup folder not found".into());
                         }
                         let src_props = util::read_properties(&src.join("server.properties"));
                         let level = src_props
@@ -1031,7 +1032,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                             .cloned()
                             .unwrap_or_else(|| "world".into());
                         if level.contains(['/', '\\', ':']) || level.contains("..") {
-                            return Err("nama level dalam backup tidak valid".into());
+                            return Err("level name inside the backup is invalid".into());
                         }
                         // Cadangkan keadaan sekarang dulu (bisa di-undo).
                         let pre = backups_root(&state.dir)
@@ -1051,7 +1052,9 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                             std::fs::copy(&props_src, state.dir.join("server.properties"))
                                 .map_err(|e| e.to_string())?;
                         }
-                        Ok(format!("backup '{name}' direstore (keadaan sebelum restore dicadangkan sebagai pre-restore)"))
+                        Ok(format!(
+                            "backup '{name}' restored (previous state backed up as pre-restore)"
+                        ))
                     })();
                     match result {
                         Ok(msg) => {
@@ -1079,7 +1082,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                 let mut err: Option<String> = None;
                 if let Some(motd) = body_v.get("motd").and_then(|v| v.as_str()) {
                     if motd.contains(['\n', '\r']) || motd.chars().count() > 120 {
-                        err = Some("motd tidak valid (maks 120 karakter, tanpa baris baru)".into());
+                        err = Some("invalid motd (max 120 characters, no newlines)".into());
                     } else {
                         updates.push(("motd".into(), motd.to_string()));
                     }
@@ -1103,7 +1106,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                         &mut stream,
                         409,
                         "application/json",
-                        &json_body(&json!({"message": "tidak ada setelan yang dikirim"})),
+                        &json_body(&json!({"message": "no settings were sent"})),
                     );
                 } else {
                     let refs: Vec<(&str, &str)> = updates
@@ -1114,14 +1117,14 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                         Ok(()) => {
                             activity_log(
                                 &state.dir,
-                                &format!("setelan diubah dari panel: {updates:?}"),
+                                &format!("settings changed from the panel: {updates:?}"),
                             );
                             respond(
                                 &mut stream,
                                 200,
                                 "application/json",
                                 &json_body(
-                                    &json!({"message": "setelan disimpan (berlaku penuh setelah server restart)", "updated": updates}),
+                                    &json!({"message": "settings saved (fully applies after a server restart)", "updated": updates}),
                                 ),
                             )
                         }
@@ -1178,7 +1181,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                         409,
                         "application/json",
                         &json_body(
-                            &json!({"message": "jadwal tidak valid (label, aksi backup/command/restart, tiap 1..8760 jam, command wajib untuk aksi command)"}),
+                            &json!({"message": "invalid schedule (label, action backup/command/restart, every 1..8760 hours, command is required for the command action)"}),
                         ),
                     );
                 } else {
@@ -1198,7 +1201,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                             });
                             match m.save(&state.dir) {
                                 Ok(()) => {
-                                    activity_log(&state.dir, &format!("jadwal dibuat: {label}"));
+                                    activity_log(&state.dir, &format!("schedule created: {label}"));
                                     respond(
                                         &mut stream,
                                         200,
@@ -1252,7 +1255,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                 &mut stream,
                                 409,
                                 "application/json",
-                                &json_body(&json!({"message": "jadwal tidak ditemukan"})),
+                                &json_body(&json!({"message": "schedule not found"})),
                             )
                         }
                     }
@@ -1281,7 +1284,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                 &mut stream,
                                 200,
                                 "application/json",
-                                &json_body(&json!({"message": "jadwal dihapus"})),
+                                &json_body(&json!({"message": "schedule deleted"})),
                             ),
                             Err(e) => respond(
                                 &mut stream,
@@ -1339,7 +1342,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                         &mut stream,
                         409,
                         "application/json",
-                        &json_body(&json!({"message": "alamat kosong/tidak valid"})),
+                        &json_body(&json!({"message": "empty/invalid address"})),
                     );
                 } else {
                     match set_custom_address(state, &addr) {
@@ -1348,7 +1351,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                             200,
                             "application/json",
                             &json_body(
-                                &json!({"message": format!("alamat custom: {}", util::format_player_address(&a, port)), "address": a}),
+                                &json!({"message": format!("custom address: {}", util::format_player_address(&a, port)), "address": a}),
                             ),
                         ),
                         Err(e) => respond(
@@ -1371,7 +1374,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                             &mut stream,
                             200,
                             "application/json",
-                            &json_body(&json!({"message": "alamat custom dihapus"})),
+                            &json_body(&json!({"message": "custom address removed"})),
                         ),
                         Err(e) => respond(
                             &mut stream,
@@ -1389,16 +1392,16 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                 ),
             },
             ("POST", "/api/update") => {
-                activity_log(&state.dir, "update dimulai dari panel web");
+                activity_log(&state.dir, "update started from the web panel");
                 match crate::ops::update(&state.dir, None) {
                     Ok(()) => {
-                        activity_log(&state.dir, "update selesai dari panel web");
+                        activity_log(&state.dir, "update finished from the web panel");
                         respond(
                             &mut stream,
                             200,
                             "application/json",
                             &json_body(
-                                &json!({"message": "update selesai (Fabric API pin tetap + mchost-core terbaru)"}),
+                                &json!({"message": "update done (Fabric API pin unchanged + latest mchost-core)"}),
                             ),
                         )
                     }
@@ -1416,7 +1419,9 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                         &mut stream,
                         409,
                         "application/json",
-                        &json_body(&json!({"message": "instance sudah terpasang di folder ini"})),
+                        &json_body(
+                            &json!({"message": "instance already installed in this folder"}),
+                        ),
                     );
                 } else {
                     let body_v: serde_json::Value =
@@ -1460,11 +1465,11 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                 };
                                 match crate::install::install(&opts) {
                                     Ok(_) => {
-                                        activity_log(&dir2, "instance terpasang dari panel web")
+                                        activity_log(&dir2, "instance installed from the web panel")
                                     }
                                     Err(e) => activity_log(
                                         &dir2,
-                                        &format!("instalasi dari panel gagal: {e}"),
+                                        &format!("installation from the panel failed: {e}"),
                                     ),
                                 }
                                 let _ = st;
@@ -1474,7 +1479,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                                 200,
                                 "application/json",
                                 &json_body(
-                                    &json!({"message": "instalasi berjalan di background (unduh Minecraft+Fabric, bisa beberapa menit); pantau tab Konsol/aktivitas"}),
+                                    &json!({"message": "installation running in the background (downloading Minecraft+Fabric, can take a few minutes); watch the Console/Activity tabs"}),
                                 ),
                             );
                         }
@@ -1485,13 +1490,13 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                 &mut stream,
                 404,
                 "application/json",
-                &json_body(&json!({"message": "rute tidak dikenal"})),
+                &json_body(&json!({"message": "unknown route"})),
             ),
         }
         return;
     }
 
-    respond(&mut stream, 404, "text/plain", "tidak ditemukan");
+    respond(&mut stream, 404, "text/plain", "not found");
 }
 
 pub(crate) fn open_panel(url: &str) {
@@ -1537,7 +1542,7 @@ pub struct UiHandle {
 pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
     let token = util::verification_token();
     let listener = TcpListener::bind(("127.0.0.1", port)).map_err(|e| {
-        format!("gagal bind 127.0.0.1:{port} ({e}); port mungkin dipakai aplikasi lain")
+        format!("failed to bind 127.0.0.1:{port} ({e}); the port may be used by another app")
     })?;
     let url = format!("http://127.0.0.1:{port}/?t={token}");
     let state = Arc::new(State {
@@ -1552,7 +1557,7 @@ pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
         for stream in listener.incoming() {
             match stream {
                 Ok(s) => handle(s, &thread_state),
-                Err(e) => eprintln!("mchost-ui: koneksi gagal: {e}"),
+                Err(e) => eprintln!("mchost-ui: connection failed: {e}"),
             }
         }
     });
@@ -1566,13 +1571,13 @@ pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
 pub fn serve(dir: &Path, port: u16, open: bool) -> Result<()> {
     util::require_java().ok();
     let handle = spawn(dir, port)?;
-    println!("mchost UI (web lokal, hanya 127.0.0.1):");
+    println!("mchost UI (local web, 127.0.0.1 only):");
     println!("  {}", handle.url);
     println!("instance : {}", dir.display());
     println!(
-        "Catatan: panel ini hanya bisa dibuka dari mesin ini lewat URL di atas (token per-sesi)."
+        "Note: this panel can only be opened from this machine via the URL above (per-session token)."
     );
-    println!("Jangan teruskan port panel ini ke internet. Hentikan dengan Ctrl+C setelah server distop dari panel.");
+    println!("Jangan teruskan port panel ini ke internet. Hentikan dengan Ctrl+C setelah server stopped from the panel.");
     if open {
         open_panel(&handle.url);
     }

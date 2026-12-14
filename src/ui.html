@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mchost — panel kontrol lokal</title>
+<title>mchost — local control panel</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -15,24 +15,31 @@
   .pill { margin-left:auto; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; }
   .pill.on { background:#1d3a24; color:#7ee787; border:1px solid #2ea043; }
   .pill.off { background:#3a241d; color:#ffa657; border:1px solid #895838; }
+  .langbtns { display:flex; gap:6px; margin-left:10px; }
+  .langbtn { padding:5px 11px; font-size:12.5px; }
+  .langbtn.active { background:#1f6feb; border-color:#1f6feb; color:#fff; }
   nav.tabs { display:flex; gap:8px; padding:12px 22px 0; max-width:1180px; margin:0 auto; flex-wrap:wrap; }
   .tabbtn { background:#161b22; }
   .tabbtn.active { background:#1f6feb; border-color:#1f6feb; color:#fff; }
   main { max-width:1180px; margin:0 auto; padding:16px 20px 24px; }
   .tabpane { display:none; }
   .tabpane.active { display:block; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
   .card { background:#161b22; border:1px solid #30363d; border-radius:12px; padding:16px 18px; margin-bottom:16px; }
-  .card h2 { margin:0 0 12px; font-size:15px; text-transform:uppercase; letter-spacing:.8px; color:#8b949e; }
+  .card h2 { margin:0 0 12px; font-size:15px; color:#e6edf3; }
   .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
   .kpi { background:#161b22; border:1px solid #30363d; border-radius:12px; padding:14px 16px; }
-  .kpi .kl { color:#8b949e; font-size:12px; text-transform:uppercase; letter-spacing:.6px; }
+  .kpi .kl { color:#8b949e; font-size:13px; }
   .kpi .kv { font-size:22px; font-weight:700; margin-top:4px; }
   .kpi .ks { color:#8b949e; font-size:12px; margin-top:2px; }
   .row { display:flex; justify-content:space-between; gap:14px; padding:5px 0; border-bottom:1px dashed #21262d; font-size:14px; }
   .row:last-child { border-bottom:none; }
-  .k { color:#8b949e; } .v { font-family: ui-monospace, Consolas, monospace; text-align:right; word-break:break-all; }
+  .row > .k { flex:0 0 auto; }
+  .row.long { display:block; } .row.long .v { display:block; text-align:left; font-family:inherit; margin-top:4px; color:#c9d1d9; line-height:1.5; }
+  .k { color:#8b949e; } .v { font-family: ui-monospace, Consolas, monospace; text-align:right; word-break:normal; overflow-wrap:anywhere; min-width:0; }
   .v.hl { color:#ffd64d; font-weight:700; }
+  .chip { display:inline-block; font-size:12px; padding:1px 8px; border-radius:6px; margin-right:6px; background:#3a241d; color:#ffa657; }
+  .chip.y { background:#1d3a24; color:#7ee787; }
   button { background:#21262d; color:#e6edf3; border:1px solid #30363d; border-radius:8px; padding:8px 16px; font-size:14px; cursor:pointer; }
   button:hover { background:#30363d; }
   button.primary { background:#1f6feb; border-color:#1f6feb; color:#fff; }
@@ -43,7 +50,7 @@
   .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; align-items:center; }
   .note { color:#8b949e; font-size:13px; margin-top:10px; line-height:1.5; }
   pre.box { background:#0d1117; border:1px solid #21262d; border-radius:8px; padding:12px; overflow:auto;
-            font-family: ui-monospace, Consolas, monospace; font-size:12.5px; line-height:1.45; white-space:pre-wrap; word-break:break-all; margin:0; }
+            font-family: ui-monospace, Consolas, monospace; font-size:12.5px; line-height:1.45; white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere; margin:0; }
   #logs { height:420px; }
   #fileView { height:420px; }
   #activityList { max-height:190px; }
@@ -54,206 +61,307 @@
   .fileitem { display:flex; justify-content:space-between; gap:12px; padding:7px 10px; border-radius:8px; cursor:pointer; font-family: ui-monospace, Consolas, monospace; font-size:13px; }
   .fileitem:hover { background:#21262d; }
   .fileitem .sz { color:#8b949e; }
-  .ok { color:#7ee787; } .warn { color:#ffa657; } .bad { color:#ff7b72; }
+  .ok { color:#7ee787; } .bad { color:#ff7b72; }
   .formrow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
   .formrow label { color:#8b949e; font-size:13px; }
-  @media (max-width:900px){ .grid,.kpis{grid-template-columns:1fr;} .kpis{grid-template-columns:1fr 1fr;} }
-  /* perapian v0.0.9 */
-  .v { word-break:normal; overflow-wrap:anywhere; min-width:0; }
-  .row > .k { flex:0 0 auto; }
-  .row.long { display:block; } .row.long .v { display:block; text-align:left; font-family:inherit; margin-top:4px; color:#c9d1d9; line-height:1.5; }
-  .chip { display:inline-block; font-size:12px; padding:1px 8px; border-radius:6px; margin-right:6px; background:#3a241d; color:#ffa657; }
-  .chip.y { background:#1d3a24; color:#7ee787; }
-  .card h2, .kpi .kl { text-transform:none; letter-spacing:0; color:#e6edf3; }
-  .kpi .kl { color:#8b949e; font-size:13px; }
-  pre.box { word-break:normal; overflow-wrap:anywhere; }
-  .grid { align-items:start; }
   :focus-visible { outline:2px solid #58a6ff; outline-offset:2px; }
+  @media (max-width:900px){ .grid{grid-template-columns:1fr;} .kpis{grid-template-columns:1fr 1fr;} }
   @media (max-width:560px){ .kpis{grid-template-columns:1fr 1fr;} main{padding:12px;} }
 </style>
 </head>
 <body>
 <header>
   <div class="logo">m<span>chost</span></div>
-  <div class="sub">panel kontrol lokal · 127.0.0.1 · hanya di mesin ini</div>
-  <div id="statePill" class="pill off">server: tidak jalan (di panel ini)</div>
+  <div class="sub" data-i18n="subtitle">local control panel · 127.0.0.1 · this machine only</div>
+  <div class="pill off" id="statePill">server: not running (in this panel)</div>
+  <div class="langbtns">
+    <button type="button" class="langbtn" id="langEn">EN</button>
+    <button type="button" class="langbtn" id="langId">ID</button>
+  </div>
 </header>
 <nav class="tabs">
-  <button type="button" class="tabbtn active" data-tab="overview">Ringkasan</button>
-  <button type="button" class="tabbtn" data-tab="console">Konsol</button>
-  <button type="button" class="tabbtn" data-tab="files">File &amp; Backup</button>
-  <button type="button" class="tabbtn" data-tab="settings">Setelan &amp; Jadwal</button>
+  <button type="button" class="tabbtn active" data-tab="overview" data-i18n="tabOverview">Overview</button>
+  <button type="button" class="tabbtn" data-tab="console" data-i18n="tabConsole">Console</button>
+  <button type="button" class="tabbtn" data-tab="files" data-i18n="tabFiles">Files &amp; Backups</button>
+  <button type="button" class="tabbtn" data-tab="settings" data-i18n="tabSettings">Settings &amp; Schedules</button>
 </nav>
 <main>
-  <!-- ===== RINGKASAN ===== -->
   <section id="tab-overview" class="tabpane active">
     <div class="kpis">
-      <div class="kpi"><div class="kl">Status server</div><div class="kv" id="kpiState">—</div><div class="ks" id="kpiStateSub">dikelola panel ini</div></div>
-      <div class="kpi"><div class="kl">Pemain online</div><div class="kv" id="kpiPlayers">0</div><div class="ks" id="kpiPlayersSub">—</div></div>
-      <div class="kpi"><div class="kl">Uptime</div><div class="kv" id="kpiUptime">—</div><div class="ks">sejak server dinyalakan</div></div>
-      <div class="kpi"><div class="kl">RAM proses</div><div class="kv" id="kpiRss">—</div><div class="ks" id="kpiHeap">heap terkonfigurasi: —</div></div>
-      <div class="kpi"><div class="kl">Footprint</div><div class="kv" id="kpiFootprint">—</div><div class="ks">folder instance</div></div>
+      <div class="kpi"><div class="kl" data-i18n="kpiStatus">Server status</div><div class="kv" id="kpiState">—</div><div class="ks" data-i18n="kpiStateSub">managed by this panel</div></div>
+      <div class="kpi"><div class="kl" data-i18n="kpiPlayers">Players online</div><div class="kv" id="kpiPlayers">0</div><div class="ks" id="kpiPlayersSub">—</div></div>
+      <div class="kpi"><div class="kl" data-i18n="kpiUptime">Uptime</div><div class="kv" id="kpiUptime">—</div><div class="ks" data-i18n="kpiUptimeSub">since the server started</div></div>
+      <div class="kpi"><div class="kl" data-i18n="kpiRss">Process RAM</div><div class="kv" id="kpiRss">—</div><div class="ks" id="kpiHeap">configured heap: —</div></div>
+      <div class="kpi"><div class="kl" data-i18n="kpiFootprint">Footprint</div><div class="kv" id="kpiFootprint">—</div><div class="ks" data-i18n="kpiFootprintSub">instance folder</div></div>
     </div>
     <section class="card">
-      <h2>Kontrol server</h2>
+      <h2 data-i18n="controlServer">Server control</h2>
       <div class="btns">
-        <button id="btnStart" class="primary" type="button">▶ Mulai server</button>
+        <button id="btnStart" class="primary" type="button">▶ Start server</button>
         <button id="btnStop" class="danger" type="button">■ Stop server</button>
       </div>
       <div class="row" style="margin-top:12px;border-bottom:none">
-        <span class="k">Profil RAM (heap JVM)</span>
+        <span class="k" data-i18n="ramProfile">RAM profile (JVM heap)</span>
         <span>
           <select id="profileSel">
-            <option value="384M">384M — paling ringan (≤5 pemain)</option>
-            <option value="512M">512M — VPS/PC mungil</option>
-            <option value="1G">1G — SMP rumahan (default)</option>
-            <option value="2G">2G — lebih lega / ramai</option>
+            <option value="384M" data-i18n="opt384">384M — lightest (≤5 players)</option>
+            <option value="512M" data-i18n="opt512">512M — small VPS/PC</option>
+            <option value="1G" data-i18n="opt1g">1G — home SMP (default)</option>
+            <option value="2G" data-i18n="opt2g">2G — roomier / busier</option>
           </select>
-          <button id="btnProfile" type="button">Terapkan profil</button>
+          <button id="btnProfile" type="button" data-i18n="applyProfile">Apply profile</button>
         </span>
       </div>
-      <p class="note">Profil RAM mengatur heap JVM server; perubahan berlaku saat server dimulai berikutnya.
-        Start/Stop di sini mengelola proses Minecraft yang dijalankan panel ini — server dari terminal lain (<code>mchost run</code>) tidak ikut terpengaruh.</p>
+      <p class="note" data-i18n="ramProfileNote">The RAM profile sets the JVM heap; changes apply the next time the server starts.
+        Start/Stop here manages the Minecraft process run by this panel — a server from another terminal (<code>mchost run</code>) is not affected.</p>
       <div id="controlMsg" class="note"></div>
     </section>
     <div class="grid">
       <section class="card">
-        <h2>Status instance</h2>
-        <div id="statusRows"><div class="row"><span class="k">memuat…</span></div></div>
+        <h2 data-i18n="instanceStatus">Instance status</h2>
+        <div id="statusRows"><div class="row"><span class="k">loading…</span></div></div>
       </section>
       <section class="card">
-        <h2>Alamat untuk pemain</h2>
-        <div id="addressRows"><div class="row"><span class="k">memuat…</span></div></div>
+        <h2 data-i18n="playerAddress">Player address</h2>
+        <div id="addressRows"><div class="row"><span class="k">loading…</span></div></div>
         <div class="btns">
-          <button id="btnCopy" class="primary" type="button">Salin alamat</button>
-          <button id="toggleIp" type="button">Tampilkan IP</button>
-          <button id="btnVerify" type="button">1. Buat Token TXT</button>
-          <button id="btnCheck" type="button">2. Cek Verifikasi</button>
+          <button id="btnCopy" class="primary" type="button" data-i18n="copyAddress">Copy address</button>
+          <button id="toggleIp" type="button">Show IP</button>
+          <button id="btnVerify" type="button" data-i18n="makeToken">1. Create TXT token</button>
+          <button id="btnCheck" type="button" data-i18n="checkVerify">2. Check verification</button>
         </div>
         <div class="formrow">
-          <input id="addrInput" type="text" placeholder="domainkamu.com atau 203.0.113.10:25566" style="flex:1;min-width:200px">
-          <button id="btnAddrSet" type="button">Simpan Alamat</button>
-          <button id="btnAddrClear" type="button">Hapus</button>
+          <input id="addrInput" type="text" placeholder="yourdomain.com or 203.0.113.10:25566" style="flex:1;min-width:200px">
+          <button id="btnAddrSet" type="button" data-i18n="saveAddress">Save address</button>
+          <button id="btnAddrClear" type="button" data-i18n="remove">Remove</button>
         </div>
-        <pre id="verifyOut" class="note box" style="margin-top:10px">Verifikasi domain: buat token, pasang TXT _mchost-verify.&lt;domain&gt; di panel DNS-mu, lalu cek.</pre>
-        <p class="note">IP disamarkan secara default supaya aman untuk screenshot/share.
-          Alamat custom/domain diatur dari CLI: <code>mchost address --set domainkamu.com</code></p>
+        <pre id="verifyOut" class="note box" style="margin-top:10px">Domain verification: create a token, add the TXT _mchost-verify.&lt;domain&gt; in your DNS panel, then check.</pre>
+        <p class="note" data-i18n="ipMaskNote">IPs are masked by default so screenshots are safe to share.
+          The custom address/domain is set from the CLI: <code>mchost address --set yourdomain.com</code></p>
       </section>
     </div>
     <section class="card">
-      <h2>Aktivitas terakhir</h2>
-      <pre id="activityList" class="box">(belum ada aktivitas tercatat)</pre>
+      <h2 data-i18n="recentActivity">Recent activity</h2>
+      <pre id="activityList" class="box">(no activity recorded yet)</pre>
     </section>
     <section class="card">
-      <h2>Log langsung <button id="btnGoConsole" class="small" type="button" style="float:right">Buka konsol penuh →</button></h2>
-      <pre id="miniLogs" class="box" style="height:158px">(belum ada log — tekan ▶ Mulai server)</pre>
+      <h2><span data-i18n="liveLog">Live log</span> <button id="btnGoConsole" class="small" type="button" style="float:right" data-i18n="openFullConsole">Open full console →</button></h2>
+      <pre id="miniLogs" class="box" style="height:158px">(no log yet — press ▶ Start server)</pre>
     </section>
   </section>
 
-  <!-- ===== KONSOL ===== -->
   <section id="tab-console" class="tabpane">
     <section class="card">
-      <h2>Konsol server</h2>
-      <pre id="logs" class="box">(log muncul setelah server dimulai dari panel)</pre>
+      <h2 data-i18n="serverConsole">Server console</h2>
+      <pre id="logs" class="box">(the log appears after the server is started from the panel)</pre>
       <form class="consolebar" id="consoleForm">
-        <input id="cmd" type="text" placeholder="ketik perintah server, mis: say halo / mchost perf / stop" autocomplete="off">
-        <button class="primary" type="submit">Kirim</button>
+        <input id="cmd" type="text" placeholder="type a server command, e.g. say hello / mchost perf / stop" autocomplete="off">
+        <button class="primary" type="submit" data-i18n="send">Send</button>
       </form>
-      <p class="note">Tips: <code>mchost perf</code> (TPS/MSPT), <code>list</code> (daftar pemain), <code>stop</code>.</p>
+      <p class="note"><span data-i18n="consoleTips">Tips:</span> <code>mchost perf</code> (TPS/MSPT), <code>list</code> (player list), <code>stop</code>.</p>
     </section>
   </section>
 
-  <!-- ===== FILE & BACKUP ===== -->
   <section id="tab-files" class="tabpane">
     <div class="grid">
       <section class="card">
-        <h2>File manager</h2>
+        <h2 data-i18n="fileManager">File manager</h2>
         <div class="row"><span class="k" id="filePath">/</span>
           <span class="btns" style="margin-top:0">
-            <button id="btnUp" class="small" type="button">↑ Folder induk</button>
-            <button id="btnFilesRefresh" class="small" type="button">⟳ Segarkan</button>
+            <button id="btnUp" class="small" type="button" data-i18n="parentFolder">↑ Parent folder</button>
+            <button id="btnFilesRefresh" class="small" type="button" data-i18n="refresh">⟳ Refresh</button>
           </span>
         </div>
-        <div id="fileList" style="margin-top:8px">(memuat…)</div>
-        <p class="note">Klik folder untuk masuk, klik file teks untuk melihat isinya (maks 512KB). Semua path dibatasi di folder instance ini.</p>
+        <div id="fileList" style="margin-top:8px">(loading…)</div>
+        <p class="note" data-i18n="fileManagerNote">Click a folder to enter it, click a text file to view it (max 512KB). All paths are confined to this instance folder.</p>
       </section>
       <section class="card">
-        <h2>Isi file</h2>
-        <pre id="fileView" class="box">(pilih file di kiri)</pre>
+        <h2 data-i18n="fileContents">File contents</h2>
+        <pre id="fileView" class="box">(pick a file on the left)</pre>
       </section>
     </div>
     <section class="card">
-      <h2>Backup</h2>
-      <div id="backupList"><div class="row"><span class="k">memuat…</span></div></div>
+      <h2 data-i18n="backups">Backups</h2>
+      <div id="backupList"><div class="row"><span class="k">loading…</span></div></div>
       <div class="btns" style="margin-top:10px">
-        <button id="btnBackup" class="primary" type="button">Buat backup sekarang</button>
+        <button id="btnBackup" class="primary" type="button" data-i18n="createBackup">Create backup now</button>
       </div>
-      <p class="note">Restore mengganti world + server.properties dengan isi backup itu.
-        Keadaan sebelum restore otomatis dicadangkan dulu sebagai <code>pre-restore-…</code>
-        dan server harus berhenti — panel akan menolak restore saat server jalan.</p>
+      <p class="note" data-i18n="restoreNote">Restoring replaces the world + server.properties with the backup's contents.
+        The current state is automatically backed up first as <code>pre-restore-…</code>
+        and the server must be stopped — the panel refuses a restore while it runs.</p>
       <div id="backupMsg" class="note"></div>
     </section>
   </section>
 
-  <!-- ===== SETELAN & JADWAL ===== -->
   <section id="tab-settings" class="tabpane">
     <section class="card">
-      <h2>Setelan server</h2>
+      <h2 data-i18n="serverSettings">Server settings</h2>
       <div class="formrow">
-        <label>MOTD <input id="setMotd" type="text" style="width:320px"></label>
-        <label>Maks pemain <input id="setMaxPlayers" type="number" min="1" max="1000" style="width:90px"></label>
-        <button id="btnSettingsSave" class="primary" type="button">Simpan setelan</button>
+        <label><span data-i18n="motd">MOTD</span> <input id="setMotd" type="text" style="width:320px"></label>
+        <label><span data-i18n="maxPlayers">Max players</span> <input id="setMaxPlayers" type="number" min="1" max="1000" style="width:90px"></label>
+        <button id="btnSettingsSave" class="primary" type="button" data-i18n="saveSettings">Save settings</button>
       </div>
-      <p class="note">Disimpan ke server.properties; berlaku penuh setelah server restart.
-        Port, online-mode, dan seed sengaja tidak bisa diganti dari web (bind/keamanan — ubah lewat file atau CLI).</p>
+      <p class="note" data-i18n="settingsNote">Saved to server.properties; fully applies after a server restart.
+        Port, online-mode, and seed are intentionally not editable from the web (bind/security — change them in the file or via CLI).</p>
       <div id="settingsMsg" class="note"></div>
     </section>
     <section class="card">
-      <h2>Jadwal otomatis</h2>
-      <div id="schedList"><div class="row"><span class="k">memuat…</span></div></div>
+      <h2 data-i18n="schedules">Schedules</h2>
+      <div id="schedList"><div class="row"><span class="k">loading…</span></div></div>
       <div class="formrow">
-        <input id="schedLabel" type="text" placeholder="Nama jadwal (mis. backup malam)">
+        <input id="schedLabel" type="text" placeholder="Schedule name (e.g. nightly backup)">
         <select id="schedAction">
-          <option value="backup">Backup</option>
-          <option value="command">Perintah konsol</option>
-          <option value="restart">Restart server</option>
+          <option value="backup" data-i18n="actBackup">Backup</option>
+          <option value="command" data-i18n="actCommand">Console command</option>
+          <option value="restart" data-i18n="actRestart">Restart server</option>
         </select>
-        <label>Tiap <input id="schedEvery" type="number" min="1" max="8760" value="24" style="width:76px"> jam</label>
-        <input id="schedCmd" type="text" placeholder="perintah (untuk aksi perintah) mis. say restart 5 menit lagi" style="flex:1;min-width:220px">
-        <button id="btnSchedAdd" class="primary" type="button">Tambah jadwal</button>
+        <label><span data-i18n="every">every</span> <input id="schedEvery" type="number" min="1" max="8760" value="24" style="width:76px"> <span data-i18n="hours">hours</span></label>
+        <input id="schedCmd" type="text" placeholder="command (for the command action) e.g. say restart in 5 minutes" style="flex:1;min-width:220px">
+        <button id="btnSchedAdd" class="primary" type="button" data-i18n="addSchedule">Add schedule</button>
       </div>
-      <p class="note">Jadwal berjalan selama panel web hidup (CLI <code>mchost ui</code> / mode tray).
-        “Jalankan” mengeksekusi sekarang juga. Backup terjadwal memakai mekanisme backup yang sama.</p>
+      <p class="note" data-i18n="schedulesNote">Schedules run while the web panel is alive (CLI <code>mchost ui</code> / tray mode).
+        “Run” executes one immediately. Scheduled backups use the same backup mechanism.</p>
       <div id="schedMsg" class="note"></div>
     </section>
     <section class="card">
-      <h2>Kesiapan (doctor)</h2>
-      <div id="doctorRows"><div class="row"><span class="k">belum dicek — klik Segarkan</span></div></div>
-      <div class="btns"><button id="btnDoctor" type="button">⟳ Cek kesiapan</button></div>
+      <h2 data-i18n="readiness">Readiness (doctor)</h2>
+      <div id="doctorRows"><div class="row"><span class="k">not checked yet — click Refresh</span></div></div>
+      <div class="btns"><button id="btnDoctor" type="button" data-i18n="rerunCheck">⟳ Re-check</button></div>
     </section>
     <section class="card">
-      <h2>Pasang instance &amp; pembaruan</h2>
-      <p class="note" style="margin-top:0">Kalau folder instance ini belum terpasang, pasang dari sini (unduh Minecraft + Fabric + API + mod, bisa beberapa menit — progresnya terlihat di aktivitas).</p>
+      <h2 data-i18n="installAndUpdates">Install instance &amp; updates</h2>
+      <p class="note" style="margin-top:0" data-i18n="installNote">If this instance folder is not installed yet, install it from here (downloads Minecraft + Fabric + API + mod, can take a few minutes — progress shows in Activity).</p>
       <div class="formrow">
-        <label>Template
+        <label><span data-i18n="template">Template</span>
           <select id="installTpl">
-            <option value="smp">smp — 1G, 20 pemain</option>
-            <option value="mini">mini — 512M, 10 pemain</option>
-            <option value="ramai">ramai — 2G, 50 pemain</option>
-            <option value="hardcore">hardcore — nyawa satu</option>
+            <option value="smp">smp — 1G, 20 players</option>
+            <option value="mini">mini — 512M, 10 players</option>
+            <option value="ramai">ramai — 2G, 50 players</option>
+            <option value="hardcore">hardcore — one life</option>
           </select>
         </label>
-        <button id="btnInstall" class="primary" type="button">Pasang instance</button>
-        <button id="btnUpdate" type="button">⟳ Perbarui komponen</button>
+        <button id="btnInstall" class="primary" type="button" data-i18n="installInstance">Install instance</button>
+        <button id="btnUpdate" type="button" data-i18n="updateComponents">⟳ Update components</button>
       </div>
       <div id="installMsg" class="note"></div>
-      <h2 style="margin-top:18px">Versi terpin (pins)</h2>
-      <div id="pinsRows"><div class="row"><span class="k">memuat…</span></div></div>
+      <h2 style="margin-top:18px" data-i18n="pinnedVersions">Pinned versions</h2>
+      <div id="pinsRows"><div class="row"><span class="k">loading…</span></div></div>
     </section>
   </section>
 </main>
 <script>
 (function () {
+  var STR = {
+    en: {
+      subtitle: "local control panel · 127.0.0.1 · this machine only",
+      tabOverview: "Overview", tabConsole: "Console", tabFiles: "Files & Backups", tabSettings: "Settings & Schedules",
+      kpiStatus: "Server status", kpiStateSub: "managed by this panel", kpiPlayers: "Players online", kpiUptime: "Uptime",
+      kpiUptimeSub: "since the server started", kpiRss: "Process RAM", kpiFootprint: "Footprint", kpiFootprintSub: "instance folder",
+      controlServer: "Server control", ramProfile: "RAM profile (JVM heap)", applyProfile: "Apply profile",
+      opt384: "384M — lightest (≤5 players)", opt512: "512M — small VPS/PC", opt1g: "1G — home SMP (default)", opt2g: "2G — roomier / busier",
+      ramProfileNote: "The RAM profile sets the JVM heap; changes apply the next time the server starts. Start/Stop here manages the Minecraft process run by this panel — a server from another terminal (mchost run) is not affected.",
+      instanceStatus: "Instance status", playerAddress: "Player address", copyAddress: "Copy address", copied: "Copied", copyFailed: "Copy failed",
+      showIp: "Show IP", hideIp: "Hide IP", makeToken: "1. Create TXT token", checkVerify: "2. Check verification",
+      saveAddress: "Save address", remove: "Remove",
+      ipMaskNote: "IPs are masked by default so screenshots are safe to share. The custom address/domain is set from the CLI: ",
+      recentActivity: "Recent activity", liveLog: "Live log", openFullConsole: "Open full console →",
+      serverConsole: "Server console", send: "Send", consoleTips: "Tips:",
+      fileManager: "File manager", parentFolder: "↑ Parent folder", refresh: "⟳ Refresh", fileManagerNote: "Click a folder to enter it, click a text file to view it (max 512KB). All paths are confined to this instance folder.",
+      fileContents: "File contents", pickFile: "(pick a file on the left)", backups: "Backups", createBackup: "Create backup now",
+      restoreNote: "Restoring replaces the world + server.properties with the backup's contents. The current state is automatically backed up first as pre-restore-… and the server must be stopped — the panel refuses a restore while it runs.",
+      restore: "Restore", restoreConfirm: "Restore this backup?", serverSettings: "Server settings", motd: "MOTD", maxPlayers: "Max players",
+      saveSettings: "Save settings", settingsNote: "Saved to server.properties; fully applies after a server restart. Port, online-mode, and seed are intentionally not editable from the web (bind/security — change them in the file or via CLI).",
+      schedules: "Schedules", actBackup: "Backup", actCommand: "Console command", actRestart: "Restart server", every: "every", hours: "hours",
+      addSchedule: "Add schedule", schedulesNote: "Schedules run while the web panel is alive (CLI mchost ui / tray mode). “Run” executes one immediately. Scheduled backups use the same backup mechanism.",
+      runNow: "Run", delete: "Delete", readiness: "Readiness (doctor)", rerunCheck: "⟳ Re-check", notChecked: "not checked yet — click Refresh",
+      installAndUpdates: "Install instance & updates", template: "Template",
+      installNote: "If this instance folder is not installed yet, install it from here (downloads Minecraft + Fabric + API + mod, can take a few minutes — progress shows in Activity).",
+      installInstance: "Install instance", updateComponents: "⟳ Update components", pinnedVersions: "Pinned versions",
+      loading: "loading…", errorInvalidToken: "invalid token / UI server problem", emptyFolder: "(empty)", noBackupsYet: "(no backups yet)", noSchedulesYet: "(no schedules yet)",
+      noActivity: "(no activity recorded yet)", noLogYet: "(no log yet — press ▶ Start server)", noLogPanel: "(no log yet — start the server from the panel)",
+      startingMsg: "starting the server… the log runs live in the Console tab.", creatingBackup: "creating a backup…",
+      checkingDns: "checking public DNS (TXT + A/AAAA)…", makingToken: "creating token…", enterAddressFirst: "enter a domain/IP first",
+      stateRunning: "server: running (managed by the panel)", stateStopped: "server: not running (in this panel)",
+      running: "Running", stopped: "Stopped", maxPlayersLbl: "max {n} players", heapCfg: "configured heap: ",
+      rowFolder: "instance folder", rowTemplate: "template", rowNotRecorded: "(not recorded)", rowMod: "mchost mod", rowNotInstalled: "(not installed)",
+      rowMotd: "MOTD", rowPort: "port", rowFootprint: "footprint", rowMods: "mods", rowEmpty: "(empty)",
+      addrLan: "LAN / default", addrCustom: "Custom", addrNotSet: "(not set yet)", addrDns: "DNS", addrOwnership: "Ownership", addrExample: "Example",
+      confirmRestore: "Restore backup '{name}'? The current world is replaced (backed up first as pre-restore). The server must be stopped."
+    },
+    id: {
+      subtitle: "panel kontrol lokal · 127.0.0.1 · hanya di mesin ini",
+      tabOverview: "Ringkasan", tabConsole: "Konsol", tabFiles: "File & Backup", tabSettings: "Setelan & Jadwal",
+      kpiStatus: "Status server", kpiStateSub: "dikelola panel ini", kpiPlayers: "Pemain online", kpiUptime: "Uptime",
+      kpiUptimeSub: "sejak server dinyalakan", kpiRss: "RAM proses", kpiFootprint: "Footprint", kpiFootprintSub: "folder instance",
+      controlServer: "Kontrol server", ramProfile: "Profil RAM (heap JVM)", applyProfile: "Terapkan profil",
+      opt384: "384M — paling ringan (≤5 pemain)", opt512: "512M — VPS/PC mungil", opt1g: "1G — SMP rumahan (default)", opt2g: "2G — lebih lega / ramai",
+      ramProfileNote: "Profil RAM mengatur heap JVM server; perubahan berlaku saat server dimulai berikutnya. Start/Stop di sini mengelola proses Minecraft yang dijalankan panel ini — server dari terminal lain (mchost run) tidak ikut terpengaruh.",
+      instanceStatus: "Status instance", playerAddress: "Alamat untuk pemain", copyAddress: "Salin alamat", copied: "Tersalin", copyFailed: "Gagal menyalin",
+      showIp: "Tampilkan IP", hideIp: "Sembunyikan IP", makeToken: "1. Buat Token TXT", checkVerify: "2. Cek Verifikasi",
+      saveAddress: "Simpan Alamat", remove: "Hapus",
+      ipMaskNote: "IP disamarkan secara default supaya aman untuk screenshot/share. Alamat custom/domain diatur dari CLI: ",
+      recentActivity: "Aktivitas terakhir", liveLog: "Log langsung", openFullConsole: "Buka konsol penuh →",
+      serverConsole: "Konsol server", send: "Kirim", consoleTips: "Tips:",
+      fileManager: "File manager", parentFolder: "↑ Folder induk", refresh: "⟳ Segarkan", fileManagerNote: "Klik folder untuk masuk, klik file teks untuk melihat isinya (maks 512KB). Semua path dibatasi di folder instance ini.",
+      fileContents: "Isi file", pickFile: "(pilih file di kiri)", backups: "Backup", createBackup: "Buat backup sekarang",
+      restoreNote: "Restore mengganti world + server.properties dengan isi backup itu. Keadaan sebelum restore otomatis dicadangkan dulu sebagai pre-restore-… dan server harus berhenti — panel menolak restore saat server jalan.",
+      restore: "Restore", restoreConfirm: "Restore backup '{name}'? World saat ini diganti (otomatis dicadangkan dulu sebagai pre-restore). Server harus berhenti.", serverSettings: "Setelan server", motd: "MOTD", maxPlayers: "Maks pemain",
+      saveSettings: "Simpan setelan", settingsNote: "Disimpan ke server.properties; berlaku penuh setelah server restart. Port, online-mode, dan seed sengaja tidak bisa diganti dari web (bind/keamanan — ubah lewat file atau CLI).",
+      schedules: "Jadwal otomatis", actBackup: "Backup", actCommand: "Perintah konsol", actRestart: "Restart server", every: "tiap", hours: "jam",
+      addSchedule: "Tambah jadwal", schedulesNote: "Jadwal berjalan selama panel web hidup (CLI mchost ui / mode tray). “Jalankan” mengeksekusi sekarang juga. Backup terjadwal memakai mekanisme backup yang sama.",
+      runNow: "Jalankan", delete: "Hapus", readiness: "Kesiapan (doctor)", rerunCheck: "⟳ Cek lagi", notChecked: "belum dicek — klik Segarkan",
+      installAndUpdates: "Pasang instance & pembaruan", template: "Template",
+      installNote: "Kalau folder instance ini belum terpasang, pasang dari sini (unduh Minecraft + Fabric + API + mod, bisa beberapa menit — progresnya terlihat di aktivitas).",
+      installInstance: "Pasang instance", updateComponents: "⟳ Perbarui komponen", pinnedVersions: "Versi terpin (pins)",
+      loading: "memuat…", errorInvalidToken: "token tidak valid / server UI bermasalah", emptyFolder: "(kosong)", noBackupsYet: "(belum ada backup)", noSchedulesYet: "(belum ada jadwal otomatis)",
+      noActivity: "(belum ada aktivitas tercatat)", noLogYet: "(belum ada log — tekan ▶ Mulai server)", noLogPanel: "(belum ada log — mulai server dari panel)",
+      startingMsg: "memulai server… log jalan langsung di tab Konsol.", creatingBackup: "membuat backup…",
+      checkingDns: "mengecek DNS publik (TXT + A/AAAA)…", makingToken: "membuat token…", enterAddressFirst: "isi domain/IP dulu",
+      stateRunning: "server: berjalan (dikelola panel)", stateStopped: "server: tidak jalan (di panel ini)",
+      running: "Berjalan", stopped: "Berhenti", maxPlayersLbl: "maks {n} pemain", heapCfg: "heap terkonfigurasi: ",
+      rowFolder: "folder instance", rowTemplate: "template", rowNotRecorded: "(tidak tercatat)", rowMod: "mod mchost", rowNotInstalled: "(tidak terpasang)",
+      rowMotd: "MOTD", rowPort: "port", rowFootprint: "footprint", rowMods: "mods", rowEmpty: "(kosong)",
+      addrLan: "LAN / default", addrCustom: "Custom", addrNotSet: "(belum diatur)", addrDns: "DNS", addrOwnership: "Kepemilikan", addrExample: "Contoh",
+      confirmRestore: "Restore backup '{name}'? World saat ini diganti (otomatis dicadangkan dulu sebagai pre-restore). Server harus berhenti."
+    }
+  };
+  var LANG = localStorage.getItem("mchost_lang") || "en";
+  if (LANG !== "en" && LANG !== "id") LANG = "en";
+  function t(k) { return (STR[LANG] && STR[LANG][k]) || STR.en[k] || k; }
+  // Server-generated sentences (English primary) translated on the fly when ID is selected.
+  function trServer(s) {
+    if (s == null || LANG !== "id") return s;
+    return String(s)
+      .replace("does not resolve yet — add an A/AAAA record pointing to the server's public IP", "belum ter-resolve — tambah A/AAAA record ke IP publik server")
+      .replace("no proof of DNS control yet — run `mchost domain <domainname>`", "belum ada bukti kontrol DNS — jalankan `mchost domain <namadomain>`")
+      .replace("is an IP literal (no DNS needed)", "adalah IP literal (tidak perlu DNS)")
+      .replace(/DNS control (.+) proven \(confirmed (.+)\)/, "kontrol DNS $1 terbukti (dikonfirmasi $2)");
+  }
+  function applyStatic() {
+    document.documentElement.lang = LANG === "id" ? "id" : "en";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+    document.getElementById("langEn").classList.toggle("active", LANG === "en");
+    document.getElementById("langId").classList.toggle("active", LANG === "id");
+    document.getElementById("toggleIp").textContent = showIp ? t("hideIp") : t("showIp");
+    var cmd = document.getElementById("cmd");
+    if (cmd) cmd.placeholder = LANG === "id" ? "ketik perintah server, mis: say halo / mchost perf / stop" : "type a server command, e.g. say hello / mchost perf / stop";
+    var ai = document.getElementById("addrInput");
+    if (ai) ai.placeholder = LANG === "id" ? "domainkamu.com atau 203.0.113.10:25566" : "yourdomain.com or 203.0.113.10:25566";
+    var sl = document.getElementById("schedLabel");
+    if (sl) sl.placeholder = LANG === "id" ? "Nama jadwal (mis. backup malam)" : "Schedule name (e.g. nightly backup)";
+    var sc = document.getElementById("schedCmd");
+    if (sc) sc.placeholder = LANG === "id" ? "perintah (untuk aksi perintah) mis. say restart 5 menit lagi" : "command (for the command action) e.g. say restart in 5 minutes";
+  }
+  function setLang(l) {
+    LANG = l;
+    localStorage.setItem("mchost_lang", l);
+    applyStatic();
+    refresh();
+  }
+  document.getElementById("langEn").addEventListener("click", function () { setLang("en"); });
+  document.getElementById("langId").addEventListener("click", function () { setLang("id"); });
+
   var qs = new URLSearchParams(location.search);
   var token = qs.get("t") || "";
   if (token) { sessionStorage.setItem("mchost_token", token); history.replaceState(null, "", location.pathname); }
@@ -271,7 +379,7 @@
   function fmtUptime(sec) {
     if (sec == null) return "—";
     var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
-    return h > 0 ? h+"j "+m+"m" : (m > 0 ? m+"m "+s+"d" : s+" dtk");
+    return h > 0 ? h+"h "+m+"m" : (m > 0 ? m+"m "+s+"s" : s+" s");
   }
   function api(path, opts) {
     opts = opts || {};
@@ -281,22 +389,26 @@
     });
   }
   function row(k, v, hl) {
-    return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v' + (hl ? " hl" : "") + '">' + esc(maskIpText(v)) + '</span></div>';
+    return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v' + (hl ? " hl" : "") + '">' + esc(maskIpText(trServer(v))) + '</span></div>';
   }
   var shareAddr = "";
-  function state(k, v) {
+  function stateRow(k, v) {
     v = String(v || "-"); var m = v.match(/^\[([A-Z ]+)\]\s*/), tag = "";
-    if (m) { var y = m[1] !== "BELUM"; tag = '<span class="chip' + (y ? " y" : "") + '">' + (y ? "Sudah" : "Belum") + '</span>'; v = v.slice(m[0].length); }
-    return '<div class="row long"><span class="k">' + esc(k) + '</span><span class="v">' + tag + esc(maskIpText(v)).replace(/`([^`]*)`/g, "<code>$1</code>") + '</span></div>';
+    if (m) {
+      var neg = ["PENDING", "NOT FOUND", "MISMATCH", "FAILED", "IN USE", "BELUM", "BELUM ADA"];
+      var y = neg.indexOf(m[1]) < 0;
+      tag = '<span class="chip' + (y ? " y" : "") + '">' + (y ? (LANG === "id" ? "Sudah" : "Done") : (LANG === "id" ? "Belum" : "Pending")) + '</span>';
+      v = v.slice(m[0].length);
+    }
+    return '<div class="row long"><span class="k">' + esc(k) + '</span><span class="v">' + tag + esc(maskIpText(trServer(v))).replace(/`([^`]*)`/g, "<code>$1</code>") + '</span></div>';
   }
   document.getElementById("btnCopy").addEventListener("click", function () {
     var b = this;
-    navigator.clipboard.writeText(shareAddr).then(function () { b.textContent = "Tersalin"; }, function () { b.textContent = "Gagal menyalin"; })
-      .then(function () { setTimeout(function () { b.textContent = "Salin alamat"; }, 1500); });
+    navigator.clipboard.writeText(shareAddr).then(function () { b.textContent = t("copied"); }, function () { b.textContent = t("copyFailed"); })
+      .then(function () { setTimeout(function () { b.textContent = t("copyAddress"); }, 1500); });
   });
-  function setMsg(id, t) { var el = document.getElementById(id); if (el) el.textContent = t || ""; }
+  function setMsg(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt || ""; }
 
-  // Tabs
   function showTab(name) {
     document.querySelectorAll(".tabbtn").forEach(function (x) {
       x.classList.toggle("active", x.getAttribute("data-tab") === name);
@@ -315,18 +427,18 @@
   var toggleBtn = document.getElementById("toggleIp");
   toggleBtn.addEventListener("click", function () {
     showIp = !showIp;
-    toggleBtn.textContent = showIp ? "Sembunyikan IP" : "Tampilkan IP";
+    applyStatic();
     refresh();
   });
 
   function renderSchedules(list) {
     var el = document.getElementById("schedList");
-    if (!list || !list.length) { el.innerHTML = row("jadwal", "(belum ada jadwal otomatis)"); return; }
+    if (!list || !list.length) { el.innerHTML = row(t("schedules"), t("noSchedulesYet")); return; }
     el.innerHTML = list.map(function (s) {
       return '<div class="row"><span class="k">' + esc(s.label) + '</span><span class="v">' +
-        esc(s.action) + ' · tiap ' + esc(s.everyHours) + ' jam · terakhir: ' + esc(s.lastRun || "belum pernah") +
-        ' <button type="button" class="small" data-sched-run="' + esc(s.id) + '">Jalankan</button>' +
-        ' <button type="button" class="small" data-sched-del="' + esc(s.id) + '">Hapus</button></span></div>';
+        esc(s.action) + ' · ' + (LANG === "id" ? "tiap" : "every") + ' ' + esc(s.everyHours) + ' ' + (LANG === "id" ? "jam" : "hours") + ' · ' + esc(s.lastRun || "—") +
+        ' <button type="button" class="small" data-sched-run="' + esc(s.id) + '">' + t("runNow") + '</button>' +
+        ' <button type="button" class="small" data-sched-del="' + esc(s.id) + '">' + t("delete") + '</button></span></div>';
     }).join("");
     el.querySelectorAll("[data-sched-run]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -337,7 +449,7 @@
     el.querySelectorAll("[data-sched-del]").forEach(function (b) {
       b.addEventListener("click", function () {
         api("/api/schedules/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.getAttribute("data-sched-del") }) })
-          .then(function (r) { setMsg("schedMsg", r.body.message || "dihapus"); refresh(); });
+          .then(function (r) { setMsg("schedMsg", r.body.message || (LANG === "id" ? "dihapus" : "deleted")); refresh(); });
       });
     });
   }
@@ -349,7 +461,7 @@
       var el = document.getElementById("fileList");
       if (!r.ok) { el.innerHTML = row("error", r.body.message || r.status); return; }
       var entries = r.body.entries || [];
-      if (!entries.length) { el.innerHTML = row("folder", "(kosong)"); return; }
+      if (!entries.length) { el.innerHTML = row(t("fileManager"), t("emptyFolder")); return; }
       el.innerHTML = entries.map(function (e) {
         var p = currentPath ? currentPath + "/" + e.name : e.name;
         return '<div class="fileitem" data-path="' + esc(p) + '" data-dir="' + (e.dir ? "1" : "") + '">' +
@@ -380,15 +492,15 @@
       var el = document.getElementById("backupList");
       var list = r.body.backups || [];
       if (!r.ok) { el.innerHTML = row("error", r.body.message || r.status); return; }
-      if (!list.length) { el.innerHTML = row("backup", "(belum ada backup)"); return; }
+      if (!list.length) { el.innerHTML = row(t("backups"), t("noBackupsYet")); return; }
       el.innerHTML = list.map(function (b) {
         return '<div class="row"><span class="k">' + esc(b.name) + '</span><span class="v">' + esc(b.sizeMb) + ' MB ' +
-          '<button type="button" class="small" data-restore="' + esc(b.name) + '">Restore</button></span></div>';
+          '<button type="button" class="small" data-restore="' + esc(b.name) + '">' + t("restore") + '</button></span></div>';
       }).join("");
       el.querySelectorAll("[data-restore]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var name = btn.getAttribute("data-restore");
-          if (!confirm("Restore backup '" + name + "'? World saat ini diganti (otomatis dicadangkan dulu sebagai pre-restore). Server harus berhenti.")) return;
+          if (!confirm(t("confirmRestore").replace("{name}", name))) return;
           api("/api/backup/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, confirm: true }) })
             .then(function (res) { setMsg("backupMsg", res.body.message || ("status " + res.status)); loadBackups(); refresh(); });
         });
@@ -396,7 +508,7 @@
     });
   }
   document.getElementById("btnBackup").addEventListener("click", function () {
-    setMsg("backupMsg", "membuat backup…");
+    setMsg("backupMsg", t("creatingBackup"));
     api("/api/backups", { method: "POST" }).then(function (r) {
       setMsg("backupMsg", r.body.message || ("status " + r.status));
       if (r.body.backups) loadBackups();
@@ -406,36 +518,38 @@
 
   function refresh() {
     api("/api/status").then(function (r) {
-      if (!r.ok) { document.getElementById("statusRows").innerHTML = row("error", "token tidak valid / server UI bermasalah"); return; }
+      if (!r.ok) { document.getElementById("statusRows").innerHTML = row("error", t("errorInvalidToken")); return; }
       var s = r.body, inm = s.instance || {};
       document.getElementById("statusRows").innerHTML =
-        row("folder instance", inm.dir) + row("mchost", inm.mchost + (inm.installedWith && inm.installedWith !== inm.mchost ? " (dipasang dengan " + inm.installedWith + ")" : "")) + row("template", inm.template || "(tidak tercatat)") +
+        row(t("rowFolder"), inm.dir) +
+        row("mchost", inm.mchost + (inm.installedWith && inm.installedWith !== inm.mchost ? " (" + (LANG === "id" ? "dipasang dengan " : "installed with ") + inm.installedWith + ")" : "")) +
+        row(t("rowTemplate"), inm.template || t("rowNotRecorded")) +
         row("Minecraft", inm.minecraft) + row("Fabric Loader", inm.fabric_loader) + row("Fabric API", inm.fabric_api) +
-        row("profil memori", inm.memory_profile) + row("mod mchost", inm.core_mod_jar || "(tidak terpasang)") +
-        row("MOTD", inm.motd) + row("port", inm.port) + row("footprint", inm.footprintMb + " MB") +
-        row("mods", (inm.mods || []).join(", ") || "(kosong)");
+        row(t("ramProfile"), inm.memory_profile) + row(t("rowMod"), inm.core_mod_jar || t("rowNotInstalled")) +
+        row(t("rowMotd"), inm.motd) + row(t("rowPort"), inm.port) + row(t("rowFootprint"), inm.footprintMb + " MB") +
+        row(t("rowMods"), (inm.mods || []).join(", ") || t("rowEmpty"));
       document.getElementById("addressRows").innerHTML =
-        row("LAN / default", s.lanAddress, true) + row("Custom", s.customAddress || "(belum diatur)") +
-        state("DNS", s.dnsLine) + state("Kepemilikan", s.ownershipLine);
+        row(t("addrLan"), s.lanAddress, true) + row(t("addrCustom"), s.customAddress || t("addrNotSet")) +
+        stateRow(t("addrDns"), s.dnsLine) + stateRow(t("addrOwnership"), s.ownershipLine) +
+        row(t("addrExample"), "play.yourdomain.com / 203.0.x.x:25566");
       shareAddr = s.customAddress || s.lanAddress || "";
       var pinsEl = document.getElementById("pinsRows");
       if (pinsEl && s.pins) {
         pinsEl.innerHTML =
           row("mchost", s.pins.mchost) + row("Minecraft", s.pins.minecraft) + row("Fabric Loader", s.pins.loader) +
-          row("Fabric Installer", s.pins.installer) + row("Fabric API", s.pins.fabricApi) + row("Java minimum", s.pins.javaMin + "+");
+          row("Fabric Installer", s.pins.installer) + row("Fabric API", s.pins.fabricApi) + row("Java", s.pins.javaMin + "+");
       }
-      // KPI
-      document.getElementById("kpiState").textContent = s.managedRunning ? "Berjalan" : "Berhenti";
+      document.getElementById("kpiState").textContent = s.managedRunning ? t("running") : t("stopped");
       document.getElementById("kpiState").style.color = s.managedRunning ? "#7ee787" : "#ffa657";
       document.getElementById("kpiPlayers").textContent = s.playersOnline != null ? s.playersOnline : "0";
-      document.getElementById("kpiPlayersSub").textContent = (s.players && s.players.length) ? s.players.join(", ") : ("maks " + (inm.maxPlayers || "?") + " pemain");
+      document.getElementById("kpiPlayersSub").textContent = (s.players && s.players.length) ? s.players.join(", ") : t("maxPlayersLbl").replace("{n}", inm.maxPlayers || "?");
       document.getElementById("kpiUptime").textContent = fmtUptime(s.uptimeSec);
       document.getElementById("kpiRss").textContent = s.rssMb != null ? (Math.round(s.rssMb) + " MB") : "—";
-      document.getElementById("kpiHeap").textContent = "heap terkonfigurasi: " + (s.heapMb ? s.heapMb + " MB" : "—");
+      document.getElementById("kpiHeap").textContent = t("heapCfg") + (s.heapMb ? s.heapMb + " MB" : "—");
       document.getElementById("kpiFootprint").textContent = (inm.footprintMb != null ? inm.footprintMb : "—") + " MB";
       var pill = document.getElementById("statePill");
-      if (s.managedRunning) { pill.className = "pill on"; pill.textContent = "server: berjalan (dikelola panel)"; }
-      else { pill.className = "pill off"; pill.textContent = "server: tidak jalan (di panel ini)"; }
+      if (s.managedRunning) { pill.className = "pill on"; pill.textContent = t("stateRunning"); }
+      else { pill.className = "pill off"; pill.textContent = t("stateStopped"); }
       document.getElementById("btnStart").disabled = !!s.managedRunning;
       document.getElementById("btnStop").disabled = !s.managedRunning;
       var ps = document.getElementById("profileSel");
@@ -446,24 +560,21 @@
       if (mpEl && document.activeElement !== mpEl && inm.maxPlayers != null) mpEl.value = inm.maxPlayers;
       renderSchedules(s.schedules || []);
     }).catch(function () {});
-    // Aktivitas
     api("/api/activity").then(function (r) {
       if (r.ok) {
         var lines = r.body.lines || [];
-        document.getElementById("activityList").textContent = lines.length ? lines.slice().reverse().map(function (l) { return l.replace(/^\d{4}(\d\d)(\d\d)-(\d\d)(\d\d)\d\d/, "$2/$1 $3:$4 "); }).join("\n") : "(belum ada aktivitas tercatat)";
+        document.getElementById("activityList").textContent = lines.length ? lines.slice().reverse().map(function (l) { return l.replace(/^\d{4}(\d\d)(\d\d)-(\d\d)(\d\d)\d\d/, "$2/$1 $3:$4 "); }).join("\n") : t("noActivity");
       }
     }).catch(function () {});
-    // Log konsol selalu dimuat: mini-log di Ringkasan + kotak penuh di tab Konsol.
-    // (Dulu hanya saat tab konsol aktif — tombol Play terasa diam. Sekarang tidak.)
     api("/api/logs?n=250").then(function (r) {
       if (!r.ok) return;
       var all = r.body.lines || [];
       var mini = document.getElementById("miniLogs");
-      if (mini) { mini.textContent = all.length ? maskIpText(all.slice(-10).join("\n")) : "(belum ada log — tekan ▶ Mulai server)"; mini.scrollTop = mini.scrollHeight; }
+      if (mini) { mini.textContent = all.length ? maskIpText(all.slice(-10).join("\n")) : t("noLogYet"); mini.scrollTop = mini.scrollHeight; }
       if (activeTab === "console") {
         var box = document.getElementById("logs");
         var nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
-        box.textContent = maskIpText(all.join("\n")) || "(belum ada log — mulai server dari panel)";
+        box.textContent = maskIpText(all.join("\n")) || t("noLogPanel");
         if (nearBottom) box.scrollTop = box.scrollHeight;
       }
     }).catch(function () {});
@@ -472,29 +583,11 @@
   document.getElementById("btnProfile").addEventListener("click", function () {
     var v = document.getElementById("profileSel").value;
     api("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profile: v }) })
-      .then(function (r) { setMsg("controlMsg", r.body.message || ("gagal (" + r.status + ")")); refresh(); });
-  });
-  document.getElementById("btnVerify").addEventListener("click", function () {
-    var out = document.getElementById("verifyOut");
-    out.textContent = "membuat token…";
-    api("/api/address/verify", { method: "POST" }).then(function (r) {
-      out.textContent = r.ok
-        ? (r.body.message || "") + "\nHost: " + r.body.challengeHost + "\nValue: " + r.body.txtValue
-        : ("gagal: " + (r.body.message || r.status));
-    });
-  });
-  document.getElementById("btnCheck").addEventListener("click", function () {
-    var out = document.getElementById("verifyOut");
-    out.textContent = "mengecek DNS publik (TXT + A/AAAA)…";
-    api("/api/address/check", { method: "POST" }).then(function (r) {
-      var lines = r.body.messages || [r.body.message || ("status " + r.status)];
-      out.textContent = lines.join("\n");
-      refresh();
-    });
+      .then(function (r) { setMsg("controlMsg", r.body.message || ("failed (" + r.status + ")")); refresh(); });
   });
   document.getElementById("btnAddrSet").addEventListener("click", function () {
     var v = document.getElementById("addrInput").value.trim();
-    if (!v) { setMsg("verifyOut", "isi domain/IP dulu di kotak alamat"); return; }
+    if (!v) { setMsg("verifyOut", t("enterAddressFirst")); return; }
     api("/api/address/set", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: v }) })
       .then(function (r) {
         document.getElementById("verifyOut").textContent = r.body.message || ("status " + r.status);
@@ -503,38 +596,56 @@
   });
   document.getElementById("btnAddrClear").addEventListener("click", function () {
     api("/api/address/clear", { method: "POST" }).then(function (r) {
-      document.getElementById("verifyOut").textContent = r.body.message || "alamat custom dihapus";
+      document.getElementById("verifyOut").textContent = r.body.message || (LANG === "id" ? "alamat custom dihapus" : "custom address removed");
       document.getElementById("addrInput").value = "";
+      refresh();
+    });
+  });
+  document.getElementById("btnVerify").addEventListener("click", function () {
+    var out = document.getElementById("verifyOut");
+    out.textContent = t("makingToken");
+    api("/api/address/verify", { method: "POST" }).then(function (r) {
+      out.textContent = r.ok
+        ? (r.body.message || "") + "\nHost: " + r.body.challengeHost + "\nValue: " + r.body.txtValue
+        : ("failed: " + (r.body.message || r.status));
+    });
+  });
+  document.getElementById("btnCheck").addEventListener("click", function () {
+    var out = document.getElementById("verifyOut");
+    out.textContent = t("checkingDns");
+    api("/api/address/check", { method: "POST" }).then(function (r) {
+      var lines = r.body.messages || [r.body.message || ("status " + r.status)];
+      out.textContent = lines.join("\n");
       refresh();
     });
   });
   document.getElementById("btnDoctor").addEventListener("click", function () {
     var el = document.getElementById("doctorRows");
-    el.innerHTML = row("cek", "memeriksa…");
+    el.innerHTML = row(t("readiness"), t("loading"));
     api("/api/doctor").then(function (r) {
       var checks = (r.body && r.body.checks) || [];
       el.innerHTML = checks.map(function (c) {
-        return '<div class="row"><span class="k">' + esc(c.name) + '</span><span class="v ' + (c.ok ? "ok" : "bad") + '">' + esc(maskIpText(c.detail)) + '</span></div>';
-      }).join("") || row("doctor", "tidak ada hasil");
+        return '<div class="row"><span class="k">' + esc(c.name) + '</span><span class="v ' + (c.ok ? "ok" : "bad") + '">' + esc(maskIpText(trServer(c.detail))) + '</span></div>';
+      }).join("") || row("doctor", t("loading"));
     });
   });
   document.getElementById("btnUpdate").addEventListener("click", function () {
-    setMsg("installMsg", "memperbarui komponen (Fabric API + mod)…");
+    setMsg("installMsg", LANG === "id" ? "memperbarui komponen…" : "updating components…");
     api("/api/update", { method: "POST" }).then(function (r) { setMsg("installMsg", r.body.message || ("status " + r.status)); refresh(); });
   });
   document.getElementById("btnInstall").addEventListener("click", function () {
     var tpl = document.getElementById("installTpl").value;
-    setMsg("installMsg", "instalasi berjalan di background… pantau aktivitas/log.");
+    setMsg("installMsg", LANG === "id" ? "instalasi berjalan di background…" : "installation running in the background…");
     api("/api/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: tpl }) })
       .then(function (r) { setMsg("installMsg", r.body.message || ("status " + r.status)); refresh(); });
   });
   document.getElementById("btnStart").addEventListener("click", function () {
     showTab("console");
-    setMsg("controlMsg", "memulai server… log jalan langsung di tab Konsol.");
+    setMsg("controlMsg", t("startingMsg"));
     api("/api/start", { method: "POST" }).then(function (r) { if (!r.ok) showTab("overview"); setMsg("controlMsg", r.body.message || ("status " + r.status)); refresh(); });
   });
   document.getElementById("btnStop").addEventListener("click", function () {
-    api("/api/stop", { method: "POST" }).then(function (r) { setMsg("controlMsg", r.body.message || "stop dikirim"); refresh(); });
+    api("/api/stop", { method: "POST" }).then(function (r) { setMsg("controlMsg", r.body.message || (LANG === "id" ? "stop dikirim" : "stop sent")); refresh(); });
   });
   document.getElementById("btnSettingsSave").addEventListener("click", function () {
     var body = {};
@@ -564,6 +675,7 @@
       .then(function (r) { if (r.ok) input.value = ""; refresh(); });
   });
 
+  applyStatic();
   refresh();
   setInterval(refresh, 2500);
 })();

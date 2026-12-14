@@ -132,7 +132,7 @@ def main():
     check("status live: rssMb terisi + playersOnline ada", st == 200 and live.get("rssMb") is not None and "playersOnline" in live)
     if sched.get("id"):
         st, body = req("POST", base + "/api/schedules/run", token, {"id": sched["id"]})
-        check("POST /api/schedules/run mengeksekusi backup", st == 200 and "selesai" in body.lower())
+        check("POST /api/schedules/run mengeksekusi backup", st == 200 and "completed" in body.lower())
         st, _ = req("POST", base + "/api/schedules/delete", token, {"id": sched["id"]})
         check("POST /api/schedules/delete menghapus jadwal", st == 200)
 

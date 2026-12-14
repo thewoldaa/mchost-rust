@@ -1,17 +1,25 @@
-# Instruksi lanjutan mchost (setelah v0.0.9)
+# mchost follow-up instructions (after v0.0.11)
 
-## Sudah dikerjakan (jangan ditulis ulang)
-- Web: kontrol server di atas, teks panjang tidak terpotong, chip status DNS, tombol Salin alamat, aktivitas terbaru di atas.
-- CLI `status`: kolom rata, baris dibungkus, status server, warna di Windows Terminal.
-- Backup dari panel/jadwal: `save-off` → `save-all flush` → salin → `save-on`.
-- Versi: tampil versi biner + versi saat instance dipasang.
+## Already done (do not redo)
+- Web: server controls on top, long text not truncated, DNS status chips, Copy-address button, newest activity on top.
+- CLI `status`: aligned columns, wrapped lines, server running state, colors on Windows Terminal.
+- Panel/schedule backups: `save-off` → `save-all flush` → copy → `save-on`.
+- Versions: binary version + installed-with version shown.
+- Languages: English is primary everywhere (GitHub/CLI/docs); the web panel
+  and Android app have an EN/ID switcher; in-game mod messages follow
+  `"language"` in `mchost-config.json` (default English).
 
-## Tugas berikutnya (satu per satu, `cargo test` dan `cargo clippy` tiap selesai)
-1. Ganti jeda 3 detik di `safe_backup` (src/ui.rs): tunggu baris log "Saved the game", batas 60 detik. Selesai bila dunia besar ter-backup utuh.
-2. Retensi backup: simpan N terbaru (default 10), jangan hapus folder `pre-restore`. Tambah unit test.
-3. `safe_backup` juga dipakai restore bila server hidup, atau tolak restore dengan pesan jelas.
-4. Server dari `mchost run` di terminal lain: `save-off` tidak terkirim; tampilkan peringatan saat port aktif tetapi tidak dikelola panel.
-5. Uji di Windows: warna CLI, tombol Salin, backup saat server hidup.
+## Next tasks (one at a time, `cargo test` and `cargo clippy` after each)
+1. Replace the fixed 3-second wait in `safe_backup` (src/ui.rs): wait for the
+   "Saved the game" log line, 60s cap. Done when a large world backs up whole.
+2. Backup retention: keep the newest N (default 10), never delete `pre-restore`
+   folders. Add unit tests.
+3. Use `safe_backup` for restore-while-running too, or refuse restore with a
+   clear message.
+4. Server running from `mchost run` in another terminal: `save-off` never
+   arrives; show a warning when the port is active but not panel-managed.
+5. Test on Windows: CLI colors, Copy button, backup while the server runs.
 
-## Aturan
-Panel tetap hanya 127.0.0.1 dengan token. IP tetap disamarkan. Jangan menambah dependensi tanpa alasan.
+## Rules
+Panel stays 127.0.0.1 with its token only. IPs stay masked in the UI.
+Do not add dependencies without a reason.

@@ -58,9 +58,9 @@ class MainActivity : Activity() {
             bg {
                 try {
                     val (code, _) = PanelApi.post(Prefs.load(this), "/api/start")
-                    ui { toast(if (code == 200) "Server mulai jalan (background aktif)" else "Gagal mulai (HTTP $code) — cek token di ⚙ Setelan"); refreshAll() }
+                    ui { toast(if (code == 200) getString(R.string.toast_server_started) else getString(R.string.toast_start_failed, code)); refreshAll() }
                 } catch (e: Exception) {
-                    ui { toast("Tidak terhubung ke panel: ${e.message}") }
+                    ui { toast(getString(R.string.toast_not_connected, e.message ?: "")) }
                 }
             }
         }
@@ -68,7 +68,7 @@ class MainActivity : Activity() {
             bg {
                 try { PanelApi.post(Prefs.load(this), "/api/stop") } catch (_: Exception) {}
                 PanelService.stop(this)
-                ui { toast("Stop dikirim ke server"); refreshAll() }
+                ui { toast(getString(R.string.toast_stop_sent)); refreshAll() }
             }
         }
         findViewById<Button>(R.id.btnReload).setOnClickListener { refreshAll() }
@@ -78,17 +78,17 @@ class MainActivity : Activity() {
                 try {
                     val (_, body) = PanelApi.post(Prefs.load(this), "/api/profile", JSONObject().put("profile", v))
                     ui { setText(R.id.controlMsg, optMsg(body)); refreshAll() }
-                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { toast(getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnAddrSet).setOnClickListener {
             val addr = findViewById<EditText>(R.id.addrInput).text.toString().trim()
-            if (addr.isEmpty()) { toast("Isi domain/IP dulu"); return@setOnClickListener }
+            if (addr.isEmpty()) { toast(getString(R.string.enter_address_first)); return@setOnClickListener }
             bg {
                 try {
                     val (code, body) = PanelApi.post(Prefs.load(this), "/api/address/set", JSONObject().put("address", addr))
                     ui { setText(R.id.verifyOut, optMsg(body).ifEmpty { "status HTTP $code" }); refreshAll() }
-                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { toast(getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnAddrClear).setOnClickListener {
@@ -96,7 +96,7 @@ class MainActivity : Activity() {
                 try {
                     val (_, body) = PanelApi.post(Prefs.load(this), "/api/address/clear", JSONObject())
                     ui { setText(R.id.verifyOut, optMsg(body)); refreshAll() }
-                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { toast(getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnVerify).setOnClickListener {
@@ -108,18 +108,18 @@ class MainActivity : Activity() {
                         (j.optString("message") + "\nHost: " + j.optString("challengeHost") + "\nValue: " + j.optString("txtValue"))
                     } else j.optString("message", "HTTP $code")
                     ui { setText(R.id.verifyOut, out) }
-                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { toast(getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnCheck).setOnClickListener {
-            setText(R.id.verifyOut, "mengecek DNS publik (TXT + A/AAAA)…")
+            setText(R.id.verifyOut, getString(R.string.checking_dns))
             bg {
                 try {
                     val (_, body) = PanelApi.post(Prefs.load(this), "/api/address/check")
                     val arr = JSONObject(body).optJSONArray("messages") ?: JSONArray()
                     val lines = List(arr.length()) { arr.optString(it) }
                     ui { setText(R.id.verifyOut, lines.joinToString("\n")); refreshAll() }
-                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { toast(getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnSend).setOnClickListener {
@@ -130,11 +130,11 @@ class MainActivity : Activity() {
                 try {
                     val (code, body) = PanelApi.post(Prefs.load(this), "/api/console", JSONObject().put("cmd", cmd))
                     ui { if (code == 200) input.text.clear() else toast(optMsg(body).ifEmpty { "gagal HTTP $code" }); refreshLogs() }
-                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { toast(getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnDoctor).setOnClickListener {
-            setText(R.id.doctorOut, "memeriksa…")
+            setText(R.id.doctorOut, getString(R.string.doctor_checking))
             bg {
                 try {
                     val (_, body) = panelGet(Prefs.load(this), "/api/doctor")
@@ -144,25 +144,25 @@ class MainActivity : Activity() {
                         (if (c.optBoolean("ok")) "✓ " else "✗ ") + c.optString("name") + ": " + c.optString("detail")
                     }
                     ui { setText(R.id.doctorOut, lines.joinToString("\n")) }
-                } catch (e: Exception) { ui { setText(R.id.doctorOut, "gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { setText(R.id.doctorOut, getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnUpdate).setOnClickListener {
-            setText(R.id.updateMsg, "memperbarui komponen…")
+            setText(R.id.updateMsg, getString(R.string.update_running))
             bg {
                 try {
                     val (_, body) = PanelApi.post(Prefs.load(this), "/api/update")
                     ui { setText(R.id.updateMsg, optMsg(body)); refreshAll() }
-                } catch (e: Exception) { ui { setText(R.id.updateMsg, "gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { setText(R.id.updateMsg, getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnInstall).setOnClickListener {
-            setText(R.id.installMsg, "instalasi berjalan di background (bisa beberapa menit)…")
+            setText(R.id.installMsg, getString(R.string.install_running))
             bg {
                 try {
                     val (_, body) = PanelApi.post(Prefs.load(this), "/api/install", JSONObject().put("template", "smp"))
                     ui { setText(R.id.installMsg, optMsg(body)); refreshAll() }
-                } catch (e: Exception) { ui { setText(R.id.installMsg, "gagal: ${e.message}") } }
+                } catch (e: Exception) { ui { setText(R.id.installMsg, getString(R.string.toast_failed, e.message ?: "")) } }
             }
         }
         findViewById<Button>(R.id.btnOpenWeb).setOnClickListener {
@@ -207,10 +207,10 @@ class MainActivity : Activity() {
                     setText(R.id.kpiHeap, "heap: " + (if (s.has("heapMb") && !s.isNull("heapMb")) "${s.optInt("heapMb")} MB" else "—"))
                     setText(R.id.kpiFootprint, inm.optDouble("footprintMb", -1.0).let { if (it < 0) "—" else "$it MB" })
                     setText(R.id.kpiMc, inm.optString("minecraft", "—"))
-                    setText(R.id.txtLan, "LAN: " + (s.optString("lanAddress").ifEmpty { "—" }))
-                    setText(R.id.txtCustom, "Custom: " + (s.optString("customAddress").ifEmpty { "(belum diatur)" }))
-                    setText(R.id.txtDns, "DNS: " + s.optString("dnsLine", "—"))
-                    setText(R.id.txtOwn, "Kepemilikan: " + s.optString("ownershipLine", "—"))
+                    setText(R.id.txtLan, getString(R.string.lan_prefix, s.optString("lanAddress").ifEmpty { "—" }))
+                    setText(R.id.txtCustom, getString(R.string.custom_prefix, s.optString("customAddress").ifEmpty { getString(R.string.addr_not_set) }))
+                    setText(R.id.txtDns, getString(R.string.dns_prefix, s.optString("dnsLine", "—")))
+                    setText(R.id.txtOwn, getString(R.string.own_prefix, s.optString("ownershipLine", "—")))
                     val sp = findViewById<Spinner>(R.id.profileSel)
                     val prof = inm.optString("memory_profile")
                     if (prof.isNotEmpty()) {
@@ -249,14 +249,14 @@ class MainActivity : Activity() {
             root.addView(et)
             return et
         }
-        val hostEt = field("Host panel (127.0.0.1 / IP / domain)", cfg.host)
-        val portEt = field("Port panel", cfg.port.toString())
+        val hostEt = field(getString(R.string.field_host_hint), cfg.host)
+        val portEt = field(getString(R.string.field_port_hint), cfg.port.toString())
         val tokenEt = field("Token panel (dari output mchost ui)", cfg.token)
         AlertDialog.Builder(this)
-            .setTitle("Setelan koneksi panel")
+            .setTitle(getString(R.string.settings_title))
             .setView(root)
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Simpan") { _, _ ->
+            .setNegativeButton(getString(R.string.dialog_cancel), null)
+            .setPositiveButton(getString(R.string.dialog_save)) { _, _ ->
                 val newCfg = PanelConfig(
                     host = hostEt.text.toString().trim().ifEmpty { "127.0.0.1" },
                     port = portEt.text.toString().trim().toIntOrNull() ?: 8787,
@@ -264,7 +264,7 @@ class MainActivity : Activity() {
                 )
                 Prefs.save(this, newCfg)
                 cfg = newCfg
-                toast("Tersimpan. Memuat ulang status…")
+                toast(getString(R.string.toast_saved))
                 refreshAll()
             }
             .show()

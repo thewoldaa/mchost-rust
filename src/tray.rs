@@ -1,14 +1,13 @@
-//! Mode tray Windows: panel web jalan di background dengan ikon di
-//! system tray (tidak ada jendela konsol terlihat).
+//! Windows tray mode: the web panel runs in the background with a system
+//! tray icon (no visible console window).
 //!
-//! - Klik ikon tray dua kali / menu "Buka Panel Web" -> browser ke panel.
-//! - Menu tray juga punya Mulai/Stop Server dan Keluar.
-//! - Di luar Windows, `tray` jatuh ke mode web biasa (`mchost ui`).
+//! - Double-click the tray icon / "Open Web Panel" menu -> browser opens the panel.
+//! - The tray menu also has Start/Stop Server, Open Console (CLI), Exit.
+//! - Outside Windows, `tray` falls back to plain web mode (`mchost ui`).
 //!
-//! Penyembunyian konsol: proses `--tray` pertama me-launch dirinya lagi
-//! dengan `CREATE_NO_WINDOW` + env `MCHOST_HIDDEN=1`, lalu proses induk
-//! keluar. Jadi shortcut/terminal mana pun yang memanggilnya, yang
-//! terlihat hanya ikon tray.
+//! Console hiding: the first `--tray` process re-launches itself with
+//! `CREATE_NO_WINDOW` and the internal `--hidden` flag, then the parent
+//! exits. Whichever shortcut/terminal invokes it, only the tray icon shows.
 
 use std::path::Path;
 
@@ -24,12 +23,8 @@ pub fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
     }
     #[cfg(not(windows))]
     {
-        eprintln!(
-            "mchost tray hanya tersedia di Windows; menjalankan panel web biasa di foreground."
-        );
-        eprintln!(
-            "Di Linux, jalankan di background dengan systemd (lihat README) atau tmux/screen."
-        );
+        eprintln!("mchost tray is Windows-only; running the regular web panel in the foreground.");
+        eprintln!("On Linux, run it in the background with systemd (see README) or tmux/screen.");
         crate::ui::serve(dir, port, open)
     }
 }
@@ -226,7 +221,7 @@ mod tray_win {
             );
             if ok != TRUE {
                 eprintln!(
-                    "mchost tray: detach tersembunyi gagal (error {}), lanjut mode tray foreground di konsol ini.",
+                    "mchost tray: hidden detach failed (error {}), continuing in tray foreground mode in this console.",
                     windows_sys::Win32::Foundation::GetLastError()
                 );
                 return false;
@@ -300,23 +295,23 @@ mod tray_win {
         }
         let running = CTX.get().is_some_and(|c| ui::is_running(&c.handle.state));
         let toggle_label = if running {
-            "Stop Server Minecraft"
+            "Stop Minecraft Server"
         } else {
-            "Mulai Server Minecraft"
+            "Start Minecraft Server"
         };
         let info_label = if running {
-            "mchost — server BERJALAN"
+            "mchost — server RUNNING"
         } else {
-            "mchost — server berhenti"
+            "mchost — server stopped"
         };
         AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, wide(info_label).as_ptr());
         AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
-        AppendMenuW(menu, MF_STRING, CMD_OPEN, wide("Buka Panel Web").as_ptr());
+        AppendMenuW(menu, MF_STRING, CMD_OPEN, wide("Open Web Panel").as_ptr());
         AppendMenuW(
             menu,
             MF_STRING,
             CMD_CLI,
-            wide("Buka Konsol (CLI) — lihat log di terminal").as_ptr(),
+            wide("Open Console (CLI) — watch the log in a terminal").as_ptr(),
         );
         AppendMenuW(menu, MF_STRING, CMD_TOGGLE, wide(toggle_label).as_ptr());
         AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
@@ -324,7 +319,7 @@ mod tray_win {
             menu,
             MF_STRING,
             CMD_EXIT,
-            wide("Keluar (stop server + tutup tray)").as_ptr(),
+            wide("Exit (stop server + close tray)").as_ptr(),
         );
         let mut pt = POINT::default();
         GetCursorPos(&mut pt);
@@ -352,9 +347,9 @@ mod tray_win {
     unsafe fn update_tip(hwnd: HWND) {
         let running = CTX.get().is_some_and(|c| ui::is_running(&c.handle.state));
         let tip = if running {
-            "mchost — server berjalan (klik kanan: kontrol)"
+            "mchost — server running (right-click: controls)"
         } else {
-            "mchost — server berhenti (klik kanan: mulai)"
+            "mchost — server stopped (right-click: start)"
         };
         let data = notify_data(hwnd, tip);
         // NIM_MODIFY = 1
@@ -374,7 +369,7 @@ mod tray_win {
             wc.hInstance = hinstance;
             wc.lpszClassName = class_name.as_ptr();
             if RegisterClassW(&wc) == 0 {
-                return Err("gagal mendaftarkan window class tray".into());
+                return Err("failed to register the tray window class".into());
             }
             let hwnd = CreateWindowExW(
                 0,
@@ -391,11 +386,11 @@ mod tray_win {
                 std::ptr::null_mut(),
             );
             if hwnd.is_null() {
-                return Err("gagal membuat window tray".into());
+                return Err("failed to create the tray window".into());
             }
             let data = notify_data(hwnd, "mchost — klik kanan untuk kontrol");
             if Shell_NotifyIconW(NIM_ADD, &data) == FALSE {
-                return Err("gagal menambahkan ikon tray (Shell_NotifyIcon gagal)".into());
+                return Err("failed to add the tray icon (Shell_NotifyIcon failed)".into());
             }
             if open {
                 if let Some(ctx) = CTX.get() {

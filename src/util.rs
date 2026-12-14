@@ -16,7 +16,7 @@ pub fn http_get_bytes(url: &str) -> Result<Vec<u8>> {
     let mut resp = ureq::get(url)
         .header("User-Agent", USER_AGENT)
         .call()
-        .map_err(|e| format!("GET {url} gagal: {e}"))?;
+        .map_err(|e| format!("GET {url} failed: {e}"))?;
     let bytes = resp.body_mut().read_to_vec()?;
     Ok(bytes)
 }
@@ -25,7 +25,7 @@ pub fn http_get_text(url: &str) -> Result<String> {
     let mut resp = ureq::get(url)
         .header("User-Agent", USER_AGENT)
         .call()
-        .map_err(|e| format!("GET {url} gagal: {e}"))?;
+        .map_err(|e| format!("GET {url} failed: {e}"))?;
     let text = resp.body_mut().read_to_string()?;
     Ok(text)
 }
@@ -149,13 +149,13 @@ pub fn require_java() -> Result<String> {
     match java_version() {
         Some((major, first_line)) if major >= crate::pins::JAVA_MAJOR_MIN => Ok(first_line),
         Some((major, first_line)) => Err(format!(
-            "Java {major} ditemukan ({first_line}), tapi Minecraft {} butuh Java {}+.\nPasang JDK/JRE 25 dulu, mis. di Linux: sudo apt install openjdk-25-jdk (atau Temurin 25), di Windows: winget install EclipseAdoptium.Temurin.25.JDK",
+            "Java {major} found ({first_line}), but Minecraft {} needs Java {}+.\nInstall JDK/JRE 25 first, e.g. on Linux: sudo apt install openjdk-25-jdk (or Temurin 25), on Windows: winget install EclipseAdoptium.Temurin.25.JDK",
             crate::pins::MINECRAFT_VERSION,
             crate::pins::JAVA_MAJOR_MIN
         )
         .into()),
         None => Err(format!(
-            "java tidak ditemukan di PATH.\nPasang Java {} dulu: Linux `sudo apt install openjdk-25-jdk`, Windows `winget install EclipseAdoptium.Temurin.25.JDK`.",
+            "java not found in PATH.\nInstall Java {} first: Linux `sudo apt install openjdk-25-jdk`, Windows `winget install EclipseAdoptium.Temurin.25.JDK`.",
             crate::pins::JAVA_MAJOR_MIN
         )
         .into()),
@@ -394,10 +394,10 @@ fn data_root(exe: Option<&Path>, saved: Option<&str>) -> PathBuf {
 /// Ingat folder data pilihan user (dipakai semua perintah tanpa --dir).
 pub fn set_data_dir(dir: &Path) -> Result<()> {
     if is_portable() {
-        return Err("mode portable selalu memakai folder data di sebelah aplikasi".into());
+        return Err("portable mode always uses the data folder next to the application".into());
     }
     fs::create_dir_all(dir)?;
-    let file = data_config_file().ok_or("folder konfigurasi user tidak ditemukan")?;
+    let file = data_config_file().ok_or("user config folder not found")?;
     if let Some(parent) = file.parent() {
         fs::create_dir_all(parent)?;
     }

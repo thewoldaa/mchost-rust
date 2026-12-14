@@ -71,7 +71,7 @@ public final class HomeCommands {
         home.pitch = player.getXRot();
         MchostCore.DATA.homesOf(player.getUUID()).put(name, home);
         MchostCore.DATA.save();
-        ok(ctx.getSource(), "[mchost] Home '" + name + "' disimpan di " + fmtPos(home.x, home.y, home.z) + ". Pakai /home " + name);
+        ok(ctx.getSource(), MchostCore.tr("[mchost] Home '" + name + "' saved at " + fmtPos(home.x, home.y, home.z) + ". Use /home " + name, "[mchost] Home '" + name + "' disimpan di " + fmtPos(home.x, home.y, home.z) + ". Pakai /home " + name));
         return 1;
     }
 
@@ -87,12 +87,12 @@ public final class HomeCommands {
                 Map.Entry<String, DataStore.Home> only = homes.entrySet().iterator().next();
                 usedName = only.getKey();
                 home = only.getValue();
-                ok(ctx.getSource(), "[mchost] Home default belum ada — teleport ke satu-satunya home kamu: '" + usedName + "'.");
+                ok(ctx.getSource(), MchostCore.tr("[mchost] No default home yet — teleporting to your only home: '" + usedName + "'.", "[mchost] Home default belum ada — teleport ke satu-satunya home kamu: '" + usedName + "'."));
             } else if ("home".equals(name) && homes.size() > 1) {
-                fail(ctx.getSource(), "[mchost] Belum ada home default. Home kamu: " + String.join(", ", homes.keySet()) + " — pakai /home <nama> (daftar lengkap: /homes).");
+                fail(ctx.getSource(), MchostCore.tr("[mchost] No default home yet. Your homes: " + String.join(", ", homes.keySet()) + " — use /home <name> (full list: /homes).", "[mchost] Belum ada home default. Home kamu: " + String.join(", ", homes.keySet()) + " — pakai /home <nama> (daftar lengkap: /homes)."));
                 return 0;
             } else {
-                fail(ctx.getSource(), "[mchost] Home '" + name + "' belum ada. Buat dengan /sethome " + name);
+                fail(ctx.getSource(), MchostCore.tr("[mchost] Home '" + name + "' does not exist yet. Create it with /sethome " + name, "[mchost] Home '" + name + "' belum ada. Buat dengan /sethome " + name));
                 return 0;
             }
         }
@@ -100,7 +100,7 @@ public final class HomeCommands {
         ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(home.dimension));
         var level = player.level().getServer().getLevel(dim);
         if (level == null) {
-            fail(ctx.getSource(), "[mchost] Dimensi home tidak ditemukan: " + home.dimension);
+            fail(ctx.getSource(), MchostCore.tr("[mchost] Home dimension not found: " + home.dimension, "[mchost] Dimensi home tidak ditemukan: " + home.dimension));
             return 0;
         }
         player.teleportTo(level, home.x, home.y, home.z, java.util.Set.of(), home.yaw, home.pitch, false);
@@ -110,11 +110,11 @@ public final class HomeCommands {
     private static int delHome(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
         ServerPlayer player = player(ctx);
         if (MchostCore.DATA.homesOf(player.getUUID()).remove(name) == null) {
-            fail(ctx.getSource(), "[mchost] Home '" + name + "' tidak ada.");
+            fail(ctx.getSource(), MchostCore.tr("[mchost] Home '" + name + "' does not exist.", "[mchost] Home '" + name + "' tidak ada."));
             return 0;
         }
         MchostCore.DATA.save();
-        ok(ctx.getSource(), "[mchost] Home '" + name + "' dihapus.");
+        ok(ctx.getSource(), MchostCore.tr("[mchost] Home '" + name + "' deleted.", "[mchost] Home '" + name + "' dihapus."));
         return 1;
     }
 
@@ -122,10 +122,10 @@ public final class HomeCommands {
         ServerPlayer player = player(ctx);
         Map<String, DataStore.Home> homes = MchostCore.DATA.homesOf(player.getUUID());
         if (homes.isEmpty()) {
-            ok(ctx.getSource(), "[mchost] Belum ada home. Pakai /sethome <nama> untuk membuat.");
+            ok(ctx.getSource(), MchostCore.tr("[mchost] No homes yet. Use /sethome <name> to create one.", "[mchost] Belum ada home. Pakai /sethome <nama> untuk membuat."));
             return 1;
         }
-        StringBuilder sb = new StringBuilder("[mchost] Home kamu:");
+        StringBuilder sb = new StringBuilder(MchostCore.tr("[mchost] Your homes:", "[mchost] Home kamu:"));
         for (Map.Entry<String, DataStore.Home> e : homes.entrySet()) {
             DataStore.Home h = e.getValue();
             sb.append("\n  ").append(e.getKey()).append(" @ ").append(fmtPos(h.x, h.y, h.z)).append(" (").append(h.dimension).append(")");
@@ -142,13 +142,13 @@ public final class HomeCommands {
                 sb.append("\n  kuburan @ ").append(g.x).append(", ").append(g.y).append(", ").append(g.z)
                         .append(" (").append(g.dimension).append(") — ").append(g.items.size()).append(" stack item")
                         .append(g.xp > 0 ? ", +" + g.xp + " XP" : "")
-                        .append(g.chestPlaced ? " — buka peti untuk mengambil kembali semuanya" : " [peti gagal ditempatkan; item jatuh seperti biasa saat mati]");
+                        .append(g.chestPlaced ? MchostCore.tr(" — open the chest to get everything back", " — buka peti untuk mengambil kembali semuanya") : MchostCore.tr(" [chest could not be placed; items dropped normally on death]", " [peti gagal ditempatkan; item jatuh seperti biasa saat mati]"));
             }
         }
         if (sb.isEmpty()) {
-            ok(ctx.getSource(), "[mchost] Kamu belum punya kuburan aktif.");
+            ok(ctx.getSource(), MchostCore.tr("[mchost] You have no active grave.", "[mchost] Kamu belum punya kuburan aktif."));
         } else {
-            ok(ctx.getSource(), "[mchost] Kuburan aktifmu:" + sb);
+            ok(ctx.getSource(), MchostCore.tr("[mchost] Your active graves:" + sb, "[mchost] Kuburan aktifmu:" + sb));
         }
         return 1;
     }
@@ -156,8 +156,8 @@ public final class HomeCommands {
     private static int perf(CommandContext<CommandSourceStack> ctx) {
         Double mspt = MchostCore.recentMspt();
         String text = mspt == null
-                ? "[mchost] Belum ada sampel tick."
-                : String.format("[mchost] TPS %.1f | MSPT %.1f ms (target < 50 ms; di atas itu mulai terasa patah-patah)", MchostCore.recentTps(), mspt);
+                ? MchostCore.tr("[mchost] No tick samples yet.", "[mchost] Belum ada sampel tick.")
+                : String.format(MchostCore.tr("[mchost] TPS %.1f | MSPT %.1f ms (target < 50 ms; above that it starts to stutter)", "[mchost] TPS %.1f | MSPT %.1f ms (target < 50 ms; di atas itu mulai terasa patah-patah)"), MchostCore.recentTps(), mspt);
         ok(ctx.getSource(), text);
         return 1;
     }

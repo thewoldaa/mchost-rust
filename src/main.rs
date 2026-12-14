@@ -17,11 +17,11 @@ use install::{InstallOptions, Manifest};
 use profile::MemoryProfile;
 use util::Result;
 
-/// mchost — host server Minecraft Fabric 26.1.2 yang ringan, dari PC biasa
-/// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
-/// dan masuk lewat IP server — mod mchost hanya hidup di server.
+/// mchost — lightweight Minecraft Fabric 26.1.2 server host, from a home PC
+/// to a small 512MB-1GB VPS. Players only need stock Minecraft Java 26.1.2
+/// and join by the server IP — the mchost mod lives only on the server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.14-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.15-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
@@ -29,160 +29,160 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Pasang Minecraft + Fabric Loader + Fabric API + mod mchost-core ke folder instance
+    /// Install Minecraft + Fabric Loader + Fabric API + mchost-core mod into an instance folder
     Install {
-        /// Simpan seluruh data (map, mod, backup) di folder ini, diingat seterusnya
+        /// Keep all data (world, mods, backups) in this folder, remembered afterwards
         #[arg(long, conflicts_with = "dir")]
         data_dir: Option<PathBuf>,
-        /// Folder instance server (default: instances/mchost)
+        /// Server instance folder (default: instances/mchost)
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Nama server / MOTD
+        /// Server name / MOTD
         #[arg(long, default_value = "mchost")]
         name: String,
-        /// Port server
+        /// Server port
         #[arg(long, default_value_t = 25565)]
         port: u16,
-        /// Maksimum pemain (default mengikuti template)
+        /// Maximum players (default follows the template)
         #[arg(long)]
         players: Option<u32>,
-        /// Seed dunia (kosong = acak dari Minecraft)
+        /// World seed (empty = random from Minecraft)
         #[arg(long)]
         seed: Option<String>,
-        /// Profil memori: 512M, 1G, atau 2G (default mengikuti template)
+        /// Memory profile: 384M, 512M, 1G, or 2G (default follows the template)
         #[arg(long)]
         memory: Option<String>,
-        /// Template instance ala egg: smp (default), mini, ramai, hardcore
+        /// Instance template like a panel 'egg': smp (default), mini, ramai, hardcore
         #[arg(long)]
         template: Option<String>,
-        /// Path jar mchost-core (default: cari di dist/ atau build mod)
+        /// Path to the mchost-core jar (default: search dist/ or the mod build)
         #[arg(long)]
         core_jar: Option<PathBuf>,
-        /// Offline-style: teruskan port apa adanya tanpa online-mode (default server.properties online-mode=true)
+        /// Offline-style: keep the port as-is without online-mode (default in server.properties: online-mode=true)
         #[arg(long)]
         offline: bool,
-        /// Timpa server.properties yang sudah ada
+        /// Overwrite an existing server.properties
         #[arg(long)]
         force_properties: bool,
-        /// Lewati unduhan Fabric API dari Modrinth
+        /// Skip downloading the Fabric API from Modrinth
         #[arg(long)]
         skip_fabric_api: bool,
-        /// Alamat custom untuk pemain, mis. play.domainkamu.com atau 203.0.113.10 (hanya ditampilkan di status)
+        /// Custom address for players, e.g. play.yourdomain.com or 203.0.113.10 (shown in status only)
         #[arg(long)]
         address: Option<String>,
     },
-    /// Pasang domain/subdomain: tampilkan record DNS, cek, lalu simpan
+    /// Set up a domain/subdomain: show the DNS records, check them, then save
     Domain {
-        /// mis. play.domainkamu.com
+        /// e.g. play.yourdomain.com
         name: String,
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// host:port dari layanan tunnel (untuk jaringan CGNAT)
+        /// host:port from a tunnel service (for CGNAT networks)
         #[arg(long)]
         tunnel: Option<String>,
     },
-    /// Buat salinan portable di folder lain / flashdisk
+    /// Create a portable copy in another folder / USB drive
     Portable { folder: PathBuf },
-    /// Atur alamat custom yang dicetak `status` untuk pemain (domain/IP publik)
+    /// Set the custom address printed by `status` for players (domain/public IP)
     Address {
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Alamat baru, mis. play.domainkamu.com atau 203.0.113.10:25566
+        /// New address, e.g. play.yourdomain.com or 203.0.113.10:25566
         #[arg(long)]
         set: Option<String>,
-        /// Hapus alamat custom, kembali ke IP LAN
+        /// Clear the custom address, back to the LAN IP
         #[arg(long)]
         clear: bool,
-        /// Buat/cetak token tantangan TXT (_mchost-verify.<domain>) untuk bukti kontrol DNS
+        /// Create/print the TXT challenge token (_mchost-verify.<domain>) as proof of DNS control
         #[arg(long)]
         verify: bool,
-        /// Periksa TXT tantangan + DNS A/AAAA domain custom saat ini
+        /// Check the challenge TXT + A/AAAA DNS of the current custom domain
         #[arg(long)]
         check: bool,
     },
-    /// Tampilkan log server (logs/latest.log); --follow mengikuti baris baru seperti tail -f
+    /// Show the server log (logs/latest.log); --follow keeps following new lines like tail -f
     Logs {
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Jumlah baris terakhir yang dicetak dulu
+        /// Number of last lines printed first
         #[arg(long, default_value_t = 50)]
         lines: usize,
-        /// Terus ikuti baris baru
+        /// Keep following new lines
         #[arg(long)]
         follow: bool,
     },
-    /// Jalankan server; konsol server bisa diketik langsung (stop, say, …), Ctrl+C = stop sopan
+    /// Run the server; type server commands right in the console (stop, say, …), Ctrl+C = graceful stop
     Run {
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Restart otomatis saat crash, sebanyak N kali
+        /// Auto-restart on crash, up to N times
         #[arg(long, default_value_t = 0)]
         restart: u32,
     },
-    /// Cek kesiapan: Java, port, eula, footprint
+    /// Check readiness: Java, port, EULA, footprint
     Doctor {
         #[arg(long)]
         dir: Option<PathBuf>,
     },
-    /// Ringkasan instance: versi, port, alamat untuk pemain, ukuran
+    /// Instance summary: versions, port, player address, size
     Status {
         #[arg(long)]
         dir: Option<PathBuf>,
     },
-    /// Backup world + config + mods ke folder timestamp (terbaik saat server berhenti)
+    /// Back up world + config + mods to a timestamped folder (best while the server is stopped)
     Backup {
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Folder tujuan backup (default: <parent>/backups/<nama>-<waktu>)
+        /// Backup destination folder (default: <parent>/backups/<name>-<time>)
         #[arg(long)]
         out: Option<PathBuf>,
     },
-    /// Perbarui Fabric API (pin tetap) dan mchost-core (jar lokal atau GitHub Release terbaru)
+    /// Update the Fabric API (pin unchanged) and mchost-core (local jar or latest GitHub Release)
     Update {
         #[arg(long)]
         dir: Option<PathBuf>,
         #[arg(long)]
         core_jar: Option<PathBuf>,
     },
-    /// Buka panel kontrol web lokal (127.0.0.1): status, mulai/stop server, konsol, log — tetap dikendalikan dari CLI ini
+    /// Open the local web control panel (127.0.0.1): status, start/stop server, console, log — still driven from this CLI
     Ui {
         #[arg(long)]
         dir: Option<PathBuf>,
-        /// Port panel web lokal (default 8787)
+        /// Local web panel port (default 8787)
         #[arg(long, default_value_t = 8787)]
         port: u16,
-        /// Otomatis buka browser ke panel
+        /// Automatically open the browser to the panel
         #[arg(long)]
         open: bool,
-        /// Jalan tersembunyi di system tray Windows (ikon tray, tanpa jendela konsol)
+        /// Run hidden in the Windows system tray (tray icon, no console window)
         #[arg(long)]
         tray: bool,
-        /// Flag internal untuk proses anak tersembunyi (detach tray); jangan dipakai manual
+        /// Internal flag for the hidden detached child process (tray detach); do not use manually
         #[arg(long, hide = true)]
         hidden: bool,
     },
-    /// Pasang mchost sebagai aplikasi: Start Menu + Desktop shortcut (Windows) / menu aplikasi (Linux)
+    /// Install mchost as an app: Start Menu + Desktop shortcuts (Windows) / app menu (Linux)
     InstallApp {
-        /// Folder instance yang dibuka shortcut (default: instances/mchost)
+        /// Instance folder the shortcuts open (default: instances/mchost)
         #[arg(long)]
         dir: Option<PathBuf>,
     },
-    /// Copot mchost dari Start Menu/Desktop dan folder instalasinya
+    /// Remove mchost from the Start Menu/Desktop and its installation folder
     UninstallApp,
-    /// Jalan di background sebagai ikon system tray Windows: klik kanan untuk Buka Panel / Mulai-Stop Server / Keluar
+    /// Run in the background as a Windows system tray icon: right-click for Open Panel / Start-Stop Server / Exit
     Tray {
         #[arg(long)]
         dir: Option<PathBuf>,
         #[arg(long, default_value_t = 8787)]
         port: u16,
-        /// Langsung buka panel web di browser setelah tray muncul
+        /// Open the web panel in the browser right after the tray appears
         #[arg(long)]
         open: bool,
-        /// Flag internal untuk proses anak tersembunyi (detach tray); jangan dipakai manual
+        /// Internal flag for the hidden detached child process (tray detach); do not use manually
         #[arg(long, hide = true)]
         hidden: bool,
     },
-    /// Cetak versi yang ter-pin di beta ini
+    /// Print the versions pinned in this beta
     Pins,
 }
 
@@ -205,12 +205,12 @@ fn no_args_experience() -> Result<()> {
             pins::MCHOST_VERSION
         );
         println!("==================================================");
-        println!("  1) Buka Panel Web            (kontrol server dari browser)");
-        println!("  2) Pasang sebagai Aplikasi   (Start Menu + Desktop + tray)");
-        println!("  3) Jalankan Server di sini   (konsol terminal ini)");
-        println!("  4) Pasang / Perbarui Instance (Minecraft + Fabric + mod)");
-        println!("  0) Keluar");
-        print!("Pilih [1]: ");
+        println!("  1) Open Web Panel            (control the server from your browser)");
+        println!("  2) Install as App            (Start Menu + Desktop + tray)");
+        println!("  3) Run Server here           (this terminal console)");
+        println!("  4) Install / Update Instance (Minecraft + Fabric + mod)");
+        println!("  0) Exit");
+        print!("Choose [1]: ");
         let _ = std::io::stdout().flush();
         let mut line = String::new();
         if std::io::stdin().read_line(&mut line)? == 0 {
@@ -219,22 +219,22 @@ fn no_args_experience() -> Result<()> {
         let dir = util::resolve_dir(None);
         match line.trim() {
             "" | "1" => {
-                println!("Membuka panel web di browser... (Ctrl+C untuk menutup panel)");
+                println!("Opening the web panel in your browser... (Ctrl+C to close the panel)");
                 ui::serve(&dir, 8787, true)?;
             }
             "2" => {
                 app_install::install_app(&dir)?;
-                println!("Memulai mode tray (ikon di system tray) dan membuka panel...");
+                println!("Starting tray mode (system tray icon) and opening the panel...");
                 tray::run(&dir, 8787, true)?;
             }
             "3" => {
-                println!("Menjalankan server... (ketik stop untuk berhenti)");
+                println!("Starting the server... (type stop to quit)");
                 run::run_server(&dir, 0)?;
             }
             "4" => {
                 if Manifest::load(&dir).is_ok() {
                     println!(
-                        "Instance sudah terpasang di {} — memperbarui komponen...",
+                        "Instance already installed in {} — updating components...",
                         dir.display()
                     );
                     ops::update(&dir, None)?;
@@ -261,8 +261,8 @@ fn no_args_experience() -> Result<()> {
                     install::install(&opts)?;
                 }
             }
-            "0" | "q" | "keluar" => break,
-            other => println!("Pilihan tidak dikenal: '{other}' — ketik angka 0-4."),
+            "0" | "q" | "exit" | "keluar" => break,
+            other => println!("Unknown choice: '{other}' — type a number 0-4."),
         }
     }
     Ok(())

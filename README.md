@@ -1,221 +1,226 @@
 # mchost
 
-Host server Minecraft **Fabric 26.1.2** pakai Rust — untuk PC rumahan,
-laptop bekas, sampai VPS kecil **512MB–1GB RAM**, di **Linux dan Windows**,
-dioperasikan penuh lewat CLI (nyaman dari SSH).
+A lightweight Minecraft **Fabric 26.1.2** server host in Rust — for a home PC,
+an old laptop, or a small **512MB–1GB** VPS, on **Linux and Windows**,
+operated entirely from the CLI (SSH-friendly).
 
-Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
-lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
+Players install nothing: stock **Minecraft Java 26.1.2** and join by the
+server IP. The `mchost-core` mod lives only on the server.
 
-> Beta `0.0.14`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
-> Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
+> Beta `0.0.15`. Everything is pinned: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Fabric API 0.155.5+26.1.2 · Java 25. Design rationale: [ARCHITECTURE.md](ARCHITECTURE.md).
+> This page is English (the project's primary language); the web panel and
+> the Android app let each user switch between English and Bahasa Indonesia.
 
-## Pasang & jalankan
+## Install & run
 
-Butuh [Java 25](https://adoptium.net/temurin/releases/?version=25) di PATH
+Needs [Java 25](https://adoptium.net/temurin/releases/?version=25) on PATH
 (Linux: `sudo apt install openjdk-25-jdk`, Windows: `winget install EclipseAdoptium.Temurin.25.JDK`).
 
 ```sh
-# dari repo ini: cargo build --release, binary di target/release/mchost
-mchost install --dir instances/smp --name "SMP Rumah" --memory 1G --players 20 --address play.domainkamu.com
-mchost run --dir instances/smp        # konsol server bisa diketik langsung; Ctrl+C = stop sopan
-mchost doctor --dir instances/smp     # cek Java/port/eula/footprint
-mchost status --dir instances/smp     # alamat untuk pemain (LAN + custom) + ukuran folder
-mchost address --dir instances/smp --set mc.domainkamu.com   # ganti alamat custom kapan saja (--clear untuk hapus)
-mchost domain play.domainkamu.com --dir instances/smp        # tampilkan record DNS yang harus dibuat, cek, lalu simpan
-mchost portable <folder-flashdisk>                           # salinan portable: exe + marker + peluncur; data ikut di folder itu
-mchost install --data-dir <folder>                           # ingat folder data pilihanmu untuk semua perintah tanpa --dir
+# from this repo: cargo build --release → binary at target/release/mchost
+mchost install --dir instances/smp --name "Home SMP" --memory 1G --players 20 --address play.yourdomain.com
+mchost run --dir instances/smp        # type server commands right in the console; Ctrl+C = graceful stop
+mchost doctor --dir instances/smp     # check Java/port/EULA/footprint
+mchost status --dir instances/smp     # player address (LAN + custom) + folder size
+mchost address --dir instances/smp --set mc.yourdomain.com   # change the custom address anytime (--clear to remove)
+mchost domain play.yourdomain.com --dir instances/smp        # print the DNS records to create, check them, then save
+mchost portable <usb-folder>          # portable copy: exe + marker + launcher; data lives in that folder
+mchost install --data-dir <folder>    # remember your chosen data folder for all commands without --dir
 ```
 
-Alamat custom (`--address` / `mchost address`) murni untuk ditampilkan ke
-pemain lewat `status` — misalnya domain `play.smprumah.com` atau IP publik
-`203.0.113.10` (tambah `:port` hanya kalau port-nya bukan 25565). Alamat itu
-**tidak** ditulis ke `server.properties` (di sana `server-ip` adalah alamat
-bind); untuk internet, domain/IP publikmu harus menunjuk ke mesin ini
-dengan port 25565/TCP yang diteruskan di router/VPS.
+> **Double-clicking the exe with no arguments** opens an interactive menu
+> (Open Web Panel / Install as App / Run Server / Install Instance) — it no
+> longer just flashes help and disappears. The first time you run it from
+> Downloads, Windows SmartScreen may say *"Windows protected your PC"*
+> because the exe is unsigned: click **More info → Run anyway** once.
+> After `install-app`, the copy in `%LOCALAPPDATA%\Programs\mchost\`
+> no longer carries that download mark.
 
-**Kalau kamu punya domain sendiri**, alurnya tiga langkah:
+The custom address (`--address` / `mchost address`) is only displayed to
+players via `status` — e.g. domain `play.yourserver.com` or the public IP
+`203.0.113.10` (append `:port` only when the port isn't 25565). It is
+**not** written to `server.properties` (there `server-ip` is the bind
+address); for the internet your domain/public IP must point to this machine
+with TCP 25565 forwarded on the router/VPS.
+
+**If you own a domain**, the flow is three steps:
 
 ```sh
-mchost address --dir instances/smp --set play.domainkamu.com
-# lalu di panel DNS domainmu (registrar/DNS provider):
-#   A     play.domainkamu.com -> <IP publik servermu>      (TTL 300)
-#   TXT   _mchost-verify.play.domainkamu.com -> mchost-verify=<token dari --verify>
-mchost address --dir instances/smp --verify   # cetak token + instruksi TXT
-mchost address --dir instances/smp --check    # cek TXT publik + DNS A/AAAA + arah ke IP publik mesin ini
-mchost status --dir instances/smp             # baris DNS & Kepemilikan ikut berubah
+mchost address --dir instances/smp --set play.yourdomain.com
+# then in your domain's DNS panel (registrar/DNS provider):
+#   A     play.yourdomain.com -> <your server's public IP>      (TTL 300)
+#   TXT   _mchost-verify.play.yourdomain.com -> mchost-verify=<token from --verify>
+mchost address --dir instances/smp --verify   # print the token + TXT instructions
+mchost address --dir instances/smp --check    # check the public TXT + A/AAAA + direction to this machine's public IP
+mchost status --dir instances/smp             # the DNS & Ownership rows update
 ```
 
-`--check` membaca TXT lewat DNS-over-HTTPS publik dan me-resolve A/AAAA
-domainmu, lalu membandingkannya dengan IP publik yang terdeteksi dari
-mesin ini. Kalau token TXT cocok, `status` menandai domain itu
-`[TERVERIFIKASI TXT]` — artinya kamu terbukti mengontrol DNS-nya.
-Penting: **kepemilikan legal** atas domain ditentukan registrar/akun
-DNS-mu, bukan oleh teks yang diketik ke mchost — siapa pun bisa mengetik
-domain orang lain ke `--set`, tapi hanya pemilik DNS yang bisa memasang
-TXT token itu dan mengarahkan A record-nya.
+`--check` reads TXT over public DNS-over-HTTPS and resolves A/AAAA,
+then compares against the public IP detected from this machine. If the
+TXT token matches, `status` marks the domain `[VERIFIED TXT]` — that
+proves you control its DNS. **Legal ownership** of a domain is still
+decided by your registrar/DNS account, not by text typed into mchost —
+anyone can type someone else's domain into `--set`, but only the DNS
+owner can install that TXT token and point the A record.
 
-`install` mengunduh Minecraft + Fabric Loader (via Fabric Installer resmi),
-Fabric API dari Modrinth (pin versi + verifikasi sha512), dan mod
-`mchost-core` bila jar-nya sudah dibangun (`cargo build` mod: lihat bawah).
-Fresh install terukur **±67 MB** di luar world — target < 500 MB tercapai
-dengan ruang besar.
+`install` downloads Minecraft + Fabric Loader (via the official Fabric
+Installer), the Fabric API from Modrinth (pinned version + sha512
+verified), and the `mchost-core` mod if its jar has been built (see
+below) or fetched from GitHub Releases. Templates (`--template smp|mini|ramai|hardcore`)
+pick RAM profile + player count + game rules in one name, in the spirit
+of a hosting panel "egg".
 
-Profil memori (`--memory`): `384M` (paling ringan: view 3 / sim 2 + cap
-metaspace/direct/code-cache, terukur idle ±472 MB), `512M` (view 3 / sim 2),
-`1G` (default, view 6 / sim 4), `2G` (view 8 / sim 6). Detail flag JVM +
-trade-off: `src/profile.rs`. RSS idle 512M terukur ±499–501 MB; saat pemain
-aktif memuat chunk, RSS mendekati heap + ±300 MB non-heap — pilih profil
-paling kecil yang masih lancar di `/mchost perf`.
+Memory profiles (`--memory`): `384M` (lightest: view 3 / sim 2 + capped
+metaspace/direct/code-cache, measured ~472 MB idle), `512M` (view 3 / sim 2),
+`1G` (default, view 6 / sim 4), `2G` (view 8 / sim 6). JVM flag details and
+trade-offs: `src/profile.rs`. Measured idle RSS on a 512M heap is ~499–501 MB;
+under player load RSS approaches heap + ~300 MB of non-heap — pick the
+smallest profile that stays smooth on `/mchost perf`.
 
-## Pasang sebagai aplikasi Windows
-
-Exe hasil unduhan dari GitHub Release tidak otomatis muncul di Start Menu.
-Pasang dirinya sekali saja:
-
-> **Double-click exe tanpa argumen sekarang membuka menu interaktif**
-> (Buka Panel Web / Pasang sebagai Aplikasi / Jalankan Server / Pasang
-> Instance) — tidak lagi help yang langsung hilang. Pertama kali dijalankan
-> dari Downloads, Windows SmartScreen bisa berkata "Windows protected your
-> PC" karena exe belum ditandatangani: klik **More info → Run anyway**
-> sekali saja. Setelah `install-app`, salinan di `%LOCALAPPDATA%\Programs\mchost\`
-> tidak membawa tanda unduhan itu lagi.
+## Install as a Windows app
 
 ```powershell
 .\mchost-windows-x64.exe install-app --dir instances\smp
 ```
 
-Itu menyalin exe (dengan icon mchost tertanam) ke
-`%LOCALAPPDATA%\Programs\mchost\`, membuat shortcut **Start Menu** dan
-**Desktop** bernama "mchost" (bisa dicari dari Start Windows), dan
-mendaftarkannya di Apps & features. Mengklik shortcut menjalankan mode
-tray tersembunyi dan langsung membuka panel web. Copot lewat shortcut
-"Uninstall mchost" di Start Menu atau `mchost uninstall-app`.
-Di Linux, `install-app` memasang binary + entri menu aplikasi `.desktop`.
+This copies the exe (with the mchost icon embedded) to
+`%LOCALAPPDATA%\Programs\mchost\`, creates **Start Menu** and **Desktop**
+shortcuts named "mchost" (searchable from the Windows Start menu), and
+registers it in Apps & features. Clicking a shortcut starts the hidden
+tray mode and opens the web panel. Uninstall via the Start Menu
+"Uninstall mchost" shortcut or `mchost uninstall-app`
+(the instance/world folder is never deleted). On Linux, `install-app`
+installs the binary plus a `.desktop` app-menu entry.
 
-## Panel web lokal (UI)
+## Local web panel (UI)
 
 ```sh
-mchost ui --dir instances/smp            # cetak URL + token, lalu buka di browser
-mchost ui --dir instances/smp --open     # langsung buka browser
+mchost ui --dir instances/smp            # print URL + token, then open in a browser
+mchost ui --dir instances/smp --open     # open the browser immediately
 mchost ui --dir instances/smp --port 9000
 ```
 
-Panel jalan hanya di `127.0.0.1` (tidak pernah ke jaringan luar) dan
-API-nya dilindungi token per-sesi yang dicetak CLI saat start — jangan
-teruskan port panel ini ke internet. Panelnya kini bertab ala panel
-hosting besar (Pterodactyl/Crafty/MCSManager — risetnya di
-[docs/references-minecraft-panels.md](docs/references-minecraft-panels.md)):
+The panel binds only to `127.0.0.1` (never to an outside network) and its
+API is protected by the per-session token printed by the CLI — do not
+forward the panel port to the internet. It is tabbed like the big hosting
+panels (Pterodactyl/Crafty/MCSManager — research notes in
+[docs/references-minecraft-panels.md](docs/references-minecraft-panels.md)),
+and **everything the CLI can do, the panel can do too**, with easier
+settings and a **language switcher (EN/ID)** in the header:
 
-- **Ringkasan** — kartu KPI (status, pemain online, uptime, RAM proses,
-  heap, footprint), status instance, alamat pemain (IP **disamarkan
-  secara default** + tombol tampilkan), kontrol Mulai/Stop, profil RAM,
-  verifikasi domain, dan aktivitas terakhir.
-- **Konsol** — log langsung + kirim perintah ke server.
-- **File & Backup** — jelajahi file instance (sandbox), baca file teks,
-  buat backup, dan restore backup (dengan auto-backup pra-restore;
-  restore ditolak saat server jalan).
-- **Setelan & Jadwal** — MOTD/maks pemain, plus jadwal otomatis
-  (backup/perintah/restart tiap N jam) yang jalan selama panel hidup.
+- **Overview** — KPI cards (status, players online, uptime, process RAM,
+  heap, footprint), instance status, player address (IP **masked by
+  default**, with a show/hide toggle for safe screenshots), custom-domain
+  editing + TXT verification, Start/Stop, RAM profile, recent activity,
+  and a live log — pressing Play switches you to the Console tab so
+  startup progress is visible immediately.
+- **Console** — live server log + command input.
+- **Files & Backups** — browse the instance folder (sandboxed), read text
+  files, create backups, and restore (with an automatic pre-restore
+  backup; restore is refused while the server runs).
+- **Settings & Schedules** — MOTD/max players, readiness (doctor) checks,
+  install/update components, pinned versions, and automatic schedules
+  (backup/command/restart every N hours while the panel lives).
 
-Semua tetap dikendalikan dari CLI yang sama; perintah lama
+All of it stays driven from the same CLI; existing commands
 (`install`, `run`, `status`, `address`, `backup`, `update`, `doctor`)
-tidak berubah. Uji otomatis panel: `python scripts/check_ui.py`.
+are unchanged. Automated panel test: `python scripts/check_ui.py`.
 
-![Panel web lokal mchost](docs/ui-web-sample.png)
+![mchost web panel](docs/ui-web-sample.png)
 
-Screenshot terminal (`mchost status`, IP juga ter-mask):
+Terminal screenshot (`mchost status`, IPs masked too):
 
-![UI terminal mchost status](docs/ui-status-sample.png)
+![mchost status terminal](docs/ui-status-sample.png)
 
-## Mode tray Windows (background tanpa jendela)
-
-```sh
-mchost tray --dir instances/smp            # atau: mchost ui --dir instances/smp --tray
-```
-
-Perintah tray me-launch dirinya tersembunyi (tanpa jendela konsol) —
-yang terlihat hanya ikon mchost di system tray. Klik kanan ikonnya:
-item status server, **Buka Panel Web**, **Buka Konsol (CLI)** (terminal
-yang mengikuti log server — tanpa perlu membuka web), **Mulai/Stop
-Server Minecraft**, **Keluar**. Klik dua kali ikon juga membuka panel.
-Cocok dibuat jalan otomatis:
-buat shortcut ke `mchost.exe` dengan argumen `tray --dir <instance>`
-dan taruh di folder Startup Windows. Di Linux, tray tidak tersedia —
-panel web tetap bisa jalan di background lewat tmux/systemd (lihat ARCHITECTURE.md).
-
-## Aplikasi Android (APK panel)
-
-Folder `android/` berisi aplikasi **Kotlin native** (tanpa WebView/Chromium
-— jauh lebih ringan di RAM HP) yang bicara langsung ke API panel:
-kartu KPI (status, pemain online, uptime, RAM proses), **▶ Play** /
-**■ Stop** server, profil RAM 384M/512M/1G/2G, ganti alamat custom +
-verifikasi domain (token TXT), konsol log langsung + kirim perintah,
-cek kesiapan (doctor), perbarui komponen, pasang instance, dan tombol
-buka panel web penuh di browser untuk file manager. Saat Play ditekan,
-foreground service berjalan dengan notifikasi persisten (ada aksi Stop di
-notifikasi) supaya proses aplikasi tetap hidup di background sistem HP.
-
-Build APK: `cd android && ./gradlew assembleDebug` (butuh Android SDK 35 +
-JDK 17) — atau unduh `mchost-panel.apk` dari GitHub Release (dibangun CI).
-
-Batasan jujur: APK ini adalah **panel kontrol**, bukan mesin server-nya.
-Proses Minecraft Java tetap berjalan di tempat panel mchost berjalan
-(PC/VPS, atau Termux di HP yang sama). Menjalankan JVM server penuh di
-dalam satu APK adalah pekerjaan sekelas POJOLauncher — roadmap, bukan
-beta ini.
-
-Perintah lain:
+## Windows tray mode (background, no window)
 
 ```sh
-mchost backup --dir instances/smp     # salin world+config+mods (paling aman saat server stop)
-mchost update --dir instances/smp     # refresh Fabric API + mchost-core dari GitHub Release
-mchost run --dir instances/smp --restart 3   # auto-restart saat crash
+mchost tray --dir instances/smp            # or: mchost ui --dir instances/smp --tray
 ```
 
-## Di dalam game
+The tray command re-launches itself hidden (no console window) — all you
+see is the mchost icon in the system tray. Right-click it: a status item,
+**Open Web Panel**, **Open Console (CLI)** (a terminal running
+`mchost logs --follow`, so you can watch the log without the web UI),
+**Start/Stop Minecraft Server**, **Exit**. Double-clicking the icon also
+opens the panel. For autostart, put a shortcut to `mchost.exe` with
+argument `tray --dir <instance>` in the Windows Startup folder.
+On Linux there is no tray; run the web panel in the background via
+tmux/systemd (see ARCHITECTURE.md).
 
-| Perintah | Fungsi |
+## Android app (APK panel)
+
+The `android/` folder contains a **native Kotlin** app (no WebView/Chromium —
+far lighter on phone RAM) that talks directly to the panel API: KPI cards,
+**▶ Play** / **■ Stop** server, RAM profile (384M/512M/1G/2G), custom-domain
+editing + TXT verification, live console log + command input, readiness
+(doctor) check, component update, instance install, and a foreground
+service with a persistent notification (with a Stop action) so Play keeps
+the process alive in the phone's background. The app UI is available in
+English and Bahasa Indonesia (follows the system language; the panel web
+language can be switched independently in its header).
+
+Build the APK: `cd android && ./gradlew assembleDebug` (needs Android SDK 35
++ JDK 17) — or download `mchost-panel.apk` from the GitHub Release (built by CI).
+
+Honest boundary: the APK is a **control panel**, not the server itself.
+The Minecraft Java process still runs where the mchost panel runs
+(PC/VPS, or Termux on the same phone). Running a full JVM server inside
+one APK is POJOLauncher-class work — roadmap, not this beta.
+
+Other commands:
+
+```sh
+mchost backup --dir instances/smp     # copy world+config+mods (safest while the server is stopped)
+mchost update --dir instances/smp     # refresh Fabric API + mchost-core from the latest GitHub Release
+mchost run --dir instances/smp --restart 3   # auto-restart on crash
+```
+
+## In game
+
+| Command | What it does |
 |---|---|
-| `/sethome [nama]`, `/home [nama]`, `/delhome <nama>`, `/homes` | Home per pemain, tersimpan di `mchost-data.json` folder world |
-| Mati → kuburan | Isi inventory masuk ke **peti di lokasi kematian** + pesan kematian berisi koordinat. Hanya pemilik yang bisa membuka petinya — dan saat dibuka, **semua otomatis kembali**: XP yang tadinya jadi orb dipulihkan, armor (termasuk offhand) langsung terpasang, item lain masuk slot asal/inventory, sisanya yang tidak muat **jatuh sebagai item drop di kaki pemain** |
-| `/mchost graves` | Daftar kuburan aktif milikmu |
-| `/mchost perf` | TPS & MSPT 120 tick terakhir (target MSPT < 50 ms) |
-| Anti-xray | Ore terdaftar yang tidak terpapar diganti stone/deepslate **di paket chunk yang dikirim ke pemain** (dunia asli tidak berubah). Konfigurasi: `mchost-antixray.json` di folder world |
+| `/sethome [name]`, `/home [name]`, `/delhome <name>`, `/homes` | Per-player homes, stored in `mchost-data.json` in the world folder. `/home` with no match falls back: your single home teleports you; several homes are listed |
+| Death → grave | Inventory goes into a **chest at the death spot** (in-game messages in EN/ID per `mchost-config.json` `"language"`). Only the owner can open it — and opening it **returns everything automatically**: XP orbs are captured and restored, armor (incl. offhand) auto-equips, other items go back to their slots/inventory, and overflow **drops as items at your feet** |
+| `/mchost graves` | Your active graves |
+| `/mchost perf` | TPS & MSPT over the last 120 ticks (target MSPT < 50 ms) |
+| Anti-xray | Ores below the surface are disguised as stone/deepslate/netherrack **in the chunk packets only** (the world itself is unchanged); mining next to a hidden ore reveals it instantly. Config: `mchost-antixray.json` in the world folder |
 
-## Build mod (opsional, untuk pengembang)
+## Building the mod (for developers)
 
 ```sh
 cd mods/mchost-core
-./gradlew build        # Java 25; hasil: build/libs/mchost-core-0.0.02.jar
-./gradlew runServer    # smoke test lokal
+./gradlew build        # Java 25; output: build/libs/mchost-core-0.0.04.jar
+./gradlew runServer    # local smoke test
 ```
 
-Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.jar`
-(atau taruh jar di `dist/`, installer akan menemukannya).
+Then `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.04.jar`
+(or drop the jar in `dist/`, the installer will find it).
 
 ## GitHub & rollback
 
-Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
-Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.14`** + GitHub Release (binary
-`.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
-binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
-(format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.
+Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) builds
+Rust (Windows+Linux), the Fabric mod, and the Android APK on every push.
+Each beta ships as a **tag `beta-0.0.15`** + GitHub Release (Windows and
+Linux binaries, mod jar, APK). Trouble? Check out the previous tag or
+grab binaries from the older Release — rollback means rolling back
+*mchost code*, not downgrading Minecraft (a 26.1.2 world format cannot
+go backwards). Back up the world before big updates.
 
-Smoke test e2e (server hidup sungguhan sampai `Done`, lalu `stop`):
+End-to-end smoke test (real server boot to `Done`, then `stop`):
 
 ```sh
 python scripts/smoke_server.py --dir instances/smp
 ```
 
-## Struktur
+## Layout
 
 ```
-src/                  binary mchost (install/run/doctor/status/backup/update/ui/tray/address)
-android/              aplikasi Android panel native Kotlin (tanpa WebView) + foreground service
-mods/mchost-core/     mod Fabric server-only: home, kuburan, anti-xray, perf
-scripts/smoke_server.py, scripts/check_ui.py (uji panel web end-to-end)
-rust/health-score-rs/ eksperimen lama: port scoring Python ke Rust via rust-anything
-                        (gate lulus 1249/1249; detail: docs/legacy-rust-anything-port.md)
+src/                  the mchost binary (install/run/doctor/status/backup/update/ui/tray/address)
+android/              native Kotlin Android panel app (no WebView) + foreground service
+mods/mchost-core/     server-only Fabric mod: homes, graves, anti-xray, perf meter
+scripts/smoke_server.py, scripts/check_ui.py (end-to-end web panel test)
+rust/health-score-rs/ legacy experiment: Python scoring ported to Rust via rust-anything
+                        (gate passed 1249/1249; details: docs/legacy-rust-anything-port.md)
 ```

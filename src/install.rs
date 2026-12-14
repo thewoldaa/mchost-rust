@@ -159,7 +159,9 @@ struct ModrinthFile {
 fn fetch_fabric_api_file() -> Result<ModrinthFile> {
     let text = util::http_get_text(&modrinth_fabric_api_url())?;
     let parsed: serde_json::Value = serde_json::from_str(&text)?;
-    let versions = parsed.as_array().ok_or("respons Modrinth bukan array")?;
+    let versions = parsed
+        .as_array()
+        .ok_or("Modrinth response is not an array")?;
     for v in versions {
         if v.get("version_number").and_then(|x| x.as_str()) == Some(FABRIC_API_VERSION) {
             let file = v
@@ -186,7 +188,7 @@ fn fetch_fabric_api_file() -> Result<ModrinthFile> {
             });
         }
     }
-    Err(format!("Fabric API {FABRIC_API_VERSION} tidak ditemukan di Modrinth").into())
+    Err(format!("Fabric API {FABRIC_API_VERSION} not found on Modrinth").into())
 }
 
 pub fn install_fabric_api(dir: &Path) -> Result<(PathBuf, Option<String>)> {
@@ -197,7 +199,7 @@ pub fn install_fabric_api(dir: &Path) -> Result<(PathBuf, Option<String>)> {
         if let Some(expected) = &file.sha512 {
             if util::sha512_file(&dest)? == *expected {
                 eprintln!(
-                    "Fabric API {} sudah ada dan cocok sha512, lewati unduh.",
+                    "Fabric API {} already exists and sha512 matches, skipping download.",
                     file.filename
                 );
                 return Ok((dest, file.sha512));
@@ -210,7 +212,7 @@ pub fn install_fabric_api(dir: &Path) -> Result<(PathBuf, Option<String>)> {
         if actual != *expected {
             let _ = fs::remove_file(&dest);
             return Err(format!(
-                "sha512 Fabric API tidak cocok (harap {expected}, dapat {actual}); file dihapus"
+                "Fabric API sha512 mismatch (expected {expected}, got {actual}); file deleted"
             )
             .into());
         }
@@ -221,7 +223,7 @@ pub fn install_fabric_api(dir: &Path) -> Result<(PathBuf, Option<String>)> {
 
 pub fn install_core_mod(dir: &Path, explicit: Option<&Path>) -> Result<Option<PathBuf>> {
     let Some(src) = find_core_jar(explicit) else {
-        eprintln!("peringatan: jar mchost-core tidak ditemukan (build dulu: mods/mchost-core, lihat README). Server tetap jalan tanpa mod mchost.");
+        eprintln!("warning: mchost-core jar not found (build it first: mods/mchost-core, see README). The server will still run without the mchost mod.");
         return Ok(None);
     };
     fs::create_dir_all(dir.join("mods"))?;
@@ -229,17 +231,17 @@ pub fn install_core_mod(dir: &Path, explicit: Option<&Path>) -> Result<Option<Pa
     if src != dest {
         fs::copy(&src, &dest)?;
     }
-    eprintln!("mod mchost-core terpasang: {}", dest.display());
+    eprintln!("mod mchost-core installed: {}", dest.display());
     Ok(Some(dest))
 }
 
 fn write_start_scripts(dir: &Path, profile: MemoryProfile) -> Result<()> {
     let flags = profile.jvm_flags().join(" ");
     let sh = format!(
-        "#!/bin/sh\n# Dibuat mchost — alternatif menjalankan server tanpa binary mchost.\ncd \"$(dirname \"$0\")\"\nexec java {flags} -jar fabric-server-launch.jar nogui\n"
+        "#!/bin/sh\n# Created by mchost — alternative way to run the server without the mchost binary.\ncd \"$(dirname \"$0\")\"\nexec java {flags} -jar fabric-server-launch.jar nogui\n"
     );
     let bat = format!(
-        "@echo off\r\nrem Dibuat mchost — alternatif menjalankan server tanpa binary mchost.\r\ncd /d \"%~dp0\"\r\njava {flags} -jar fabric-server-launch.jar nogui\r\npause\r\n"
+        "@echo off\r\nrem Created by mchost — alternative way to run the server without the mchost binary.\r\ncd /d \"%~dp0\"\r\njava {flags} -jar fabric-server-launch.jar nogui\r\npause\r\n"
     );
     fs::write(dir.join("start.sh"), sh)?;
     fs::write(dir.join("start.bat"), bat)?;
@@ -288,22 +290,22 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
             .current_dir(dir)
             .status()?;
         if !status.success() {
-            return Err(format!("fabric-installer gagal dengan status {status}").into());
+            return Err(format!("fabric-installer failed with status {status}").into());
         }
     } else {
         eprintln!(
-            "Launcher server sudah ada di {}, lewati unduh Minecraft.",
+            "Server launcher already exists in {}, skipping Minecraft download.",
             dir.display()
         );
     }
     if find_launch_jar(dir).is_none() {
-        return Err("fabric-server-launch.jar tidak ditemukan setelah instalasi".into());
+        return Err("fabric-server-launch.jar not found after installation".into());
     }
 
     // 2) File konfigurasi.
     let wrote_eula = util::write_if_absent(&dir.join("eula.txt"), eula_txt(), false)?;
     if wrote_eula {
-        eprintln!("eula.txt dibuat (eula=true). Dengan menjalankannya kamu setuju Minecraft EULA — baca https://www.minecraft.net/en-us/eula");
+        eprintln!("eula.txt created (eula=true). By running it you agree to the Minecraft EULA — read https://www.minecraft.net/en-us/eula");
     }
     let settings = ServerSettings {
         name: opts.name.clone(),
@@ -329,7 +331,7 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
             opts.profile.simulation_distance()
         );
     } else {
-        eprintln!("server.properties sudah ada, tidak ditimpa (pakai --force-properties untuk menulis ulang).");
+        eprintln!("server.properties already exists, not overwritten (use --force-properties to rewrite it).");
     }
 
     // 3) Mods.
@@ -339,18 +341,18 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
     } else {
         match install_fabric_api(dir) {
             Ok((_, sha)) => api_sha = sha,
-            Err(e) => eprintln!("peringatan: Fabric API gagal dipasang ({e}). Server mungkin gagal start tanpa Fabric API."),
+            Err(e) => eprintln!("warning: Fabric API installation failed ({e}). The server may fail to start without the Fabric API."),
         }
     }
     let core_dest = install_core_mod(dir, opts.core_jar.as_deref())
         .ok()
         .flatten()
         .or_else(|| {
-            eprintln!("mengambil mchost-core dari GitHub Releases…");
+            eprintln!("fetching mchost-core from GitHub Releases…");
             match crate::ops::update_core_from_github(dir) {
                 Ok(found) => found,
                 Err(e) => {
-                    eprintln!("peringatan: unduhan mchost-core gagal ({e}).");
+                    eprintln!("warning: mchost-core download failed ({e}).");
                     None
                 }
             }
@@ -404,7 +406,7 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
         None => format!("IP-server:{}", opts.port),
     };
     eprintln!(
-        "Selesai. Jalankan: mchost run --dir {}\nPemain masuk dengan Minecraft Java {MINECRAFT_VERSION} biasa ke alamat: {} (kosongkan pakai port 25565, atau atur/ganti kapan saja: mchost address --dir {} --set <domain-atau-ip>).",
+        "Done. Run: mchost run --dir {}\nPlayers join with stock Minecraft Java {MINECRAFT_VERSION} at: {} (omit the port for 25565, or set/change it anytime: mchost address --dir {} --set <domain-or-ip>).",
         dir.display(),
         shown_address,
         dir.display()
@@ -412,9 +414,9 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
     if let Some(addr) = &manifest.public_address {
         let a = util::analyze_player_address(addr, opts.port);
         if a.is_ip {
-            eprintln!("Alamat berupa IP literal; tidak perlu DNS. Pastikan IP itu IP publik server ini dan port terbuka.");
+            eprintln!("Address is an IP literal; no DNS needed. Make sure it is this server's public IP and the port is open.");
         } else if a.resolved.is_empty() {
-            eprintln!("peringatan: domain {addr} saat ini tidak ter-resolve. Tambahkan A/AAAA record di DNS provider-mu ke IP publik server, lalu cek lagi dengan `mchost address --check`.");
+            eprintln!("warning: domain {addr} does not resolve right now. Add an A/AAAA record at your DNS provider pointing to the server's public IP, then check again with `mchost address --check`.");
         } else {
             eprintln!(
                 "DNS {addr} ter-resolve ke: {} (lanjut verifikasi kepemilikan: mchost address --dir {} --verify lalu --check).",
@@ -432,13 +434,13 @@ pub fn make_portable(folder: &Path) -> Result<()> {
     let (exe_name, launcher, script) = if cfg!(windows) {
         (
             "mchost.exe",
-            "Buka Panel.bat",
+            "Open Panel.bat",
             "@echo off\r\ncd /d \"%~dp0\"\r\nmchost.exe ui --open\r\npause\r\n",
         )
     } else {
         (
             "mchost",
-            "buka-panel.sh",
+            "open-panel.sh",
             "#!/bin/sh\ncd \"$(dirname \"$0\")\"\nexec ./mchost ui --open\n",
         )
     };
@@ -458,7 +460,7 @@ pub fn make_portable(folder: &Path) -> Result<()> {
     fs::write(folder.join(util::PORTABLE_MARKER), "")?;
     fs::write(folder.join(launcher), script)?;
     println!(
-        "portable siap di {} — buka lewat \"{launcher}\".",
+        "portable ready at {} — open it via \"{launcher}\".",
         folder.display()
     );
     Ok(())

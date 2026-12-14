@@ -16,10 +16,10 @@ fn server_port_of(dir: &Path) -> u16 {
 pub(crate) fn address_dns_line(addr: &str, port: u16) -> String {
     let a = util::analyze_player_address(addr, port);
     if a.is_ip {
-        format!("[IP] {} adalah IP literal (tidak perlu DNS)", a.host)
+        format!("[IP] {} is an IP literal (no DNS needed)", a.host)
     } else if a.resolved.is_empty() {
         format!(
-            "[BELUM] {} belum ter-resolve — tambah A/AAAA record ke IP publik server",
+            "[PENDING] {} does not resolve yet — add an A/AAAA record pointing to the server's public IP",
             a.host
         )
     } else {
@@ -56,7 +56,7 @@ fn http_text(url: &str) -> Result<String> {
         .header("accept", "application/dns-json")
         .header("user-agent", crate::pins::USER_AGENT)
         .call()
-        .map_err(|e| format!("gagal menghubungi {url}: {e}"))?;
+        .map_err(|e| format!("failed to contact {url}: {e}"))?;
     Ok(res.body_mut().read_to_string().map_err(|e| e.to_string())?)
 }
 
@@ -69,12 +69,12 @@ pub fn domain(dir: &Path, name: &str, tunnel: Option<String>) -> Result<()> {
                 .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
     };
     if !valid(&name) {
-        return Err(format!("nama domain tidak valid: {name}").into());
+        return Err(format!("invalid domain name: {name}").into());
     }
     let mut m = Manifest::load(dir)?;
     let port = server_port_of(dir);
     let mut checks: Vec<(String, u64, String)> = Vec::new();
-    println!("Buat record ini di panel DNS domainmu (TTL 300, proxy Cloudflare MATI):\n");
+    println!("Create these records in your domain's DNS panel (TTL 300, Cloudflare proxy OFF):\n");
     let srv_name = format!("_minecraft._tcp.{name}");
     match tunnel {
         Some(t) => {
@@ -82,22 +82,22 @@ pub fn domain(dir: &Path, name: &str, tunnel: Option<String>) -> Result<()> {
                 .rsplit_once(':')
                 .and_then(|(h, p)| Some((h.to_ascii_lowercase(), p.parse::<u16>().ok()?)))
                 .filter(|(h, _)| valid(h))
-                .ok_or("format --tunnel harus host:port (salin dari dashboard tunnel)")?;
-            println!("  SRV  {srv_name}  prioritas 0  bobot 5  port {p}  target {host}");
+                .ok_or("--tunnel format must be host:port (copy it from your tunnel dashboard)")?;
+            println!("  SRV  {srv_name}  priority 0  weight 5  port {p}  target {host}");
             checks.push((srv_name, 33, format!("{p} {host}")));
         }
         None => {
             let ip = http_text("https://api.ipify.org")?.trim().to_string();
             ip.parse::<std::net::Ipv4Addr>()
-                .map_err(|_| "IP publik tidak terbaca")?;
+                .map_err(|_| "could not read the public IP")?;
             println!("  A    {name}  ->  {ip}");
             checks.push((name.clone(), 1, ip));
             if port != 25565 {
-                println!("  SRV  {srv_name}  prioritas 0  bobot 5  port {port}  target {name}");
+                println!("  SRV  {srv_name}  priority 0  weight 5  port {port}  target {name}");
                 checks.push((srv_name, 33, format!("{port} {name}")));
             }
-            println!("\nTeruskan port {port}/TCP di router ke PC ini. Kalau IP WAN di router");
-            println!("berbeda dengan IP di atas, kamu kena CGNAT: pakai mode --tunnel.");
+            println!("\nForward TCP port {port} on your router to this PC. If the router's WAN IP");
+            println!("differs from the IP above, you are behind CGNAT: use --tunnel mode.");
         }
     }
     let mut ok = true;
@@ -107,18 +107,16 @@ pub fn domain(dir: &Path, name: &str, tunnel: Option<String>) -> Result<()> {
         ))?;
         let hit = dns_matches(&body, *kind, want);
         ok &= hit;
-        println!("{} {n}", if hit { "[OK]   " } else { "[BELUM]" });
+        println!("{} {n}", if hit { "[OK]   " } else { "[PENDING]" });
     }
     m.public_address = Some(name.clone());
     m.address_verified_host = ok.then(|| name.clone());
     m.address_verified_utc = ok.then(util::timestamp_now);
     m.save(dir)?;
     if ok {
-        println!("\nDNS sudah benar. Nyalakan server, lalu tes dari data seluler: {name}");
+        println!("\nDNS is correct. Start the server, then test from mobile data: {name}");
     } else {
-        println!(
-            "\nRecord belum terlihat. Tunggu beberapa menit, lalu jalankan perintah yang sama."
-        );
+        println!("\nRecord not visible yet. Wait a few minutes, then run the same command.");
     }
     Ok(())
 }
@@ -127,51 +125,50 @@ pub(crate) fn verified_line(m: &Manifest, addr: &str) -> String {
     let (host, _) = util::split_player_address(addr);
     match &m.address_verified_host {
         Some(h) if *h == host => format!(
-            "[TERVERIFIKASI] kontrol DNS {host} terbukti (dikonfirmasi {})",
+            "[VERIFIED] kontrol DNS {host} terbukti (dikonfirmasi {})",
             m.address_verified_utc.as_deref().unwrap_or("?")
         ),
-        _ => "[BELUM] belum ada bukti kontrol DNS — jalankan `mchost domain <namadomain>`"
-            .to_string(),
+        _ => "[PENDING] no proof of DNS control yet — run `mchost domain <domainname>`".to_string(),
     }
 }
 
 fn print_dns_guidance(addr: &str, port: u16) {
     let a = util::analyze_player_address(addr, port);
     if a.is_ip {
-        println!("alamat berupa IP literal: tidak ada DNS yang dicek. IP ini harus IP publik mesin server dan port {port} harus terbuka dari internet.");
+        println!("address is an IP literal: there is no DNS to check. This must be the server machine's public IP and port {port} must be open to the internet.");
         return;
     }
     println!("dns {}: {}", a.host, address_dns_line(addr, port));
     if a.resolved.is_empty() {
-        println!("  -> di panel DNS domainmu tambahkan: A {} -> <IP publik servermu> (atau AAAA untuk IPv6), TTL 300. Tunggu propagasi, lalu cek lagi.", a.host);
+        println!("  -> in your domain's DNS panel add: A {} -> <your server's public IP> (or AAAA for IPv6), TTL 300. Wait for propagation, then check again.", a.host);
     }
-    println!("  -> bukti kepemilikan/kontrol DNS: mchost address --verify (pasang TXT _mchost-verify.{}) lalu --check", a.host);
+    println!("  -> proof of DNS ownership/control: mchost address --verify (add the TXT _mchost-verify.{}) then --check", a.host);
 }
 
 pub fn doctor(dir: &Path) -> Result<()> {
     println!("== mchost doctor ==");
-    println!("dir instance : {}", dir.display());
+    println!("instance dir: {}", dir.display());
     match util::java_version() {
         Some((major, line)) => {
             let ok = major >= JAVA_MAJOR_MIN;
             println!(
                 "java         : {} {}",
-                if ok { "[OK]" } else { "[GAGAL]" },
+                if ok { "[OK]" } else { "[FAILED]" },
                 line
             );
             if !ok {
-                println!("               butuh Java {}+", JAVA_MAJOR_MIN);
+                println!("               needs Java {}+", JAVA_MAJOR_MIN);
             }
         }
         None => println!(
-            "java         : [GAGAL] tidak ditemukan di PATH (butuh Java {}+)",
+            "java         : [FAILED] not found in PATH (needs Java {}+)",
             JAVA_MAJOR_MIN
         ),
     }
     match find_launch_jar(dir) {
         Some(jar) => println!("server jar   : [OK] {}", jar.display()),
         None => println!(
-            "server jar   : [BELUM] jalankan `mchost install --dir {}`",
+            "server jar   : [PENDING] run `mchost install --dir {}`",
             dir.display()
         ),
     }
@@ -181,16 +178,16 @@ pub fn doctor(dir: &Path) -> Result<()> {
         .and_then(|v| v.parse().ok())
         .unwrap_or(25565);
     match TcpListener::bind(("0.0.0.0", port)) {
-        Ok(_) => println!("port {port}     : [OK] bebas"),
-        Err(e) => println!("port {port}     : [DIPAKAI] {e}"),
+        Ok(_) => println!("port {port}     : [OK] free"),
+        Err(e) => println!("port {port}     : [IN USE] {e}"),
     }
     let manifest_ok = Manifest::load(dir).is_ok();
     println!(
         "manifest     : {}",
         if manifest_ok {
-            "[OK] mchost-manifest.json ada"
+            "[OK] mchost-manifest.json exists"
         } else {
-            "[BELUM] belum terpasang lewat mchost"
+            "[PENDING] not installed via mchost yet"
         }
     );
     if let Ok(m) = Manifest::load(dir) {
@@ -203,16 +200,16 @@ pub fn doctor(dir: &Path) -> Result<()> {
     println!(
         "eula         : {}",
         if eula.contains("eula=true") {
-            "[OK] disetujui"
+            "[OK] accepted"
         } else {
-            "[BELUM] eula=true belum ada"
+            "[PENDING] eula=true is missing"
         }
     );
     if dir.exists() {
         println!("footprint    : {}", util::format_mb(util::dir_size(dir)));
     }
     println!(
-        "ip lokal     : {}",
+        "local ip     : {}",
         util::local_ip().unwrap_or_else(|| "?".into())
     );
     Ok(())
@@ -234,7 +231,7 @@ fn kv(label: &str, value: impl std::fmt::Display) {
     lines.push(line);
     for (i, l) in lines.iter().enumerate() {
         let (k, sep) = if i == 0 { (label, ":") } else { ("", " ") };
-        println!("  {k:<14} {sep} {}", paint("33", "[BELUM]", l));
+        println!("  {k:<14} {sep} {}", paint("33", "[PENDING]", l));
     }
 }
 
@@ -275,7 +272,7 @@ pub fn status(dir: &Path) -> Result<()> {
             kv(
                 "mchost",
                 format_args!(
-                    "{} (instance dipasang dengan {})",
+                    "{} (installed with {})",
                     crate::pins::MCHOST_VERSION,
                     m.mchost
                 ),
@@ -283,35 +280,32 @@ pub fn status(dir: &Path) -> Result<()> {
             kv("minecraft", format_args!("{}", m.minecraft));
             kv("fabric loader", format_args!("{}", m.fabric_loader));
             kv("fabric api", format_args!("{}", m.fabric_api));
-            kv("profil memori", format_args!("{}", m.memory_profile));
+            kv("memory profile", format_args!("{}", m.memory_profile));
             kv(
-                "mod mchost",
-                format_args!(
-                    "{}",
-                    m.core_mod_jar.as_deref().unwrap_or("(tidak terpasang)")
-                ),
+                "mchost mod",
+                format_args!("{}", m.core_mod_jar.as_deref().unwrap_or("(not installed)")),
             );
         }
-        Err(_) => println!("(manifest tidak ada — instance belum dibuat mchost install)"),
+        Err(_) => println!("(no manifest — this instance was not created with mchost install)"),
     }
     kv("motd", format_args!("{motd}"));
-    kv("server", if up { "berjalan" } else { "tidak berjalan" });
+    kv("server", if up { "running" } else { "not running" });
     kv("port", format_args!("{port}"));
-    head("Alamat untuk pemain");
+    head("Player addresses");
     kv("LAN/default", format_args!("{local}:{port}"));
     match Manifest::load(dir).ok() {
         Some(m) => match &m.public_address {
             Some(addr) => {
                 let p: u16 = port.parse().unwrap_or(25565);
-                kv("Custom", format_args!("{}  (dari mchost-manifest.json; ganti: mchost address --dir {} --set <alamat>)", util::format_player_address(addr, p), dir.display()));
+                kv("Custom", format_args!("{}  (from mchost-manifest.json; change: mchost address --dir {} --set <address>)", util::format_player_address(addr, p), dir.display()));
                 kv("DNS", format_args!("{}", address_dns_line(addr, p)));
-                kv("Kepemilikan", format_args!("{}", verified_line(&m, addr)));
+                kv("Ownership", format_args!("{}", verified_line(&m, addr)));
             }
             None => {
                 kv(
                     "Custom",
                     format_args!(
-                        "(belum diatur — mchost address --dir {} --set play.domainkamu.com)",
+                        "(not set yet — mchost address --dir {} --set play.yourdomain.com)",
                         dir.display()
                     ),
                 );
@@ -321,22 +315,22 @@ pub fn status(dir: &Path) -> Result<()> {
             kv(
                 "Custom",
                 format_args!(
-                    "(belum diatur — mchost address --dir {} --set play.domainkamu.com)",
+                    "(not set yet — mchost address --dir {} --set play.yourdomain.com)",
                     dir.display()
                 ),
             );
         }
     }
     kv(
-        "Contoh",
-        format_args!("play.smprumah.com (port 25565, tanpa :port) / 203.0.113.10:25566"),
+        "Example",
+        format_args!("play.yourserver.com (port 25565, no :port needed) / 203.0.113.10:25566"),
     );
-    kv("Internet", format_args!("teruskan port {port}/TCP di router/VPS ke mesin ini ({local}), lalu domain/IP publik menunjuk ke sana"));
+    kv("Internet", format_args!("forward TCP port {port} on your router/VPS to this machine ({local}), then point your domain/public IP there"));
     if dir.exists() {
         kv(
             "footprint",
             format_args!(
-                "{} (target awal < 500 MB di luar world)",
+                "{} (initial target < 500 MB excluding the world)",
                 util::format_mb(util::dir_size(dir))
             ),
         );
@@ -351,7 +345,7 @@ pub fn status(dir: &Path) -> Result<()> {
                     "({}) {}",
                     jars.len(),
                     if jars.is_empty() {
-                        "(kosong)".into()
+                        "(empty)".into()
                     } else {
                         jars.join(", ")
                     }
@@ -374,17 +368,17 @@ pub fn ensure_verify_challenge(
 ) -> std::result::Result<(String, String, String), String> {
     let mut manifest = Manifest::load(dir).map_err(|e| {
         format!(
-            "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
+            "could not read manifest in {} ({e}); run mchost install first",
             dir.display()
         )
     })?;
     let addr = manifest
         .public_address
         .clone()
-        .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
+        .ok_or("no custom address yet; set one first with --set <domain>")?;
     let (host, _) = util::split_player_address(&addr);
     if host.parse::<std::net::IpAddr>().is_ok() {
-        return Err("alamat saat ini IP literal, tidak ada DNS yang perlu diverifikasi".into());
+        return Err("address is currently an IP literal; there is no DNS to verify".into());
     }
     if manifest.address_verify_token.is_none() {
         manifest.address_verify_token = Some(util::verification_token());
@@ -401,21 +395,21 @@ pub fn run_address_check(dir: &Path) -> std::result::Result<AddressCheckOutcome,
     let port = server_port_of(dir);
     let mut manifest = Manifest::load(dir).map_err(|e| {
         format!(
-            "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
+            "could not read manifest in {} ({e}); run mchost install first",
             dir.display()
         )
     })?;
     let addr = manifest
         .public_address
         .clone()
-        .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
+        .ok_or("no custom address yet; set one first with --set <domain>")?;
     let token = manifest
         .address_verify_token
         .clone()
-        .ok_or("token verifikasi belum dibuat; jalankan dulu --verify")?;
+        .ok_or("verification token not created yet; run --verify first")?;
     let a = util::analyze_player_address(&addr, port);
     if a.is_ip {
-        return Err("alamat saat ini IP literal, tidak ada DNS yang perlu dicek".into());
+        return Err("address is currently an IP literal; there is no DNS to check".into());
     }
     let challenge_host = format!("_mchost-verify.{}", a.host);
     let expected = format!("mchost-verify={token}");
@@ -423,16 +417,16 @@ pub fn run_address_check(dir: &Path) -> std::result::Result<AddressCheckOutcome,
     let txt_ok = txts.iter().any(|t| t == &expected);
     let pubip = util::public_ip();
 
-    let mut messages = vec![format!("== cek alamat {} (port {port}) ==", a.host)];
+    let mut messages = vec![format!("== checking address {} (port {port}) ==", a.host)];
     messages.push(format!(
         "TXT {challenge_host}: {}",
         if txts.is_empty() {
-            "[BELUM ADA] record tidak ditemukan (belum dipasang / belum terpropagasi)".to_string()
+            "[NOT FOUND] record not found (not added yet / not propagated yet)".to_string()
         } else if txt_ok {
-            "[COCOK] token terbaca publik".to_string()
+            "[MATCH] token readable publicly".to_string()
         } else {
             format!(
-                "[ADA, ISI BEDA] terbaca: {} (harapkan: {expected})",
+                "[MISMATCH] terbaca: {} (harapkan: {expected})",
                 txts.join(" | ")
             )
         }
@@ -441,7 +435,7 @@ pub fn run_address_check(dir: &Path) -> std::result::Result<AddressCheckOutcome,
         "DNS A/AAAA {}: {}",
         a.host,
         if a.resolved.is_empty() {
-            "[BELUM] tidak ter-resolve/tidak terarah".to_string()
+            "[PENDING] does not resolve / not pointing here".to_string()
         } else {
             format!(
                 "[OK] -> {}",
@@ -455,15 +449,16 @@ pub fn run_address_check(dir: &Path) -> std::result::Result<AddressCheckOutcome,
     ));
     match &pubip {
         Some(ip) => messages.push(format!(
-            "IP publik mesin ini: {ip} -> DNS {} mengarah ke mesin ini",
+            "This machine's public IP: {ip} -> DNS {} points to this machine",
             if a.resolved.contains(ip) {
-                "[YA]"
+                "[YES]"
             } else {
-                "[TIDAK]"
+                "[NO]"
             }
         )),
         None => messages.push(
-            "IP publik mesin ini: tidak terdeteksi (offline / layanan deteksi gagal)".to_string(),
+            "This machine's public IP: not detected (offline / detection service failed)"
+                .to_string(),
         ),
     }
     if !txt_ok {
@@ -476,7 +471,7 @@ pub fn run_address_check(dir: &Path) -> std::result::Result<AddressCheckOutcome,
     manifest.address_verified_utc = Some(util::timestamp_now());
     manifest.save(dir).map_err(|e| e.to_string())?;
     messages.push(format!(
-        "[TERVERIFIKASI] Kamu terbukti mengontrol DNS {}. Status sekarang menandainya terverifikasi.",
+        "[VERIFIED] Kamu terbukti mengontrol DNS {}. Status sekarang menandainya terverifikasi.",
         a.host
     ));
     Ok(AddressCheckOutcome {
@@ -499,7 +494,7 @@ pub fn set_address(
     let load = || {
         Manifest::load(dir).map_err(|e| {
             format!(
-                "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
+                "could not read manifest in {} ({e}); run mchost install first",
                 dir.display()
             )
         })
@@ -513,7 +508,7 @@ pub fn set_address(
         manifest.address_verified_host = None;
         manifest.address_verified_utc = None;
         manifest.save(dir)?;
-        println!("alamat custom dihapus. Status kembali menampilkan IP LAN + port.");
+        println!("custom address removed. Status shows the LAN IP + port again.");
         return Ok(());
     }
 
@@ -521,16 +516,14 @@ pub fn set_address(
     if verify {
         let (host, challenge_host, txt_value) =
             ensure_verify_challenge(dir).map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
-        println!("Tambahkan record TXT berikut di panel DNS untuk {host}:");
+        println!("Add this TXT record in your DNS panel for {host}:");
         println!("  Host / Name : {challenge_host}");
         println!("  Type        : TXT");
         println!("  Value       : {txt_value}");
         println!("  TTL         : 300");
-        println!(
-            "Setelah tersimpan dan terpropagasi (biasanya <1 menit s.d. beberapa menit), jalankan:"
-        );
+        println!("After saving and propagation (usually under a minute to a few minutes), run:");
         println!("  mchost address --dir {} --check", dir.display());
-        println!("Kalau TXT itu terbaca publik, mchost mencatat bahwa kamu mengontrol DNS domain ini. Kepemilikan legal domain tetap ditentukan registrar/domain account-mu — mchost tidak bisa dan tidak mengklaim membuktikannya dari teks saja.");
+        println!("If that TXT is publicly readable, mchost records that you control this domain's DNS. Legal ownership of a domain is still determined by your registrar/domain account — mchost tidak bisa dan tidak mengklaim membuktikannya dari teks saja.");
         return Ok(());
     }
 
@@ -542,7 +535,7 @@ pub fn set_address(
             println!("{m}");
         }
         if !outcome.verified {
-            return Err("verifikasi belum lolos: pasang TXT dari --verify, tunggu propagasi, lalu --check lagi".into());
+            return Err("not verified yet: add the TXT from --verify, wait for propagation, then run --check again".into());
         }
         return Ok(());
     }
@@ -550,7 +543,7 @@ pub fn set_address(
     let addr = set
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
-        .ok_or("pakai --set <domain-atau-ip>, --verify, --check, atau --clear")?;
+        .ok_or("use --set <domain-or-ip>, --verify, --check, or --clear")?;
     let mut manifest = load()?;
     let (new_host, _) = util::split_player_address(&addr);
     let old_host = manifest
@@ -566,7 +559,7 @@ pub fn set_address(
     manifest.public_address = Some(addr.clone());
     manifest.save(dir)?;
     println!(
-        "alamat pemain custom: {} (player mengetik ini di Minecraft). Ganti lagi kapan saja dengan perintah yang sama.",
+        "custom player address: {} (players type this in Minecraft). Change it anytime with the same command.",
         util::format_player_address(&addr, port)
     );
     print_dns_guidance(&addr, port);
@@ -574,13 +567,13 @@ pub fn set_address(
 }
 
 /// Cetak ekor `logs/latest.log`; dengan --follow terus mengikuti baris baru
-/// (dipakai menu tray "Buka Konsol (CLI)" supaya log bisa dipantau dari
+/// (used by the tray "Open Console (CLI)" menu so the log can be watched from
 /// terminal biasa tanpa membuka web).
 pub fn logs(dir: &Path, lines: usize, follow: bool) -> Result<()> {
     let path = dir.join("logs").join("latest.log");
     if !path.exists() {
         return Err(format!(
-            "{} tidak ditemukan; server belum pernah jalan di {}",
+            "{} not found; the server has never run in {}",
             path.display(),
             dir.display()
         )
@@ -594,7 +587,7 @@ pub fn logs(dir: &Path, lines: usize, follow: bool) -> Result<()> {
     }
     if follow {
         let mut pos = text.len() as u64;
-        eprintln!("-- mengikuti {} (Ctrl+C untuk berhenti) --", path.display());
+        eprintln!("-- following {} (Ctrl+C to stop) --", path.display());
         loop {
             std::thread::sleep(std::time::Duration::from_millis(500));
             let Ok(meta) = fs::metadata(&path) else {
@@ -624,7 +617,7 @@ pub fn logs(dir: &Path, lines: usize, follow: bool) -> Result<()> {
 
 pub fn backup(dir: &Path, out: Option<PathBuf>) -> Result<()> {
     if !dir.exists() {
-        return Err(format!("folder instance {} tidak ada", dir.display()).into());
+        return Err(format!("instance folder {} does not exist", dir.display()).into());
     }
     let props = util::read_properties(&dir.join("server.properties"));
     let level = props
@@ -657,7 +650,7 @@ pub fn backup(dir: &Path, out: Option<PathBuf>) -> Result<()> {
         total += util::copy_dir_recursive(&dir.join("mods"), &dest.join("mods"))?;
     }
     println!(
-        "backup selesai: {} ({}) — ingat: backup paling aman saat server berhenti (stop dulu).",
+        "backup done: {} ({}) — note: backups are safest while the server is stopped.",
         dest.display(),
         util::format_mb(total)
     );
@@ -669,20 +662,20 @@ pub fn backup(dir: &Path, out: Option<PathBuf>) -> Result<()> {
 pub fn update(dir: &Path, core_jar: Option<PathBuf>) -> Result<()> {
     fs::create_dir_all(dir.join("mods"))?;
     match install_fabric_api(dir) {
-        Ok((path, _)) => println!("fabric api diperbarui: {}", path.display()),
-        Err(e) => eprintln!("peringatan: update Fabric API gagal ({e})"),
+        Ok((path, _)) => println!("fabric api updated: {}", path.display()),
+        Err(e) => eprintln!("warning: Fabric API update failed ({e})"),
     }
     match update_core_from_github(dir) {
-        Ok(Some(path)) => println!("mchost-core diperbarui dari GitHub: {}", path.display()),
+        Ok(Some(path)) => println!("mchost-core updated from GitHub: {}", path.display()),
         Ok(None) => {
-            eprintln!("release GitHub belum punya aset mchost-core; coba jar lokal…");
+            eprintln!("the GitHub release has no mchost-core asset yet; trying the local jar…");
             match install_core_mod(dir, core_jar.as_deref())? {
                 Some(p) => println!("mchost-core (lokal): {}", p.display()),
-                None => eprintln!("tidak ada jar mchost-core lokal maupun di GitHub — server jalan tanpa mod mchost."),
+                None => eprintln!("no local or GitHub mchost-core jar — the server will run without the mchost mod."),
             }
         }
         Err(e) => eprintln!(
-            "peringatan: ambil mchost-core dari GitHub gagal ({e}); jar lama dipertahankan."
+            "warning: fetching mchost-core from GitHub failed ({e}); keeping the old jar."
         ),
     }
     Ok(())

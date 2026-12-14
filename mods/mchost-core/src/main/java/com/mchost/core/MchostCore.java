@@ -21,6 +21,23 @@ public final class MchostCore implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final DataStore DATA = new DataStore();
     public static final AntiXray ANTIXRAY = new AntiXray();
+    /** Language for in-game chat messages: false = English (default), true = Bahasa Indonesia. Set via mchost-config.json {"language": "id"}. */
+    public static volatile boolean INDONESIAN = false;
+
+    public static String tr(String en, String id) {
+        return INDONESIAN ? id : en;
+    }
+
+    static void loadLanguage(java.nio.file.Path worldDir) {
+        try (java.io.Reader r = java.nio.file.Files.newBufferedReader(worldDir.resolve("mchost-config.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            var root = com.google.gson.JsonParser.parseReader(r);
+            if (root.isJsonObject() && root.getAsJsonObject().has("language")) {
+                INDONESIAN = "id".equalsIgnoreCase(root.getAsJsonObject().get("language").getAsString());
+            }
+        } catch (Exception ignored) {
+            INDONESIAN = false;
+        }
+    }
 
     // Meter TPS sederhana: durasi 120 tick terakhir (nanosecond).
     private static final Deque<Long> TICK_NANOS = new ArrayDeque<>();
@@ -46,6 +63,7 @@ public final class MchostCore implements ModInitializer {
     public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             DATA.load(server.getWorldPath(LevelResource.ROOT));
+            loadLanguage(server.getWorldPath(LevelResource.ROOT));
             ANTIXRAY.load(server.getWorldPath(LevelResource.ROOT));
             LOGGER.info("[mchost-core] dimuat: {} home tercatat, {} kuburan aktif, anti-xray {}",
                     countHomes(), DATA.graves.size(), ANTIXRAY.isEnabled() ? "AKTIF" : "nonaktif");

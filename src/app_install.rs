@@ -81,13 +81,16 @@ fn install_windows(instance_dir: &Path) -> Result<()> {
     if exe != dest {
         fs::copy(&exe, &dest).map_err(|e| {
             format!(
-                "gagal menyalin exe ke {} ({e}). Kemungkinan tray mchost lama sedang berjalan — klik kanan ikon tray -> Keluar dulu, lalu coba lagi.",
+                "failed to copy exe to {} ({e}). The old mchost tray is probably still running — right-click the tray icon -> Exit first, then try again.",
                 dest.display()
             )
         })?;
-        println!("terpasang: {}", dest.display());
+        println!("installed: {}", dest.display());
     } else {
-        println!("sudah berjalan dari folder instalasi: {}", dest.display());
+        println!(
+            "already running from the installation folder: {}",
+            dest.display()
+        );
     }
 
     let start_menu_dir = std::env::var_os("APPDATA")
@@ -130,7 +133,7 @@ $s.WorkingDirectory = $work; $s.Description = $desc; $s.IconLocation = \"$target
         .status()?;
     if !status.success() {
         return Err(format!(
-            "pembuatan shortcut gagal (powershell exit {status}); script: {}",
+            "failed to create shortcuts (powershell exit {status}); script: {}",
             ps1.display()
         )
         .into());
@@ -155,9 +158,16 @@ $s.WorkingDirectory = $work; $s.Description = $desc; $s.IconLocation = \"$target
             .status();
     }
 
-    println!("selesai. Sekarang cari \"mchost\" di Start Windows, atau klik shortcut Desktop \"mchost\".");
-    println!("instance yang dibuka shortcut: {}", instance_abs.display());
-    println!("copot kapan saja: shortcut Uninstall di Start Menu, atau `mchost uninstall-app`.");
+    println!(
+        "done. Now search for \"mchost\" di Start Windows, atau klik shortcut Desktop \"mchost\"."
+    );
+    println!(
+        "instance opened by the shortcut: {}",
+        instance_abs.display()
+    );
+    println!(
+        "uninstall anytime: the Uninstall shortcut in the Start menu, or `mchost uninstall-app`."
+    );
     Ok(())
 }
 
@@ -196,8 +206,8 @@ fn uninstall_windows() -> Result<()> {
         .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &ps_cmd])
         .spawn()
     {
-        Ok(_) => println!("mchost dicopot: shortcut & entri registry dihapus, folder {} akan dihapus sebentar lagi.", install_dir.display()),
-        Err(e) => eprintln!("peringatan: tidak bisa menjadwalkan bersih-bersih folder ({e}); hapus manual folder {dir_s}"),
+        Ok(_) => println!("mchost uninstalled: shortcuts & registry entry removed, folder {} will be deleted shortly.", install_dir.display()),
+        Err(e) => eprintln!("warning: could not schedule folder cleanup ({e}); delete folder {dir_s} manually"),
     }
     Ok(())
 }
@@ -207,7 +217,7 @@ fn install_linux(instance_dir: &Path) -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
     let home = std::env::var_os("HOME")
         .map(PathBuf::from)
-        .ok_or("HOME tidak ditemukan")?;
+        .ok_or("HOME not found")?;
     let exe = fs::canonicalize(std::env::current_exe()?)?;
     let instance_abs = absolute(instance_dir);
     fs::create_dir_all(&instance_abs)?;
@@ -240,7 +250,7 @@ fn install_linux(instance_dir: &Path) -> Result<()> {
     );
     fs::write(apps_dir.join("mchost.desktop"), desktop)?;
     println!(
-        "terpasang: {} (+ .desktop di menu aplikasi)",
+        "installed: {} (+ .desktop di menu aplikasi)",
         dest.display()
     );
     println!(
@@ -254,12 +264,12 @@ fn install_linux(instance_dir: &Path) -> Result<()> {
 fn uninstall_linux() -> Result<()> {
     let home = std::env::var_os("HOME")
         .map(PathBuf::from)
-        .ok_or("HOME tidak ditemukan")?;
+        .ok_or("HOME not found")?;
     let _ = fs::remove_file(home.join(".local/bin/mchost"));
     let _ = fs::remove_file(home.join(".local/share/applications/mchost.desktop"));
     let _ = fs::remove_file(home.join(".local/share/icons/hicolor/256x256/apps/mchost.png"));
     println!(
-        "mchost dicopot dari menu aplikasi & ~/.local/bin (folder instance/world tidak dihapus)."
+        "mchost removed from the app menu & ~/.local/bin (instance/world folder was not deleted)."
     );
     Ok(())
 }

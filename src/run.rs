@@ -16,7 +16,7 @@ pub fn run_server(dir: &Path, restarts: u32) -> Result<()> {
     let java_line = util::require_java()?;
     let jar = find_launch_jar(dir).ok_or_else(|| {
         format!(
-            "{} kosong/tidak terpasang. Jalankan dulu: mchost install --dir {}",
+            "{} is empty/not installed. Run first: mchost install --dir {}",
             dir.display(),
             dir.display()
         )
@@ -30,14 +30,16 @@ pub fn run_server(dir: &Path, restarts: u32) -> Result<()> {
         let code = run_once(dir, &jar, profile)?;
         let crashed = code != Some(0);
         if !crashed {
-            eprintln!("mchost: server berhenti normal.");
+            eprintln!("mchost: server stopped normally.");
             return Ok(());
         }
         if attempt > restarts {
-            eprintln!("mchost: server berhenti (kode {code:?}), tidak ada restart tersisa. Cek logs/latest.log");
+            eprintln!(
+                "mchost: server stopped (code {code:?}), no restarts left. Check logs/latest.log"
+            );
             return Ok(());
         }
-        eprintln!("mchost: server crash (kode {code:?}), restart {attempt}/{restarts} dalam 3 detik… (Ctrl+C untuk berhenti total)");
+        eprintln!("mchost: server crashed (code {code:?}), restarting {attempt}/{restarts} in 3 seconds… (Ctrl+C to quit for good)");
         // Ctrl+C kedua selama menunggu: keluar saja.
         std::thread::sleep(Duration::from_secs(3));
     }

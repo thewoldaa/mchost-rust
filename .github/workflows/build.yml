@@ -107,16 +107,17 @@ jobs:
         with:
           name: mchost ${{ github.ref_name }}
           body: |
-            Beta mchost — host server Minecraft Fabric 26.1.2 ringan (512MB–2GB RAM).
+            mchost beta — lightweight Minecraft Fabric 26.1.2 server host (512MB–2GB RAM).
 
-            - `mchost-windows-x64.exe` / `mchost-linux-x64`: binary installer/host. Jalankan `mchost install`, lalu `mchost run`.
-            - `mchost-core-*.jar`: mod server-only (home, kuburan, meter TPS). Pemain tidak perlu memasangnya — cukup Minecraft Java 26.1.2 biasa, masuk lewat IP server.
-            - `mchost-panel.apk`: aplikasi Android (Kotlin + WebView) untuk mengontrol panel dari HP — Play/Stop server, profil RAM 512M/1G/2G, verifikasi domain, foreground service agar tetap hidup di background. APK ini panel kontrol; proses Minecraft-nya tetap berjalan di tempat panel mchost berjalan (PC/VPS/Termux).
-            - Fabric API diunduh otomatis oleh installer dari Modrinth (terverifikasi sha256).
+            - `mchost-windows-x64.exe` / `mchost-linux-x64`: installer/host binary. Run `mchost install`, then `mchost run`. Double-clicking the exe with no arguments opens an interactive menu; `mchost install-app` registers it in the Windows Start menu / app menu.
+            - `mchost-core-*.jar`: server-only mod (homes, auto-restoring graves, anti-xray, TPS meter). Players never install it — stock Minecraft Java 26.1.2 joining by server IP is enough.
+            - `mchost-panel.apk`: native Android app (Kotlin, no WebView) to control the panel from your phone — Play/Stop the server, RAM profiles (384M/512M/1G/2G), custom domain + verification, live console, foreground service so it stays alive in the background. The APK is a control panel; the Minecraft process itself runs wherever the mchost panel runs (PC/VPS/Termux).
+            - The Fabric API is downloaded automatically by the installer from Modrinth (sha512 verified).
+            - Languages: English is primary everywhere; the web panel and the Android app offer an EN/ID switcher.
 
-            Rollback: checkout tag sebelumnya di repo ini, atau pakai binary/jar dari release lama.
+            Rollback: check out the previous tag in this repo, or use binaries/jars from an older release.
           files: |
             dist/mchost-windows-x64.exe/mchost-windows-x64.exe
             dist/mchost-linux-x64/mchost-linux-x64
-            dist/mchost-core-jar/mchost-core-0.0.03.jar
+            dist/mchost-core-jar/mchost-core-0.0.04.jar
             dist/mchost-panel-apk/mchost-panel.apk

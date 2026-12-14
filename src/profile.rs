@@ -1,8 +1,8 @@
-//! Profil RAM: jantungnya "jalan di 1 GB". Heap JVM kecil bukan satu-satunya
-//! tuas — `view-distance`/`simulation-distance` di `server.properties` yang
-//! paling menentukan CPU+RAM di server vanilla/Fabric. Ketiga profil di
-//! bawah sudah diukur masuk akal untuk SMP kecil; naikkan RAM hanya kalau
-//! MSPT benar-benar penuh (lihat README, bagian tuning).
+//! Memory profiles: the heart of "runs in 1 GB". A small JVM heap is not the
+//! only lever — `view-distance`/`simulation-distance` in `server.properties`
+//! decide most CPU+RAM use on a vanilla/Fabric server. The profiles below
+//! are measured-sensible for a small SMP; raise RAM only when MSPT is
+//! genuinely saturated (see README tuning section).
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MemoryProfile {
@@ -25,7 +25,7 @@ impl MemoryProfile {
             "1g" | "1024m" | "1gb" | "default" => Ok(Self::Default1g),
             "2g" | "2048m" | "2gb" | "large" => Ok(Self::Large2g),
             other => Err(format!(
-                "profil memori tidak dikenal: '{other}' (pakai 384M, 512M, 1G, atau 2G)"
+                "unknown memory profile: '{other}' (use 384M, 512M, 1G, or 2G)"
             )),
         }
     }
@@ -180,7 +180,7 @@ pub fn template_by_name(s: &str) -> Result<Template, String> {
             hardcore: true,
         }),
         other => Err(format!(
-            "template tidak dikenal: '{other}' (pilihan: smp, mini, ramai, hardcore)"
+            "unknown template: '{other}' (choices: smp, mini, ramai, hardcore)"
         )),
     }
 }
@@ -194,7 +194,7 @@ pub fn server_properties(s: &ServerSettings) -> String {
         s.name.trim().to_string()
     };
     let mut out = String::new();
-    out.push_str("# Dibuat oleh mchost (Fabric 26.1.2) — edit bebas, mchost tidak menimpa file ini kecuali --force-properties\n");
+    out.push_str("# Created by mchost (Fabric 26.1.2) — feel free to edit, mchost will not overwrite this file unless --force-properties\n");
     out.push_str(&format!("motd={motd}\n"));
     out.push_str(&format!("server-port={}\n", s.port));
     out.push_str(&format!("max-players={}\n", s.max_players));
@@ -228,7 +228,7 @@ pub fn server_properties(s: &ServerSettings) -> String {
 }
 
 pub fn eula_txt() -> &'static str {
-    "# Dengan memakai mchost untuk menjalankan server ini, kamu menyetujui Minecraft End User License Agreement (EULA) dari Mojang/Microsoft.\n# Lihat https://www.minecraft.net/en-us/eula\n# File ini dibuat oleh mchost; ubah eula=false kalau kamu tidak setuju.\neula=true\n"
+    "# By using mchost to run this server, you agree to the Minecraft End User License Agreement (EULA) from Mojang/Microsoft.\n# See https://www.minecraft.net/en-us/eula\n# This file was created by mchost; set eula=false if you do not agree.\neula=true\n"
 }
 
 #[cfg(test)]

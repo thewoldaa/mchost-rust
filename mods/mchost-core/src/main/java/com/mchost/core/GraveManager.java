@@ -100,8 +100,7 @@ public final class GraveManager {
         MchostCore.DATA.graves.add(grave);
         MchostCore.DATA.save();
 
-        String msg = "[mchost] " + grave.ownerName + " mati di (" + grave.x + ", " + grave.y + ", " + grave.z
-                + ") — kuburan dibuat! Buka petinya (hanya pemilik): isi inventory, armor dan XP kembali otomatis.";
+        String msg = MchostCore.tr("[mchost] " + grave.ownerName + " died at (" + grave.x + ", " + grave.y + ", " + grave.z + ") — grave created! Open the chest (owner only): inventory, armor and XP return automatically.", "[mchost] " + grave.ownerName + " mati di (" + grave.x + ", " + grave.y + ", " + grave.z + ") — kuburan dibuat! Buka petinya (hanya pemilik): isi inventory, armor dan XP kembali otomatis.");
         MchostCore.LOGGER.info("[mchost-core] kuburan dibuat untuk {} di {}/{},{},{} ({} stack item, XP {})",
                 grave.ownerName, grave.dimension, grave.x, grave.y, grave.z, grave.items.size(), grave.xp);
         level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(msg), false);
@@ -179,10 +178,15 @@ public final class GraveManager {
         MchostCore.DATA.graves.remove(grave);
         MchostCore.DATA.save();
 
-        player.sendSystemMessage(Component.literal("[mchost] Kuburanmu dibuka: "
-                + equipped + " terpasang otomatis, " + toInventory + " masuk inventory"
-                + (dropped > 0 ? ", " + dropped + " tidak muat dan jatuh di kakimu" : "")
-                + (xpBack > 0 ? ", +" + xpBack + " XP dipulihkan" : "") + "."));
+        player.sendSystemMessage(Component.literal(MchostCore.tr(
+                "[mchost] Your grave was opened: "
+                        + equipped + " auto-equipped, " + toInventory + " moved to inventory"
+                        + (dropped > 0 ? ", " + dropped + " did not fit and dropped at your feet" : "")
+                        + (xpBack > 0 ? ", +" + xpBack + " XP restored" : "") + ".",
+                "[mchost] Kuburanmu dibuka: "
+                        + equipped + " terpasang otomatis, " + toInventory + " masuk inventory"
+                        + (dropped > 0 ? ", " + dropped + " tidak muat dan jatuh di kakimu" : "")
+                        + (xpBack > 0 ? ", +" + xpBack + " XP dipulihkan" : "") + ".")));
     }
 
     /** Slot container inventory untuk EquipmentSlot (atau -1 kalau bukan perlengkapan). */
@@ -251,7 +255,7 @@ public final class GraveManager {
             DataStore.Grave grave = MchostCore.DATA.graveAt(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
             if (grave == null || grave.claimed) return InteractionResult.PASS;
             if (!grave.ownerUuid.equals(player.getUUID().toString())) {
-                player.sendSystemMessage(Component.literal("[mchost] Ini kuburan " + grave.ownerName + " — hanya pemilik yang boleh membuka."));
+                player.sendSystemMessage(Component.literal(MchostCore.tr("[mchost] This is " + grave.ownerName + "'s grave — only the owner may open it.", "[mchost] Ini kuburan " + grave.ownerName + " — hanya pemilik yang boleh membuka.")));
                 return InteractionResult.FAIL;
             }
             if (grave.chestPlaced && level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
