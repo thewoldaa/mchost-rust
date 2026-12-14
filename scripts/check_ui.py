@@ -81,6 +81,14 @@ def main():
     st, body = req("GET", base + "/api/status", token)
     s = json.loads(body) if st == 200 else {}
     check("GET /api/status bertoken -> instance 26.1.2", st == 200 and (s.get("instance") or {}).get("minecraft") == "26.1.2")
+    st, body = req("POST", base + "/api/profile", token, {"profile": "1G"})
+    check("POST /api/profile 1G diterima", st == 200 and "1G" in body)
+    st, body = req("POST", base + "/api/address/verify", token, {})
+    vfy = json.loads(body) if st == 200 else {}
+    check("POST /api/address/verify mengeluarkan token TXT", st == 200 and str(vfy.get("txtValue", "")).startswith("mchost-verify="))
+    st, body = req("POST", base + "/api/address/check", token, {})
+    chk = json.loads(body) if body else {}
+    check("POST /api/address/check belum terverifikasi -> 409 + messages", st == 409 and bool(chk.get("messages")))
     st, _ = req("POST", base + "/api/console", token, {"cmd": "list"})
     check("console sebelum start -> 409", st == 409)
 

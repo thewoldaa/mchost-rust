@@ -5,6 +5,7 @@
 # Instance server yang dibuat mchost install (jangan pernah commit world/jar server)
 instances/
 backups/
+dist/
 server/
 *.jar
 # ...kecuali gradle wrapper yang wajib ada di repo agar CI bisa ./gradlew

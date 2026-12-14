@@ -19,10 +19,21 @@ mchost (Rust CLI, src/)
 ├── status    Versi terpasang, MOTD/port, IP LAN untuk pemain, ukuran folder
 ├── backup    Salin world + config + mods (paling aman saat server stop)
 ├── update    Refresh Fabric API (pin tetap) + mchost-core dari GitHub Release
-└── ui        Panel web lokal di 127.0.0.1 (src/ui.rs + src/ui.html embedded):
-              status instance, alamat pemain (IP termask default, toggle),
-              start/stop server yang dikelola panel, konsol + log langsung.
-              API JSON bertoken per-sesi; tidak pernah bind ke jaringan luar.
+├── ui        Panel web lokal di 127.0.0.1 (src/ui.rs + src/ui.html embedded):
+│             status instance, alamat pemain (IP termask default, toggle),
+│             start/stop server yang dikelola panel, konsol + log langsung,
+│             ganti profil RAM, dan verifikasi domain (TXT) dari web.
+│             API JSON bertoken per-sesi; tidak pernah bind ke jaringan luar.
+└── tray      Windows: ikon system tray + menu popup (Win32 manual via
+              windows-sys, src/tray.rs). Proses me-detach dirinya dengan
+              CREATE_NO_WINDOW + flag internal --hidden. Di Linux fallback
+              ke panel web foreground (background lewat tmux/systemd).
+
+android/      Aplikasi Kotlin (WebView + foreground service) yang
+              membungkus panel web: Play/Stop server, setelan host/token,
+              profil RAM, notifikasi persisten agar proses tetap hidup
+              di background HP. APK = panel kontrol; JVM server-nya tetap
+              di host panel (PC/VPS/Termux) — embedded JVM = roadmap.
 
 mods/mchost-core (Fabric, server-only, Java 25, tanpa mappings — 26.1 unobfuscated)
 ├── /home family     /sethome /home /delhome /homes (JSON di folder world)

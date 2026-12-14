@@ -57,9 +57,13 @@
     <div id="addressRows"><div class="row"><span class="k">memuat…</span></div></div>
     <div class="btns">
       <button id="toggleIp" type="button">Tampilkan IP</button>
+      <button id="btnVerify" type="button">1. Buat Token TXT</button>
+      <button id="btnCheck" type="button">2. Cek Verifikasi</button>
     </div>
+    <pre id="verifyOut" class="note" style="white-space:pre-wrap"></pre>
     <p class="note">IP disamarkan secara default supaya aman untuk screenshot/share.
-      Alamat custom/domain diatur dari CLI: <code>mchost address --set domainkamu.com</code></p>
+      Alamat custom/domain diatur dari CLI: <code>mchost address --set domainkamu.com</code>.
+      Verifikasi: buat token, pasang TXT <code>_mchost-verify.&lt;domain&gt;</code> di panel DNS-mu, lalu cek.</p>
   </section>
 
   <section class="card wide">
@@ -68,6 +72,19 @@
       <button id="btnStart" class="primary" type="button">▶ Mulai server</button>
       <button id="btnStop" class="danger" type="button">■ Stop server</button>
     </div>
+    <div class="row" style="margin-top:12px;border-bottom:none">
+      <span class="k">Profil RAM (heap JVM)</span>
+      <span>
+        <select id="profileSel" style="background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:7px 10px">
+          <option value="512M">512M — VPS/PC mungil</option>
+          <option value="1G">1G — SMP rumahan (default)</option>
+          <option value="2G">2G — lebih lega / ramai</option>
+        </select>
+        <button id="btnProfile" type="button">Terapkan profil</button>
+      </span>
+    </div>
+    <p class="note">Profil RAM mengatur heap JVM server. Perubahan berlaku saat server
+      dimulai berikutnya (stop → mulai lagi). Pilih yang paling kecil yang masih lancar di <code>/mchost perf</code> — makin kecil makin ringan.</p>
     <p class="note">Start/Stop di sini mengelola proses Minecraft yang dijalankan panel ini.
       Server yang sedang jalan dari terminal lain (<code>mchost run</code>) tidak ikut terpengaruh —
       panel menandainya sebagai tidak dikelola panel.</p>
@@ -135,6 +152,8 @@
       else { pill.className = "pill off"; pill.textContent = "server: tidak jalan (di panel ini)"; }
       document.getElementById("btnStart").disabled = !!s.managedRunning;
       document.getElementById("btnStop").disabled = !s.managedRunning;
+      var ps = document.getElementById("profileSel");
+      if (ps && inm.memory_profile) ps.value = inm.memory_profile;
     }).catch(function () {});
     // logs
     api("/api/logs?n=250").then(function (r) {
@@ -146,6 +165,31 @@
     }).catch(function () {});
   }
 
+  var sel = document.getElementById("profileSel");
+  if (sel) sel.addEventListener("change", function () {});
+  document.getElementById("btnProfile").addEventListener("click", function () {
+    var v = document.getElementById("profileSel").value;
+    api("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profile: v }) })
+      .then(function (r) { setMsg(r.body.message || ("gagal (" + r.status + ")")); refresh(); });
+  });
+  document.getElementById("btnVerify").addEventListener("click", function () {
+    var out = document.getElementById("verifyOut");
+    out.textContent = "membuat token…";
+    api("/api/address/verify", { method: "POST" }).then(function (r) {
+      out.textContent = r.ok
+        ? (r.body.message || "") + "\nHost: " + r.body.challengeHost + "\nValue: " + r.body.txtValue
+        : ("gagal: " + (r.body.message || r.status));
+    });
+  });
+  document.getElementById("btnCheck").addEventListener("click", function () {
+    var out = document.getElementById("verifyOut");
+    out.textContent = "mengecek DNS publik (TXT + A/AAAA)…";
+    api("/api/address/check", { method: "POST" }).then(function (r) {
+      var lines = r.body.messages || [r.body.message || ("status " + r.status)];
+      out.textContent = lines.join("\n");
+      refresh();
+    });
+  });
   document.getElementById("btnStart").addEventListener("click", function () {
     setMsg("memulai server… unduhan pertama sudah selesai = langsung boot, tunggu log 'Done'.");
     api("/api/start", { method: "POST" }).then(function (r) { setMsg(r.body.message || ("status " + r.status)); refresh(); });

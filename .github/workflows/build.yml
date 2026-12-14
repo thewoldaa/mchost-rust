@@ -64,10 +64,36 @@ jobs:
           path: mods/mchost-core/build/libs/mchost-core-*.jar
           if-no-files-found: error
 
+  android:
+    name: android apk (panel)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: install platform 35
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: build apk
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --console=plain
+          cp app/build/outputs/apk/debug/app-debug.apk mchost-panel.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mchost-panel-apk
+          path: android/mchost-panel.apk
+          if-no-files-found: error
+
   release:
     name: github release (tag only)
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [rust, mod]
+    needs: [rust, mod, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -81,6 +107,7 @@ jobs:
 
             - `mchost-windows-x64.exe` / `mchost-linux-x64`: binary installer/host. Jalankan `mchost install`, lalu `mchost run`.
             - `mchost-core-*.jar`: mod server-only (home, kuburan, meter TPS). Pemain tidak perlu memasangnya — cukup Minecraft Java 26.1.2 biasa, masuk lewat IP server.
+            - `mchost-panel.apk`: aplikasi Android (Kotlin + WebView) untuk mengontrol panel dari HP — Play/Stop server, profil RAM 512M/1G/2G, verifikasi domain, foreground service agar tetap hidup di background. APK ini panel kontrol; proses Minecraft-nya tetap berjalan di tempat panel mchost berjalan (PC/VPS/Termux).
             - Fabric API diunduh otomatis oleh installer dari Modrinth (terverifikasi sha256).
 
             Rollback: checkout tag sebelumnya di repo ini, atau pakai binary/jar dari release lama.
@@ -88,3 +115,4 @@ jobs:
             dist/mchost-windows-x64.exe/mchost-windows-x64.exe
             dist/mchost-linux-x64/mchost-linux-x64
             dist/mchost-core-jar/mchost-core-0.0.02.jar
+            dist/mchost-panel-apk/mchost-panel.apk

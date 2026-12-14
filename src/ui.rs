@@ -36,7 +36,7 @@ struct Managed {
     stdin: Arc<Mutex<Option<std::process::ChildStdin>>>,
 }
 
-struct State {
+pub(crate) struct State {
     dir: PathBuf,
     token: String,
     managed: Mutex<Option<Managed>>,
@@ -137,7 +137,7 @@ fn write_console(state: &State, cmd: &str) -> std::result::Result<(), String> {
     Ok(())
 }
 
-fn stop_server(state: &State) -> std::result::Result<String, String> {
+pub(crate) fn stop_server(state: &State) -> std::result::Result<String, String> {
     if !reap(state) {
         return Ok("server memang tidak sedang berjalan di panel ini".to_string());
     }
@@ -359,6 +359,94 @@ fn handle(mut stream: TcpStream, state: &State) {
                     ),
                 }
             }
+            ("POST", "/api/profile") => {
+                let wanted = serde_json::from_str::<serde_json::Value>(&body_text)
+                    .ok()
+                    .and_then(|v| {
+                        v.get("profile")
+                            .and_then(|c| c.as_str())
+                            .map(str::to_string)
+                    })
+                    .unwrap_or_default();
+                match MemoryProfile::parse(&wanted) {
+                    Ok(profile) => match Manifest::load(&state.dir) {
+                        Ok(mut m) => {
+                            m.memory_profile = profile.label().to_string();
+                            match m.save(&state.dir) {
+                                Ok(()) => respond(
+                                    &mut stream,
+                                    200,
+                                    "application/json",
+                                    &json_body(&json!({
+                                        "message": format!("profil RAM diganti ke {} (berlaku saat server dimulai berikutnya)", profile.label()),
+                                        "profile": profile.label(),
+                                    })),
+                                ),
+                                Err(e) => respond(
+                                    &mut stream,
+                                    409,
+                                    "application/json",
+                                    &json_body(&json!({"message": e.to_string()})),
+                                ),
+                            }
+                        }
+                        Err(e) => respond(
+                            &mut stream,
+                            409,
+                            "application/json",
+                            &json_body(&json!({"message": e.to_string()})),
+                        ),
+                    },
+                    Err(e) => respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e})),
+                    ),
+                }
+            }
+            ("POST", "/api/address/verify") => {
+                match crate::ops::ensure_verify_challenge(&state.dir) {
+                    Ok((host, challenge_host, txt_value)) => respond(
+                        &mut stream,
+                        200,
+                        "application/json",
+                        &json_body(&json!({
+                            "host": host,
+                            "challengeHost": challenge_host,
+                            "txtValue": txt_value,
+                            "message": format!("Tambahkan TXT {challenge_host} = {txt_value} di panel DNS-mu, tunggu terpropagasi, lalu klik Cek Verifikasi."),
+                        })),
+                    ),
+                    Err(e) => respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e})),
+                    ),
+                }
+            }
+            ("POST", "/api/address/check") => match crate::ops::run_address_check(&state.dir) {
+                Ok(outcome) => {
+                    let code = if outcome.verified { 200 } else { 409 };
+                    respond(
+                        &mut stream,
+                        code,
+                        "application/json",
+                        &json_body(&json!({
+                            "verified": outcome.verified,
+                            "messages": outcome.messages,
+                            "message": if outcome.verified { "domain terverifikasi (kontrol DNS terbukti)" } else { "belum terverifikasi; lihat messages" },
+                        })),
+                    )
+                }
+                Err(e) => respond(
+                    &mut stream,
+                    409,
+                    "application/json",
+                    &json_body(&json!({"message": e})),
+                ),
+            },
             _ => respond(
                 &mut stream,
                 404,
@@ -372,7 +460,7 @@ fn handle(mut stream: TcpStream, state: &State) {
     respond(&mut stream, 404, "text/plain", "tidak ditemukan");
 }
 
-fn open_browser(url: &str) {
+pub(crate) fn open_panel(url: &str) {
     #[cfg(windows)]
     {
         let _ = Command::new("cmd").args(["/C", "start", "", url]).spawn();
@@ -387,36 +475,65 @@ fn open_browser(url: &str) {
     }
 }
 
-/// Jalankan panel web lokal. Ctrl+C menghentikan panel (proses Minecraft
-/// yang dikelola panel ikut berisiko yatim — stop server dulu dari panel).
-pub fn serve(dir: &Path, port: u16, open: bool) -> Result<()> {
-    util::require_java().ok();
+pub(crate) fn is_running(state: &State) -> bool {
+    reap(state)
+}
+
+/// Mulai server bila berhenti, stop bila jalan. Dipakai menu tray.
+pub(crate) fn toggle_managed(state: &State) -> String {
+    if reap(state) {
+        stop_server(state).unwrap_or_else(|e| e)
+    } else {
+        start_server(state).unwrap_or_else(|e| e)
+    }
+}
+
+pub struct UiHandle {
+    pub url: String,
+    pub state: Arc<State>,
+}
+
+/// Nyalakan server HTTP panel di thread latar. Dipakai `serve` (CLI) dan tray.
+pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
     let token = util::verification_token();
     let listener = TcpListener::bind(("127.0.0.1", port)).map_err(|e| {
         format!("gagal bind 127.0.0.1:{port} ({e}); port mungkin dipakai aplikasi lain")
     })?;
     let url = format!("http://127.0.0.1:{port}/?t={token}");
+    let state = Arc::new(State {
+        dir: dir.to_path_buf(),
+        token,
+        managed: Mutex::new(None),
+        lines: Arc::new(Mutex::new(VecDeque::new())),
+    });
+    let thread_state = Arc::clone(&state);
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            match stream {
+                Ok(s) => handle(s, &thread_state),
+                Err(e) => eprintln!("mchost-ui: koneksi gagal: {e}"),
+            }
+        }
+    });
+    Ok(UiHandle { url, state })
+}
+
+/// Jalankan panel web lokal di foreground. Ctrl+C menghentikan panel
+/// (stop server dulu dari panel agar tidak yatim).
+pub fn serve(dir: &Path, port: u16, open: bool) -> Result<()> {
+    util::require_java().ok();
+    let handle = spawn(dir, port)?;
     println!("mchost UI (web lokal, hanya 127.0.0.1):");
-    println!("  {url}");
+    println!("  {}", handle.url);
     println!("instance : {}", dir.display());
     println!(
         "Catatan: panel ini hanya bisa dibuka dari mesin ini lewat URL di atas (token per-sesi)."
     );
     println!("Jangan teruskan port panel ini ke internet. Hentikan dengan Ctrl+C setelah server distop dari panel.");
     if open {
-        open_browser(&url);
+        open_panel(&handle.url);
     }
-    let state = State {
-        dir: dir.to_path_buf(),
-        token,
-        managed: Mutex::new(None),
-        lines: Arc::new(Mutex::new(VecDeque::new())),
-    };
-    for stream in listener.incoming() {
-        match stream {
-            Ok(s) => handle(s, &state),
-            Err(e) => eprintln!("mchost-ui: koneksi gagal: {e}"),
-        }
+    loop {
+        std::thread::sleep(std::time::Duration::from_secs(3600));
     }
-    Ok(())
 }

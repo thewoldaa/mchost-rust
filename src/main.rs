@@ -3,6 +3,7 @@ mod ops;
 mod pins;
 mod profile;
 mod run;
+mod tray;
 mod ui;
 mod util;
 
@@ -18,7 +19,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.04-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.05-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -122,6 +123,22 @@ enum Commands {
         /// Otomatis buka browser ke panel
         #[arg(long)]
         open: bool,
+        /// Jalan tersembunyi di system tray Windows (ikon tray, tanpa jendela konsol)
+        #[arg(long)]
+        tray: bool,
+        /// Flag internal untuk proses anak tersembunyi (detach tray); jangan dipakai manual
+        #[arg(long, hide = true)]
+        hidden: bool,
+    },
+    /// Jalan di background sebagai ikon system tray Windows: klik kanan untuk Buka Panel / Mulai-Stop Server / Keluar
+    Tray {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        #[arg(long, default_value_t = 8787)]
+        port: u16,
+        /// Flag internal untuk proses anak tersembunyi (detach tray); jangan dipakai manual
+        #[arg(long, hide = true)]
+        hidden: bool,
     },
     /// Cetak versi yang ter-pin di beta ini
     Pins,
@@ -176,7 +193,24 @@ fn main() -> Result<()> {
         } => ops::set_address(&util::resolve_dir(dir), set, clear, verify, check)?,
         Commands::Backup { dir, out } => ops::backup(&util::resolve_dir(dir), out)?,
         Commands::Update { dir, core_jar } => ops::update(&util::resolve_dir(dir), core_jar)?,
-        Commands::Ui { dir, port, open } => ui::serve(&util::resolve_dir(dir), port, open)?,
+        Commands::Ui {
+            dir,
+            port,
+            open,
+            tray,
+            hidden: _,
+        } => {
+            if tray {
+                tray::run(&util::resolve_dir(dir), port)?
+            } else {
+                ui::serve(&util::resolve_dir(dir), port, open)?
+            }
+        }
+        Commands::Tray {
+            dir,
+            port,
+            hidden: _,
+        } => tray::run(&util::resolve_dir(dir), port)?,
         Commands::Pins => {
             println!("mchost          : {}", pins::MCHOST_VERSION);
             println!("minecraft       : {}", pins::MINECRAFT_VERSION);

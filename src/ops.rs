@@ -196,6 +196,129 @@ pub fn status(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+pub struct AddressCheckOutcome {
+    pub messages: Vec<String>,
+    pub verified: bool,
+}
+
+/// Buat (bila belum ada) token tantangan TXT untuk domain custom saat ini.
+/// Dipakai CLI `--verify` dan API web `POST /api/address/verify`.
+pub fn ensure_verify_challenge(
+    dir: &Path,
+) -> std::result::Result<(String, String, String), String> {
+    let mut manifest = Manifest::load(dir).map_err(|e| {
+        format!(
+            "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
+            dir.display()
+        )
+    })?;
+    let addr = manifest
+        .public_address
+        .clone()
+        .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
+    let (host, _) = util::split_player_address(&addr);
+    if host.parse::<std::net::IpAddr>().is_ok() {
+        return Err("alamat saat ini IP literal, tidak ada DNS yang perlu diverifikasi".into());
+    }
+    if manifest.address_verify_token.is_none() {
+        manifest.address_verify_token = Some(util::verification_token());
+    }
+    let token = manifest.address_verify_token.clone().unwrap_or_default();
+    manifest.save(dir).map_err(|e| e.to_string())?;
+    let challenge_host = format!("_mchost-verify.{host}");
+    Ok((host, challenge_host, format!("mchost-verify={token}")))
+}
+
+/// Baca TXT tantangan + resolve A/AAAA + bandingkan IP publik mesin.
+/// Dipakai CLI `--check` dan API web `POST /api/address/check`.
+pub fn run_address_check(dir: &Path) -> std::result::Result<AddressCheckOutcome, String> {
+    let port = server_port_of(dir);
+    let mut manifest = Manifest::load(dir).map_err(|e| {
+        format!(
+            "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
+            dir.display()
+        )
+    })?;
+    let addr = manifest
+        .public_address
+        .clone()
+        .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
+    let token = manifest
+        .address_verify_token
+        .clone()
+        .ok_or("token verifikasi belum dibuat; jalankan dulu --verify")?;
+    let a = util::analyze_player_address(&addr, port);
+    if a.is_ip {
+        return Err("alamat saat ini IP literal, tidak ada DNS yang perlu dicek".into());
+    }
+    let challenge_host = format!("_mchost-verify.{}", a.host);
+    let expected = format!("mchost-verify={token}");
+    let txts = util::dns_txt_doh(&challenge_host).unwrap_or_default();
+    let txt_ok = txts.iter().any(|t| t == &expected);
+    let pubip = util::public_ip();
+
+    let mut messages = vec![format!("== cek alamat {} (port {port}) ==", a.host)];
+    messages.push(format!(
+        "TXT {challenge_host}: {}",
+        if txts.is_empty() {
+            "[BELUM ADA] record tidak ditemukan (belum dipasang / belum terpropagasi)".to_string()
+        } else if txt_ok {
+            "[COCOK] token terbaca publik".to_string()
+        } else {
+            format!(
+                "[ADA, ISI BEDA] terbaca: {} (harapkan: {expected})",
+                txts.join(" | ")
+            )
+        }
+    ));
+    messages.push(format!(
+        "DNS A/AAAA {}: {}",
+        a.host,
+        if a.resolved.is_empty() {
+            "[BELUM] tidak ter-resolve/tidak terarah".to_string()
+        } else {
+            format!(
+                "[OK] -> {}",
+                a.resolved
+                    .iter()
+                    .map(|ip| ip.to_string())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        }
+    ));
+    match &pubip {
+        Some(ip) => messages.push(format!(
+            "IP publik mesin ini: {ip} -> DNS {} mengarah ke mesin ini",
+            if a.resolved.contains(ip) {
+                "[YA]"
+            } else {
+                "[TIDAK]"
+            }
+        )),
+        None => messages.push(
+            "IP publik mesin ini: tidak terdeteksi (offline / layanan deteksi gagal)".to_string(),
+        ),
+    }
+    if !txt_ok {
+        return Ok(AddressCheckOutcome {
+            messages,
+            verified: false,
+        });
+    }
+    manifest.address_verified_host = Some(a.host.clone());
+    manifest.address_verified_utc = Some(util::timestamp_now());
+    manifest.save(dir).map_err(|e| e.to_string())?;
+    messages.push(format!(
+        "[TERVERIFIKASI] Kamu terbukti mengontrol DNS {}. Status sekarang menandainya terverifikasi.",
+        a.host
+    ));
+    Ok(AddressCheckOutcome {
+        messages,
+        verified: true,
+    })
+}
+
 /// Atur/hapus/daftarkan alamat custom pemain di manifest.
 /// Alamat tidak ditulis ke server.properties (bukan bind address), tapi
 /// sejak sekarang mchost juga memeriksa DNS-nya, dan dengan --verify/--check
@@ -230,24 +353,12 @@ pub fn set_address(
 
     // --verify: buat token + cetak instruksi record TXT.
     if verify {
-        let mut manifest = load()?;
-        let addr = manifest
-            .public_address
-            .clone()
-            .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
-        let (host, _) = util::split_player_address(&addr);
-        if host.parse::<std::net::IpAddr>().is_ok() {
-            return Err("alamat saat ini IP literal, tidak ada DNS yang perlu diverifikasi".into());
-        }
-        if manifest.address_verify_token.is_none() {
-            manifest.address_verify_token = Some(util::verification_token());
-        }
-        let token = manifest.address_verify_token.clone().unwrap_or_default();
-        manifest.save(dir)?;
+        let (host, challenge_host, txt_value) =
+            ensure_verify_challenge(dir).map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
         println!("Tambahkan record TXT berikut di panel DNS untuk {host}:");
-        println!("  Host / Name : _mchost-verify.{host}");
+        println!("  Host / Name : {challenge_host}");
         println!("  Type        : TXT");
-        println!("  Value       : mchost-verify={token}");
+        println!("  Value       : {txt_value}");
         println!("  TTL         : 300");
         println!(
             "Setelah tersimpan dan terpropagasi (biasanya <1 menit s.d. beberapa menit), jalankan:"
@@ -259,75 +370,14 @@ pub fn set_address(
 
     // --check: baca TXT publik + resolve A/AAAA + bandingkan IP publik mesin.
     if check {
-        let mut manifest = load()?;
-        let addr = manifest
-            .public_address
-            .clone()
-            .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
-        let token = manifest
-            .address_verify_token
-            .clone()
-            .ok_or("token verifikasi belum dibuat; jalankan dulu --verify")?;
-        let a = util::analyze_player_address(&addr, port);
-        if a.is_ip {
-            return Err("alamat saat ini IP literal, tidak ada DNS yang perlu dicek".into());
+        let outcome =
+            run_address_check(dir).map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
+        for m in &outcome.messages {
+            println!("{m}");
         }
-        let challenge_host = format!("_mchost-verify.{}", a.host);
-        let expected = format!("mchost-verify={token}");
-        let txts = util::dns_txt_doh(&challenge_host).unwrap_or_default();
-        let txt_ok = txts.iter().any(|t| t == &expected);
-        let pubip = util::public_ip();
-        println!("== cek alamat {} (port {port}) ==", a.host);
-        println!(
-            "TXT {challenge_host}: {}",
-            if txts.is_empty() {
-                "[BELUM ADA] record tidak ditemukan (belum dipasang / belum terpropagasi)"
-                    .to_string()
-            } else if txt_ok {
-                "[COCOK] token terbaca publik".to_string()
-            } else {
-                format!(
-                    "[ADA, ISI BEDA] terbaca: {} (harapkan: {expected})",
-                    txts.join(" | ")
-                )
-            }
-        );
-        println!(
-            "DNS A/AAAA {}: {}",
-            a.host,
-            if a.resolved.is_empty() {
-                "[BELUM] tidak ter-resolve/tidak terarah".to_string()
-            } else {
-                format!(
-                    "[OK] -> {}",
-                    a.resolved
-                        .iter()
-                        .map(|ip| ip.to_string())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                )
-            }
-        );
-        match &pubip {
-            Some(ip) => println!(
-                "IP publik mesin ini: {ip} -> DNS {} mengarah ke mesin ini",
-                if a.resolved.contains(ip) {
-                    "[YA]"
-                } else {
-                    "[TIDAK]"
-                }
-            ),
-            None => {
-                println!("IP publik mesin ini: tidak terdeteksi (offline / layanan deteksi gagal)")
-            }
-        }
-        if !txt_ok {
+        if !outcome.verified {
             return Err("verifikasi belum lolos: pasang TXT dari --verify, tunggu propagasi, lalu --check lagi".into());
         }
-        manifest.address_verified_host = Some(a.host.clone());
-        manifest.address_verified_utc = Some(util::timestamp_now());
-        manifest.save(dir)?;
-        println!("[TERVERIFIKASI] Kamu terbukti mengontrol DNS {}. Status sekarang menandainya terverifikasi.", a.host);
         return Ok(());
     }
 

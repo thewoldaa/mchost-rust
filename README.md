@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.04`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.05`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -84,6 +84,39 @@ Screenshot terminal (`mchost status`, IP juga ter-mask):
 
 ![UI terminal mchost status](docs/ui-status-sample.png)
 
+## Mode tray Windows (background tanpa jendela)
+
+```sh
+mchost tray --dir instances/smp            # atau: mchost ui --dir instances/smp --tray
+```
+
+Perintah tray me-launch dirinya tersembunyi (tanpa jendela konsol) —
+yang terlihat hanya ikon mchost di system tray. Klik kanan ikonnya:
+**Buka Panel Web**, **Mulai/Stop Server Minecraft**, **Keluar**.
+Klik dua kali ikon juga membuka panel. Cocok dibuat jalan otomatis:
+buat shortcut ke `mchost.exe` dengan argumen `tray --dir <instance>`
+dan taruh di folder Startup Windows. Di Linux, tray tidak tersedia —
+panel web tetap bisa jalan di background lewat tmux/systemd (lihat ARCHITECTURE.md).
+
+## Aplikasi Android (APK panel)
+
+Folder `android/` berisi aplikasi Kotlin + WebView yang membungkus panel
+web mchost persis seperti app normal: toolbar **▶ Play** / **■ Stop**
+(mengirim perintah start/stop ke panel), tombol Panel (muat ulang),
+dan ⚙ setelan (host/port/token panel + profil RAM 512M/1G/2G yang
+dikirim ke panel). Saat Play ditekan, foreground service berjalan dengan
+notifikasi persisten (ada aksi Stop di notifikasi) supaya proses aplikasi
+tetap hidup di background sistem HP.
+
+Build APK: `cd android && ./gradlew assembleDebug` (butuh Android SDK 35 +
+JDK 17) — atau unduh `mchost-panel.apk` dari GitHub Release (dibangun CI).
+
+Batasan jujur: APK ini adalah **panel kontrol**, bukan mesin server-nya.
+Proses Minecraft Java tetap berjalan di tempat panel mchost berjalan
+(PC/VPS, atau Termux di HP yang sama). Menjalankan JVM server penuh di
+dalam satu APK adalah pekerjaan sekelas POJOLauncher — roadmap, bukan
+beta ini.
+
 Perintah lain:
 
 ```sh
@@ -117,7 +150,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.04`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.05`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.
@@ -131,9 +164,10 @@ python scripts/smoke_server.py --dir instances/smp
 ## Struktur
 
 ```
-src/                  binary mchost (install/run/doctor/status/backup/update)
+src/                  binary mchost (install/run/doctor/status/backup/update/ui/tray/address)
+android/              aplikasi Android panel (Kotlin + WebView + foreground service)
 mods/mchost-core/     mod Fabric server-only: home, kuburan, anti-xray, perf
-scripts/smoke_server.py
+scripts/smoke_server.py, scripts/check_ui.py (uji panel web end-to-end)
 rust/health-score-rs/ eksperimen lama: port scoring Python ke Rust via rust-anything
                         (gate lulus 1249/1249; detail: docs/legacy-rust-anything-port.md)
 ```
