@@ -1,0 +1,28 @@
+# Build Rust
+/target/
+**/target/
+
+# Instance server yang dibuat mchost install (jangan pernah commit world/jar server)
+instances/
+backups/
+server/
+*.jar
+# ...kecuali gradle wrapper yang wajib ada di repo agar CI bisa ./gradlew
+!gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Gradle / Fabric mod
+mods/mchost-core/build/
+mods/mchost-core/.gradle/
+mods/mchost-core/run/
+.gradle/
+
+# Python (port eksperimen rust-anything sebelumnya)
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

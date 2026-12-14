@@ -1,0 +1,51 @@
+plugins {
+    // 26.1+: game unobfuscated, jadi plugin non-remapping Loom yang dipakai
+    // (plugin lama 'fabric-loom' adalah varian remap dan akan meminta file
+    // mappings yang sudah tidak diterbitkan Mojang). Lihat porting guide:
+    // https://docs.fabricmc.net/26.1.2/develop/porting/
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+group = project.maven_group
+version = project.mod_version
+
+repositories {
+    // Fabric API diambil dari Maven Fabric (versi sama dengan pin installer).
+}
+
+loom {
+    runs {
+        server {
+            vmArgs "-Xms512M", "-Xmx1G"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Minecraft 26.1.2 sudah unobfuscated (version manifest Mojang tidak lagi
+    // menerbitkan file mappings client/server), jadi tidak ada baris mappings.
+    // Plugin non-remapping memakai implementation biasa, bukan modImplementation.
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = project.java_version as int
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(project.java_version)
+    targetCompatibility = JavaVersion.toVersion(project.java_version)
+    withSourcesJar()
+}
+
+// Nama jar hasil build: mchost-core-0.0.01.jar (dari rootProject.name + version).

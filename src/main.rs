@@ -1,0 +1,148 @@
+mod install;
+mod ops;
+mod pins;
+mod profile;
+mod run;
+mod util;
+
+use std::path::PathBuf;
+
+use clap::{Parser, Subcommand};
+
+use install::{InstallOptions, Manifest};
+use profile::MemoryProfile;
+use util::Result;
+
+/// mchost — host server Minecraft Fabric 26.1.2 yang ringan, dari PC biasa
+/// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
+/// dan masuk lewat IP server — mod mchost hanya hidup di server.
+#[derive(Parser)]
+#[command(name = "mchost", version = "0.0.01-beta", about, long_about = None)]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Pasang Minecraft + Fabric Loader + Fabric API + mod mchost-core ke folder instance
+    Install {
+        /// Folder instance server (default: instances/mchost)
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Nama server / MOTD
+        #[arg(long, default_value = "mchost")]
+        name: String,
+        /// Port server
+        #[arg(long, default_value_t = 25565)]
+        port: u16,
+        /// Maksimum pemain
+        #[arg(long, default_value_t = 20)]
+        players: u32,
+        /// Seed dunia (kosong = acak dari Minecraft)
+        #[arg(long)]
+        seed: Option<String>,
+        /// Profil memori: 512M, 1G (default), atau 2G
+        #[arg(long, default_value = "1G")]
+        memory: String,
+        /// Path jar mchost-core (default: cari di dist/ atau build mod)
+        #[arg(long)]
+        core_jar: Option<PathBuf>,
+        /// Offline-style: teruskan port apa adanya tanpa online-mode (default server.properties online-mode=true)
+        #[arg(long)]
+        offline: bool,
+        /// Timpa server.properties yang sudah ada
+        #[arg(long)]
+        force_properties: bool,
+        /// Lewati unduhan Fabric API dari Modrinth
+        #[arg(long)]
+        skip_fabric_api: bool,
+    },
+    /// Jalankan server; konsol server bisa diketik langsung (stop, say, …), Ctrl+C = stop sopan
+    Run {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Restart otomatis saat crash, sebanyak N kali
+        #[arg(long, default_value_t = 0)]
+        restart: u32,
+    },
+    /// Cek kesiapan: Java, port, eula, footprint
+    Doctor {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+    },
+    /// Ringkasan instance: versi, port, alamat untuk pemain, ukuran
+    Status {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+    },
+    /// Backup world + config + mods ke folder timestamp (terbaik saat server berhenti)
+    Backup {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Folder tujuan backup (default: <parent>/backups/<nama>-<waktu>)
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Perbarui Fabric API (pin tetap) dan mchost-core (jar lokal atau GitHub Release terbaru)
+    Update {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        #[arg(long)]
+        core_jar: Option<PathBuf>,
+    },
+    /// Cetak versi yang ter-pin di beta ini
+    Pins,
+}
+
+fn main() -> Result<()> {
+    let cli = Cli::parse();
+    match cli.command {
+        Commands::Install {
+            dir,
+            name,
+            port,
+            players,
+            seed,
+            memory,
+            core_jar,
+            offline,
+            force_properties,
+            skip_fabric_api,
+        } => {
+            let mem = MemoryProfile::parse(&memory)
+                .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
+            let opts = InstallOptions {
+                dir: dir.unwrap_or_else(util::default_instance_dir),
+                name,
+                port,
+                max_players: players,
+                seed,
+                profile: mem,
+                online_mode: !offline,
+                core_jar,
+                force_properties,
+                skip_fabric_api,
+            };
+            let m: Manifest = install::install(&opts)?;
+            println!(
+                "manifest: mchost {} / Minecraft {} / Loader {} / API {}",
+                m.mchost, m.minecraft, m.fabric_loader, m.fabric_api
+            );
+        }
+        Commands::Run { dir, restart } => run::run_server(&util::resolve_dir(dir), restart)?,
+        Commands::Doctor { dir } => ops::doctor(&util::resolve_dir(dir))?,
+        Commands::Status { dir } => ops::status(&util::resolve_dir(dir))?,
+        Commands::Backup { dir, out } => ops::backup(&util::resolve_dir(dir), out)?,
+        Commands::Update { dir, core_jar } => ops::update(&util::resolve_dir(dir), core_jar)?,
+        Commands::Pins => {
+            println!("mchost          : {}", pins::MCHOST_VERSION);
+            println!("minecraft       : {}", pins::MINECRAFT_VERSION);
+            println!("fabric loader   : {}", pins::FABRIC_LOADER_VERSION);
+            println!("fabric installer: {}", pins::FABRIC_INSTALLER_VERSION);
+            println!("fabric api      : {}", pins::FABRIC_API_VERSION);
+            println!("java minimum    : {}+", pins::JAVA_MAJOR_MIN);
+        }
+    }
+    Ok(())
+}

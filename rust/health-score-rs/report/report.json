@@ -1,0 +1,35 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-14T02:10:03Z",
+  "port": "dadb3e32ff126773",
+  "crate_name": "health-score-rs",
+  "unit": "scoring.py",
+  "language": "Python",
+  "language_id": "python",
+  "functions": [
+    "health_score"
+  ],
+  "cases": 1249,
+  "matched": 1249,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "notes": [
+    "error messages not compared: 214 recorded errors checked by class only (`record --messages` compares the text too)"
+  ],
+  "speedup": 5.984054014607118,
+  "bench": [
+    {
+      "fn": "health_score",
+      "cases": 1249,
+      "original_ns": 1809.2721368095656,
+      "rust_ns": 302.34889798673606,
+      "speedup": 5.984054014607117
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": true,
+  "end_state": null,
+  "machine": "x86_64, 12 cores, Windows",
+  "markdown": "M:\\mchost-rust\\rust\\health-score-rs\\report\\REPORT.md",
+  "svg": "M:\\mchost-rust\\rust\\health-score-rs\\report\\card.svg"
+}

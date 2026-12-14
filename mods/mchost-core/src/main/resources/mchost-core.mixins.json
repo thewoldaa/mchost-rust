@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.mchost.core.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "PlayerDeathMixin",
+    "AntiXrayChunkMixin"
+  ],
+  "server": [],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

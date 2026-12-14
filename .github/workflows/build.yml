@@ -1,0 +1,85 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['beta-*', 'v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  rust:
+    name: rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        include:
+          - os: windows-latest
+            artifact: mchost-windows-x64.exe
+            src: target/release/mchost.exe
+          - os: ubuntu-latest
+            artifact: mchost-linux-x64
+            src: target/release/mchost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: fmt + clippy + test
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - name: build release
+        run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.src }}
+          if-no-files-found: error
+
+  mod:
+    name: fabric mod (26.1.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: build mchost-core
+        working-directory: mods/mchost-core
+        run: ./gradlew build --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mchost-core-jar
+          path: mods/mchost-core/build/libs/mchost-core-*.jar
+          if-no-files-found: error
+
+  release:
+    name: github release (tag only)
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [rust, mod]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: mchost ${{ github.ref_name }}
+          body: |
+            Beta mchost — host server Minecraft Fabric 26.1.2 ringan (512MB–2GB RAM).
+
+            - `mchost-windows-x64.exe` / `mchost-linux-x64`: binary installer/host. Jalankan `mchost install`, lalu `mchost run`.
+            - `mchost-core-*.jar`: mod server-only (home, kuburan, meter TPS). Pemain tidak perlu memasangnya — cukup Minecraft Java 26.1.2 biasa, masuk lewat IP server.
+            - Fabric API diunduh otomatis oleh installer dari Modrinth (terverifikasi sha256).
+
+            Rollback: checkout tag sebelumnya di repo ini, atau pakai binary/jar dari release lama.
+          files: |
+            dist/mchost-windows-x64.exe/mchost-windows-x64.exe
+            dist/mchost-linux-x64/mchost-linux-x64
+            dist/mchost-core-jar/mchost-core-0.0.01.jar

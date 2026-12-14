@@ -1,0 +1,1249 @@
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["abcab", -100, 42, 2147483647, 2147483647], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 1, 1, -1, 1], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", -100, 2, 0, -2147483648], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["é", 0, 0, 2147483647, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["HELLOΣΊΣΥΦΟΣ", 1, 2147483647, 0, 100], "ok": 1017, "post": true}
+{"fn": "health_score", "args": ["a.b.c", 0, 2, 42, 2147483647], "ok": 1137, "post": true}
+{"fn": "health_score", "args": ["straße", 1, 100, -2147483648, 100], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", 9223372036854775807, 100, -100, 2147483647], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a", 7, -1, 2, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["😀{name} has {count} items", -2147483648, -2147483648, -1, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["é", 0, 100, -2147483648, -1], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": [".leading", 9223372036854775807, -1, 42, 2], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ns:key.path", 1, -1, 42, -2147483648], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a..b", 1, 7, 42, 2], "ok": 991, "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", 1, -1, -1, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ns:key.path", 2, -2147483648, 1, 100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [":", 0, 255, 9223372036854775807, 2147483647], "ok": 795, "post": true}
+{"fn": "health_score", "args": ["日本語のテキスト", 1, 2, 255, 9223372036854775807], "ok": 1095, "post": true}
+{"fn": "health_score", "args": ["src/a/b.tsHELLO", -2147483648, -1, -100, 1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", -2147483648, 7, 7, 2], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["é", 100, 2, 100, -1], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", 2147483647, 1, 2, -1], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["Hello World", 2, 2147483647, 2147483647, -2147483648], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["﻿bom", 42, 2147483647, 1, 1], "ok": 1004, "post": true}
+{"fn": "health_score", "args": ["a😀b😀c", 9223372036854775807, 2, 1, 100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["日本語のテキスト", -100, -100, 0, 2], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["straße", 42, 1, 0, 7], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["😀tab\tseparated", -1, 255, 0, 2147483647], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": [":", -2147483648, 100, -2147483648, 42], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["é", 2147483647, 2147483647, 1, 255], "ok": 847, "post": true}
+{"fn": "health_score", "args": ["straße", 7, -1, -100, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["line1\nline2", 2, 100, 1, -1], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["a.b.c", 9223372036854775807, 2, 2147483647, 9223372036854775807], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["src/a/b.ts", -100, 1, -2147483648, -100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", 255, -1, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a:b:c", 7, 255, 1, 9223372036854775807], "ok": 1127, "post": true}
+{"fn": "health_score", "args": ["trailing.", 0, -2147483648, -2147483648, 100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a", 2147483647, 0, -1, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", 2, -100, 255, 100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ünïcödé", 2, -1, 9223372036854775807, -2147483648], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", 2147483647, 9223372036854775807, 2147483647, 255], "ok": 701, "post": true}
+{"fn": "health_score", "args": ["tab\tseparated", -1, 255, 255, 7], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["  padded  :", 255, -1, 255, 1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["key_name-1", -1, 42, 2, -2147483648], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mixhello world", 2, 2, 9223372036854775807, 42], "ok": 499, "post": true}
+{"fn": "health_score", "args": ["key_name-1", 2147483647, 100, 2147483647, 9223372036854775807], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a.b.c", 42, 9223372036854775807, 255, 42], "ok": 992, "post": true}
+{"fn": "health_score", "args": ["abc", 1, 0, -1, -1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["", 100, 100, 0, 42], "error": "ValueError: server name must not be blank", "post": true}
+{"fn": "health_score", "args": ["日本語のテキスト", 2147483647, -100, 255, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [".leading", 2, 2, 0, 2147483647], "ok": 969, "post": true}
+{"fn": "health_score", "args": ["hello", 100, 2, 255, 0], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["abc", 0, -2147483648, 1, 9223372036854775807], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ünïcödé", 42, 9223372036854775807, 2147483647, 1], "ok": 630, "post": true}
+{"fn": "health_score", "args": ["hello.leading", 42, -100, 2147483647, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["tab\tseparated", 7, 0, -100, -2147483648], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["{name} has {count} items", 7, -1, 1, 9223372036854775807], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["straßens:key.path", 2147483647, -2147483648, 1, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["HELLO", 100, 255, 0, 2147483647], "ok": 1134, "post": true}
+{"fn": "health_score", "args": [".leading", -2147483648, 1, 7, -2147483648], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..ba", -1, 9223372036854775807, 255, -2147483648], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["Hello World", 100, -1, 1, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a.b.c", 2, -1, 2147483647, 1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["src/a/b.ts", -100, 100, 100, -100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix{name} has {count} items", -1, -100, -100, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a😀b😀c", 2, 100, 100, 0], "ok": 995, "post": true}
+{"fn": "health_score", "args": ["", 255, -100, 7, 0], "error": "ValueError: server name must not be blank", "post": true}
+{"fn": "health_score", "args": ["é", 255, 7, -1, 1], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["﻿bom", 100, 42, 2, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ab  padded  ", -1, 0, 7, 9223372036854775807], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["İstanbul", -100, 100, -100, 0], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["😀ünïcödé", -100, -100, 0, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["key_name-1", 9223372036854775807, -1, 9223372036854775807, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["tab\tseparated", -2147483648, 2147483647, 255, 0], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["ünïcödé", 9223372036854775807, -1, 9223372036854775807, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a😀b😀c", 7, 2, 0, 100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["src/a/b.ts", 255, 2, 9223372036854775807, 2], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["straße", -100, -100, -100, 42], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a", 100, 7, -2147483648, 2], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a😀b😀c", -100, 7, 7, 2], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["HELLO日本語のテキスト", 255, 9223372036854775807, 0, 9223372036854775807], "ok": 1165, "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mixhello", 7, 2147483647, 2147483647, 2], "ok": 631, "post": true}
+{"fn": "health_score", "args": ["é", 9223372036854775807, -2147483648, -1, 2], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", 1, 42, 0, -2147483648], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["abc", 7, 1, 9223372036854775807, 0], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ab", 1, 2, 2, 2147483647], "ok": 1104, "post": true}
+{"fn": "health_score", "args": ["straße", 0, 2147483647, 9223372036854775807, 2], "ok": 641, "post": true}
+{"fn": "health_score", "args": ["a..b日本語のテキスト", -100, -2147483648, 1, 0], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [":", -100, 7, 2, 100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["hello world", 2, 42, -100, -100], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["key_name-1ab", 9223372036854775807, 42, 100, 100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a:b:c", 9223372036854775807, 2147483647, -1, 2], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["  padded  ", 0, 9223372036854775807, 1, 100], "ok": 1032, "post": true}
+{"fn": "health_score", "args": ["ékey_name-1", -1, 100, -1, 9223372036854775807], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["hellohello world", 2, 255, -2147483648, 9223372036854775807], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["a😀b😀c", 9223372036854775807, -1, 255, 42], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["Hello Worldabc", -1, -1, 2, -2147483648], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["trailing.", 2, 0, 0, 1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [".leading", 255, 255, 2, 0], "ok": 809, "post": true}
+{"fn": "health_score", "args": ["src/a/b.ts", 2, 255, 255, -1], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": [".leading", 7, 255, 1, -2147483648], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", 2, 2, 2147483647, 7], "ok": 414, "post": true}
+{"fn": "health_score", "args": [".leading", 2, 0, 100, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", 2147483647, 42, -1, 100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ns:key.path", -100, 9223372036854775807, -1, 42], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["abcİstanbul", -2147483648, 0, -2147483648, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["hello world", -2147483648, -100, 255, 0], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["hello{name} has {count} items", 2, -1, 9223372036854775807, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a😀b😀c", -100, 7, 100, 2], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["HELLO😀", -2147483648, -1, -100, 100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["Hello World", 255, 2147483647, 7, -1], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["a:b:c", 2147483647, 255, 2147483647, 1], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a.b.c", -2147483648, 2, 0, 255], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["{name} has {count} items", -100, 2, -100, -2147483648], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", 42, 0, 0, -2147483648], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["HELLO", -2147483648, 1, 2, 0], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["ns:key.path😀", -100, 7, 255, 2], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["ünïcödé", 255, 255, -100, 42], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["straße", 1, -1, 2, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", 9223372036854775807, 100, 0, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 9223372036854775807, 7, 2, 1], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["hello", -100, 42, 2147483647, 0], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["日本語のテキスト", 1, -100, -1, 1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["İstanbul", 2, 255, 2147483647, 255], "ok": 730, "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", 42, 0, 0, 0], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [":", -1, 255, 42, 100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a:b:c", -100, 9223372036854775807, 7, -100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["straßetab\tseparated", 7, 7, -1, -2147483648], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["line1\nline2", -1, 2147483647, 2, 255], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a:b:c", 1, -2147483648, -100, 42], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["Hello World", 0, 42, 2147483647, 2], "ok": 612, "post": true}
+{"fn": "health_score", "args": ["日本語のテキスト", 0, -1, 9223372036854775807, 42], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["é", 2147483647, 255, -100, 255], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["😀", -1, 2, 0, 100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["line1\nline2", -100, 2147483647, 100, 9223372036854775807], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["hello world", -2147483648, 0, 1, 42], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a.b.c", 1, 1, 2, 9223372036854775807], "ok": 937, "post": true}
+{"fn": "health_score", "args": ["hello", -100, -2147483648, -100, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["hello world", 0, 100, 100, -100], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["日本語のテキスト", -100, 2147483647, 9223372036854775807, 1], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a.b.c", 255, 2, 2147483647, -1], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a.b.c", 2147483647, -2147483648, -100, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ünïcödé", 42, 9223372036854775807, 1, -2147483648], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["tab\tseparated", -100, 7, 42, 7], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", 7, -1, 2147483647, 2147483647], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [".leading", 2, -1, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [".leading", 42, 9223372036854775807, 2147483647, 42], "ok": 699, "post": true}
+{"fn": "health_score", "args": ["ünïcödé", 2, 2147483647, -100, 9223372036854775807], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["a😀b😀c", -100, -100, 100, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", 255, 2, 2147483647, 255], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["😀", 0, 100, 2, 9223372036854775807], "ok": 1136, "post": true}
+{"fn": "health_score", "args": ["trailing.", 2, -100, 42, 42], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["  padded  ", 2147483647, 100, -1, 100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["HELLO😀", 1, 2, 9223372036854775807, 42], "ok": 659, "post": true}
+{"fn": "health_score", "args": ["./x/**/*.jsonhello", 42, 2, 2147483647, 2], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", 1, 2, 2147483647, 2147483647], "ok": 750, "post": true}
+{"fn": "health_score", "args": ["a..b", 9223372036854775807, 0, -2147483648, 2], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["é", 0, 1, 1, 0], "ok": 967, "post": true}
+{"fn": "health_score", "args": ["abc", 100, 2147483647, 2, 255], "ok": 1046, "post": true}
+{"fn": "health_score", "args": ["﻿bom", 2, -100, 42, 100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ünïcödé", 0, 100, -100, -1], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": [".leading", 255, 7, -1, 2], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ab", 255, 2, 1, 9223372036854775807], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["é", 1, 255, 0, 255], "ok": 1047, "post": true}
+{"fn": "health_score", "args": ["hello world", -2147483648, 0, 2147483647, -1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["hello", 2147483647, -1, -2147483648, -1], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["hello", 0, 7, -100, 2147483647], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["helloa:b:c", 100, 42, 0, 7], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", -1, 2147483647, 42, 2], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", 100, -1, 1, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a:b:c", 9223372036854775807, -100, 0, 9223372036854775807], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["", 100, -2147483648, -2147483648, 2147483647], "error": "ValueError: server name must not be blank", "post": true}
+{"fn": "health_score", "args": ["line1\nline2", -2147483648, 255, 100, -1], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["hello日本語のテキスト", 0, 1, -1, 9223372036854775807], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["İstanbul:", -1, -100, 2147483647, 255], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["HELLO", 255, 42, 2, 2], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ns:key.path", 2147483647, 9223372036854775807, 1, -2147483648], "error": "ValueError: uptime_min must not be negative", "post": true}
+{"fn": "health_score", "args": ["line1\nline2﻿bom", 0, -2147483648, 255, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["emoji 👍🏽 mix", 100, 100, 42, 9223372036854775807], "ok": 931, "post": true}
+{"fn": "health_score", "args": [".leading", 255, -1, 255, -2147483648], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["HELLO", 2, -1, 1, 255], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", -1, 9223372036854775807, 9223372036854775807, 1], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ😀", 7, -1, 2147483647, 100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", -1, 2, 9223372036854775807, 0], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["./x/**/*.json", 7, -1, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": [":日本語のテキスト", 2147483647, 7, 2147483647, 2], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": [":", 2147483647, 42, 42, 2147483647], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["", 0, -100, -2147483648, 1], "error": "ValueError: server name must not be blank", "post": true}
+{"fn": "health_score", "args": ["a:b:c", 7, -100, 42, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a:b:c:", 7, 255, 9223372036854775807, 2], "ok": 619, "post": true}
+{"fn": "health_score", "args": ["key_name-1", 1, -1, 9223372036854775807, 0], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a.b.c", 2, 100, -100, 0], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["hello", 2147483647, 2147483647, -1, 100], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["Hello World", 255, 7, 9223372036854775807, 7], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["", 9223372036854775807, -100, 1, -100], "error": "ValueError: server name must not be blank", "post": true}
+{"fn": "health_score", "args": ["src/a/b.ts", 100, 100, 0, 2147483647], "ok": 951, "post": true}
+{"fn": "health_score", "args": ["{name} has {count} items﻿bom", 100, 0, 2, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["line1\nline2", 7, -2147483648, 42, 7], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["İstanbul", 42, -100, -2147483648, 2], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["héllo wörld", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["👍🏽 thumbs", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["日本語", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["", 2147483647, 42, -2147483648, -100], "error": "ValueError: server name must not be blank", "post": true}
+{"fn": "health_score", "args": ["é", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["İstanbul", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["straße", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ılık ırmak", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["👨‍👩‍👧 family", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a b", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["ΣΊΣΥΦΟΣ", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a😀b", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["﻿bom", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a²b x½ y①", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["aⅠb Ⅻ", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a𐐀b 𝐀bc", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["कि ٣٤", 2147483647, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", -7, 42, -2147483648, -100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", -1, 42, -2147483648, -100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 0, 42, -2147483648, -100], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483648, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", -2147483649, 42, -2147483648, -100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 9007199254740993, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 9223372036854775807, 42, -2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", -9223372036854775808, 42, -2147483648, -100], "error": "ValueError: players must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, -7, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, -1, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 0, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 2147483648, -2147483648, -100], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, -2147483649, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 9007199254740993, -2147483648, -100], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 9223372036854775807, -2147483648, -100], "error": "ValueError: ping_ms must not be negative", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, -9223372036854775808, -2147483648, -100], "error": "ValueError: max_players must be positive", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -7, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -1, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, 0, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, 2147483648, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483649, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, 9007199254740993, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, 9223372036854775807, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -9223372036854775808, -100], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, -7], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, -1], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, 0], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, 2147483648], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, -2147483649], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, 9007199254740993], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, 9223372036854775807], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["a..b", 2147483647, 42, -2147483648, -9223372036854775808], "error": "ValueError: players must not exceed max_players", "post": true}
+{"fn": "health_score", "args": ["node-74-mc48.example.net", 14, 50, 58, 1314], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-176-mc92.example.net", 36, 50, 232, 436], "ok": 1019, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-470-mc35.example.net", 10, 50, 310, 1670], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-172-mc83.example.net", 32, 50, 84, 2392], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-14-mc48.example.net", 14, 50, 338, 1154], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-376-mc45.example.net", 16, 50, 332, 2136], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-41-mc69.example.net", 1, 50, 137, 4451], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-151-mc91.example.net", 11, 50, 107, 3161], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-436-mc29.example.net", 36, 50, 352, 3796], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-454-mc31.example.net", 34, 50, 318, 3494], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-21-mc80.example.net", 1, 50, 97, 1731], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-333-mc57.example.net", 33, 50, 241, 163], "ok": 973, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-232-mc19.example.net", 12, 50, 104, 52], "ok": 984, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-379-mc32.example.net", 39, 50, 143, 669], "ok": 1033, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-493-mc51.example.net", 33, 50, 161, 4923], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-135-mc31.example.net", 15, 50, 215, 1485], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-322-mc93.example.net", 2, 50, 134, 3542], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-165-mc96.example.net", 25, 50, 225, 3315], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-183-mc74.example.net", 3, 50, 291, 4513], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-497-mc69.example.net", 37, 50, 309, 4967], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-274-mc90.example.net", 14, 50, 258, 4514], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-177-mc70.example.net", 37, 50, 269, 2447], "ok": 1071, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-157-mc27.example.net", 37, 50, 229, 4727], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-378-mc27.example.net", 38, 50, 106, 658], "ok": 1003, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-269-mc55.example.net", 29, 50, 373, 959], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-298-mc87.example.net", 18, 50, 246, 278], "ok": 1045, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-486-mc74.example.net", 6, 50, 402, 2346], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-227-mc70.example.net", 7, 50, 119, 3997], "ok": 1137, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-433-mc5.example.net", 13, 50, 341, 4263], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-123-mc81.example.net", 3, 50, 371, 1353], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-30-mc19.example.net", 10, 50, 230, 830], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-310-mc27.example.net", 30, 50, 90, 2410], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-199-mc68.example.net", 39, 50, 383, 4189], "ok": 1002, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-166-mc18.example.net", 26, 50, 262, 3326], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-407-mc78.example.net", 27, 50, 179, 3977], "ok": 1102, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-389-mc12.example.net", 29, 50, 213, 2279], "ok": 1072, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-364-mc40.example.net", 24, 50, 388, 4504], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-5-mc5.example.net", 5, 50, 205, 4055], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-401-mc36.example.net", 21, 50, 157, 911], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-11-mc72.example.net", 31, 50, 327, 4621], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc15.example.net", 30, 50, 250, 4490], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-240-mc40.example.net", 20, 50, 200, 4140], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-85-mc93.example.net", 25, 50, 65, 1435], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-95-mc13.example.net", 35, 50, 235, 3545], "ok": 1066, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-60-mc58.example.net", 0, 50, 140, 1160], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-244-mc29.example.net", 24, 50, 148, 4184], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-194-mc18.example.net", 14, 50, 98, 4634], "ok": 1135, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-358-mc56.example.net", 18, 50, 366, 3438], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-449-mc76.example.net", 29, 50, 333, 4439], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-339-mc70.example.net", 19, 50, 363, 1729], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-476-mc47.example.net", 36, 50, 232, 2236], "ok": 1108, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-286-mc42.example.net", 26, 50, 302, 1646], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-491-mc77.example.net", 11, 50, 387, 4401], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-424-mc31.example.net", 4, 50, 208, 3164], "ok": 1144, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-343-mc40.example.net", 23, 50, 111, 2773], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-168-mc24.example.net", 8, 50, 236, 848], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-483-mc32.example.net", 3, 50, 91, 2313], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-427-mc48.example.net", 27, 50, 219, 3697], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-491-mc5.example.net", 11, 50, 387, 4401], "ok": 1071, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-91-mc19.example.net", 11, 50, 187, 1], "ok": 964, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-323-mc58.example.net", 3, 50, 371, 4553], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-259-mc90.example.net", 39, 50, 303, 3349], "ok": 986, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-456-mc85.example.net", 36, 50, 192, 516], "ok": 1053, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-388-mc41.example.net", 28, 50, 376, 2268], "ok": 1071, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-323-mc17.example.net", 23, 50, 71, 53], "ok": 993, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-336-mc74.example.net", 16, 50, 252, 696], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-279-mc24.example.net", 19, 50, 43, 569], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-22-mc33.example.net", 22, 50, 234, 3242], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-391-mc74.example.net", 31, 50, 87, 1301], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-231-mc28.example.net", 11, 50, 67, 3041], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-147-mc81.example.net", 27, 50, 59, 4617], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-396-mc35.example.net", 16, 50, 172, 4856], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-12-mc29.example.net", 32, 50, 364, 2632], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-288-mc31.example.net", 28, 50, 376, 668], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-406-mc7.example.net", 6, 50, 242, 3466], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-254-mc73.example.net", 14, 50, 218, 2794], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-48-mc66.example.net", 28, 50, 96, 1028], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-6-mc64.example.net", 6, 50, 242, 1066], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-460-mc64.example.net", 20, 50, 240, 2060], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-153-mc54.example.net", 33, 50, 81, 4683], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-163-mc43.example.net", 23, 50, 151, 1293], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-230-mc78.example.net", 10, 50, 230, 2030], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-294-mc59.example.net", 34, 50, 198, 1734], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-156-mc27.example.net", 16, 50, 92, 3216], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-275-mc92.example.net", 15, 50, 295, 1525], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-272-mc54.example.net", 12, 50, 184, 3492], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-477-mc16.example.net", 37, 50, 269, 3247], "ok": 1067, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-487-mc33.example.net", 27, 50, 339, 1857], "ok": 1066, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-194-mc50.example.net", 14, 50, 298, 1634], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-149-mc53.example.net", 9, 50, 33, 2139], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-360-mc62.example.net", 0, 50, 340, 960], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-489-mc90.example.net", 29, 50, 413, 879], "ok": 1079, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-311-mc70.example.net", 11, 50, 27, 4921], "ok": 1150, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-277-mc39.example.net", 37, 50, 269, 47], "ok": 968, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-217-mc1.example.net", 37, 50, 149, 3887], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-291-mc74.example.net", 11, 50, 187, 1201], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-132-mc65.example.net", 32, 50, 204, 2952], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-218-mc50.example.net", 18, 50, 86, 4398], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-208-mc68.example.net", 28, 50, 216, 788], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-103-mc35.example.net", 3, 50, 131, 2633], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-22-mc24.example.net", 22, 50, 234, 2242], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-328-mc39.example.net", 8, 50, 356, 608], "ok": 1072, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-103-mc57.example.net", 3, 50, 331, 633], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-5-mc24.example.net", 25, 50, 305, 555], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-77-mc21.example.net", 17, 50, 169, 2347], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-139-mc53.example.net", 39, 50, 263, 2029], "ok": 988, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-280-mc96.example.net", 20, 50, 280, 1580], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-483-mc44.example.net", 23, 50, 391, 813], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-452-mc3.example.net", 12, 50, 344, 4972], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-425-mc77.example.net", 5, 50, 45, 1175], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-256-mc11.example.net", 16, 50, 292, 816], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-496-mc55.example.net", 36, 50, 272, 3956], "ok": 1058, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-220-mc38.example.net", 20, 50, 160, 420], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-447-mc30.example.net", 7, 50, 159, 2917], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-418-mc8.example.net", 18, 50, 86, 598], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-37-mc2.example.net", 17, 50, 89, 3907], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-436-mc95.example.net", 36, 50, 352, 1796], "ok": 1048, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-467-mc59.example.net", 27, 50, 99, 3137], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-11-mc78.example.net", 31, 50, 127, 4621], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-54-mc6.example.net", 34, 50, 118, 94], "ok": 999, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-288-mc71.example.net", 8, 50, 76, 168], "ok": 1036, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-452-mc52.example.net", 12, 50, 144, 2972], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-247-mc78.example.net", 7, 50, 159, 4717], "ok": 1144, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-29-mc22.example.net", 29, 50, 93, 2319], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-28-mc59.example.net", 8, 50, 156, 1808], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-212-mc22.example.net", 12, 50, 264, 3332], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-3-mc59.example.net", 3, 50, 331, 2033], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-380-mc75.example.net", 20, 50, 280, 1180], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-353-mc75.example.net", 33, 50, 281, 4883], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-110-mc54.example.net", 30, 50, 90, 210], "ok": 1029, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-168-mc87.example.net", 28, 50, 136, 1348], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-148-mc18.example.net", 28, 50, 296, 3628], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-474-mc95.example.net", 34, 50, 358, 4214], "ok": 1058, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-218-mc56.example.net", 38, 50, 186, 3898], "ok": 995, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-460-mc18.example.net", 0, 50, 140, 4560], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-178-mc63.example.net", 18, 50, 206, 958], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-336-mc48.example.net", 36, 50, 352, 2196], "ok": 1070, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-141-mc59.example.net", 21, 50, 237, 4551], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-33-mc27.example.net", 33, 50, 41, 3363], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-214-mc73.example.net", 34, 50, 38, 2854], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-442-mc75.example.net", 22, 50, 74, 1362], "ok": 1126, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-212-mc81.example.net", 32, 50, 364, 832], "ok": 1052, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-249-mc41.example.net", 9, 50, 233, 4739], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-239-mc10.example.net", 19, 50, 163, 3129], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-207-mc4.example.net", 7, 50, 279, 4277], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-347-mc48.example.net", 27, 50, 259, 2817], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-44-mc15.example.net", 4, 50, 48, 3484], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-86-mc93.example.net", 6, 50, 402, 3946], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-38-mc56.example.net", 38, 50, 226, 418], "ok": 929, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-44-mc34.example.net", 4, 50, 48, 2484], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-166-mc7.example.net", 6, 50, 162, 2826], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-63-mc72.example.net", 3, 50, 51, 4193], "ok": 1145, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-230-mc5.example.net", 10, 50, 230, 4030], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-329-mc76.example.net", 29, 50, 293, 3119], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-208-mc82.example.net", 8, 50, 116, 1288], "ok": 1147, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-69-mc56.example.net", 29, 50, 373, 1759], "ok": 1071, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-168-mc48.example.net", 28, 50, 336, 1348], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-422-mc27.example.net", 2, 50, 334, 1142], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-385-mc21.example.net", 5, 50, 165, 1735], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-152-mc17.example.net", 32, 50, 244, 2672], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-59-mc92.example.net", 19, 50, 403, 4649], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-251-mc44.example.net", 31, 50, 207, 4261], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-205-mc53.example.net", 5, 50, 405, 3255], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-210-mc16.example.net", 30, 50, 90, 2810], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-149-mc37.example.net", 29, 50, 333, 4639], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-250-mc53.example.net", 10, 50, 270, 1750], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-297-mc92.example.net", 37, 50, 109, 2767], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-47-mc41.example.net", 7, 50, 359, 517], "ok": 1035, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-50-mc84.example.net", 10, 50, 270, 4550], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-482-mc23.example.net", 2, 50, 254, 2302], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-10-mc2.example.net", 10, 50, 390, 2110], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-294-mc51.example.net", 34, 50, 398, 1734], "ok": 1050, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-394-mc59.example.net", 34, 50, 398, 4334], "ok": 1079, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-23-mc6.example.net", 3, 50, 371, 2753], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-276-mc90.example.net", 36, 50, 32, 2036], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-404-mc92.example.net", 4, 50, 168, 444], "ok": 1072, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-301-mc5.example.net", 21, 50, 157, 1311], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-335-mc52.example.net", 15, 50, 415, 685], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-328-mc58.example.net", 28, 50, 256, 108], "ok": 987, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-217-mc66.example.net", 37, 50, 349, 2887], "ok": 1054, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-104-mc54.example.net", 24, 50, 68, 4144], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-258-mc82.example.net", 38, 50, 66, 1338], "ok": 1042, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-276-mc10.example.net", 36, 50, 232, 2036], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-350-mc22.example.net", 30, 50, 170, 850], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-37-mc94.example.net", 17, 50, 89, 3907], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-9-mc89.example.net", 29, 50, 53, 599], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-288-mc93.example.net", 8, 50, 276, 4168], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-38-mc4.example.net", 18, 50, 126, 1918], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-384-mc67.example.net", 24, 50, 28, 3224], "ok": 1140, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-460-mc93.example.net", 0, 50, 140, 3560], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-271-mc64.example.net", 11, 50, 147, 4481], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-310-mc71.example.net", 30, 50, 90, 410], "ok": 1032, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-217-mc90.example.net", 17, 50, 249, 387], "ok": 1048, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-330-mc25.example.net", 30, 50, 330, 2130], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-278-mc71.example.net", 18, 50, 406, 4558], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-161-mc9.example.net", 1, 50, 177, 771], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-154-mc23.example.net", 34, 50, 118, 1694], "ok": 1125, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-114-mc13.example.net", 14, 50, 338, 2754], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-302-mc47.example.net", 2, 50, 94, 1822], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-201-mc34.example.net", 21, 50, 157, 2711], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-473-mc78.example.net", 13, 50, 21, 3703], "ok": 1153, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-372-mc67.example.net", 12, 50, 384, 1092], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-183-mc64.example.net", 3, 50, 291, 1513], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-21-mc15.example.net", 1, 50, 297, 4731], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-38-mc5.example.net", 18, 50, 326, 918], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-118-mc87.example.net", 38, 50, 186, 1298], "ok": 1032, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-349-mc94.example.net", 29, 50, 133, 2839], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-447-mc85.example.net", 27, 50, 59, 3417], "ok": 1137, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-408-mc66.example.net", 28, 50, 216, 2988], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-341-mc0.example.net", 21, 50, 37, 751], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-342-mc12.example.net", 22, 50, 274, 4762], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-374-mc72.example.net", 14, 50, 258, 3114], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-362-mc55.example.net", 22, 50, 114, 482], "ok": 1070, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-401-mc0.example.net", 1, 50, 257, 411], "ok": 1063, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-485-mc55.example.net", 25, 50, 65, 835], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-220-mc63.example.net", 20, 50, 160, 4420], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-164-mc65.example.net", 4, 50, 288, 2804], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-363-mc93.example.net", 23, 50, 351, 493], "ok": 1036, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-253-mc5.example.net", 13, 50, 181, 1783], "ok": 1108, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-185-mc64.example.net", 25, 50, 65, 35], "ok": 1010, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-417-mc39.example.net", 37, 50, 149, 3087], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-391-mc84.example.net", 31, 50, 87, 3301], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-384-mc9.example.net", 24, 50, 28, 2224], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-335-mc67.example.net", 35, 50, 315, 3185], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-275-mc93.example.net", 35, 50, 195, 25], "ok": 984, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-156-mc72.example.net", 16, 50, 92, 3216], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-227-mc96.example.net", 7, 50, 319, 3997], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-214-mc87.example.net", 14, 50, 338, 3354], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-216-mc76.example.net", 16, 50, 412, 2376], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-73-mc48.example.net", 33, 50, 121, 2803], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-226-mc63.example.net", 26, 50, 182, 486], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-447-mc30.example.net", 27, 50, 59, 4417], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-60-mc28.example.net", 20, 50, 240, 660], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-37-mc90.example.net", 17, 50, 89, 3907], "ok": 1130, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-225-mc47.example.net", 5, 50, 245, 2975], "ok": 1102, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-336-mc47.example.net", 16, 50, 252, 696], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-3-mc4.example.net", 23, 50, 31, 2533], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-119-mc68.example.net", 39, 50, 23, 4309], "ok": 1055, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-136-mc86.example.net", 36, 50, 352, 996], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-84-mc19.example.net", 24, 50, 228, 424], "ok": 1060, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-166-mc56.example.net", 6, 50, 362, 2826], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-154-mc64.example.net", 14, 50, 418, 2194], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-386-mc82.example.net", 26, 50, 102, 4246], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-313-mc42.example.net", 33, 50, 201, 443], "ok": 1043, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-178-mc82.example.net", 38, 50, 306, 3458], "ok": 995, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-195-mc14.example.net", 35, 50, 35, 3145], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-213-mc35.example.net", 33, 50, 201, 2843], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-431-mc72.example.net", 31, 50, 367, 4741], "ok": 1066, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-248-mc37.example.net", 8, 50, 396, 4728], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-127-mc40.example.net", 7, 50, 119, 1397], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-417-mc14.example.net", 17, 50, 249, 2587], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-288-mc67.example.net", 8, 50, 76, 168], "ok": 1009, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-155-mc8.example.net", 15, 50, 55, 3205], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-495-mc81.example.net", 35, 50, 35, 945], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-63-mc89.example.net", 23, 50, 351, 2693], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-383-mc79.example.net", 3, 50, 291, 713], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-170-mc77.example.net", 10, 50, 310, 2870], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-331-mc87.example.net", 11, 50, 67, 1641], "ok": 1150, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-302-mc93.example.net", 22, 50, 194, 3322], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-379-mc7.example.net", 19, 50, 43, 3169], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-129-mc41.example.net", 29, 50, 93, 4919], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-193-mc44.example.net", 33, 50, 361, 1123], "ok": 1053, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-422-mc39.example.net", 2, 50, 334, 4142], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-4-mc61.example.net", 24, 50, 68, 3544], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-419-mc83.example.net", 19, 50, 123, 609], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-450-mc93.example.net", 10, 50, 70, 2950], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-102-mc42.example.net", 2, 50, 294, 2622], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-130-mc91.example.net", 10, 50, 230, 4430], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-61-mc13.example.net", 1, 50, 177, 3171], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-151-mc11.example.net", 31, 50, 207, 3661], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-290-mc78.example.net", 10, 50, 150, 190], "ok": 1022, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-168-mc41.example.net", 8, 50, 236, 2848], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-358-mc8.example.net", 18, 50, 166, 2438], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-46-mc95.example.net", 26, 50, 222, 6], "ok": 941, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-187-mc24.example.net", 7, 50, 239, 1557], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-339-mc1.example.net", 39, 50, 263, 229], "ok": 890, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-484-mc7.example.net", 4, 50, 128, 4324], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-328-mc84.example.net", 8, 50, 356, 608], "ok": 1072, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-294-mc16.example.net", 14, 50, 98, 4234], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-245-mc37.example.net", 25, 50, 385, 1195], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-498-mc27.example.net", 18, 50, 246, 478], "ok": 1062, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-274-mc54.example.net", 14, 50, 58, 1514], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-0-mc0.example.net", 20, 50, 120, 3500], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-279-mc51.example.net", 19, 50, 243, 3569], "ok": 1126, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-439-mc22.example.net", 39, 50, 63, 829], "ok": 1048, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-456-mc79.example.net", 16, 50, 92, 16], "ok": 1014, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-377-mc45.example.net", 37, 50, 269, 647], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-191-mc56.example.net", 11, 50, 387, 4601], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-239-mc57.example.net", 39, 50, 263, 2629], "ok": 983, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-346-mc23.example.net", 26, 50, 222, 1806], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-394-mc20.example.net", 34, 50, 398, 4334], "ok": 1063, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-312-mc71.example.net", 32, 50, 364, 1432], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-230-mc56.example.net", 10, 50, 30, 4030], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-17-mc13.example.net", 37, 50, 349, 1687], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-166-mc38.example.net", 26, 50, 262, 3326], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-433-mc32.example.net", 13, 50, 341, 4263], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-225-mc13.example.net", 25, 50, 145, 4475], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-449-mc0.example.net", 29, 50, 133, 439], "ok": 1065, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-248-mc46.example.net", 8, 50, 196, 1728], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-197-mc45.example.net", 37, 50, 309, 167], "ok": 960, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-231-mc60.example.net", 11, 50, 67, 2041], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-393-mc36.example.net", 33, 50, 161, 323], "ok": 1025, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-290-mc61.example.net", 30, 50, 50, 3690], "ok": 1102, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-132-mc6.example.net", 32, 50, 204, 2952], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-92-mc96.example.net", 12, 50, 224, 1012], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-199-mc51.example.net", 39, 50, 383, 1189], "ok": 1000, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-394-mc12.example.net", 14, 50, 298, 3834], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-230-mc76.example.net", 30, 50, 130, 2530], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc45.example.net", 30, 50, 50, 1490], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-170-mc42.example.net", 10, 50, 110, 2870], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-296-mc77.example.net", 36, 50, 272, 1756], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-241-mc91.example.net", 21, 50, 237, 3151], "ok": 1079, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-208-mc12.example.net", 8, 50, 116, 1288], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-340-mc54.example.net", 20, 50, 200, 1740], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-330-mc91.example.net", 30, 50, 330, 1130], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-15-mc15.example.net", 15, 50, 375, 1165], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-495-mc36.example.net", 35, 50, 235, 3945], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-305-mc3.example.net", 25, 50, 105, 2355], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-283-mc67.example.net", 3, 50, 291, 3113], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-490-mc66.example.net", 30, 50, 250, 2890], "ok": 1065, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-206-mc96.example.net", 26, 50, 142, 3766], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-263-mc63.example.net", 23, 50, 151, 893], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-50-mc73.example.net", 10, 50, 70, 1550], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-70-mc59.example.net", 30, 50, 410, 1770], "ok": 1052, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-322-mc33.example.net", 2, 50, 134, 542], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-440-mc0.example.net", 0, 50, 300, 4840], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-30-mc50.example.net", 30, 50, 330, 330], "ok": 1001, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-438-mc37.example.net", 38, 50, 26, 4818], "ok": 1022, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-286-mc29.example.net", 6, 50, 402, 146], "ok": 1011, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-205-mc36.example.net", 5, 50, 205, 4255], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-442-mc60.example.net", 2, 50, 374, 862], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-238-mc25.example.net", 18, 50, 326, 118], "ok": 959, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-104-mc38.example.net", 24, 50, 268, 1144], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-286-mc58.example.net", 26, 50, 302, 1646], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-447-mc91.example.net", 27, 50, 59, 4417], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-314-mc29.example.net", 34, 50, 38, 4454], "ok": 1112, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-53-mc56.example.net", 13, 50, 381, 2583], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-153-mc25.example.net", 13, 50, 381, 183], "ok": 1021, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-133-mc20.example.net", 33, 50, 41, 1963], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-284-mc60.example.net", 4, 50, 128, 3124], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-243-mc9.example.net", 3, 50, 211, 673], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-474-mc93.example.net", 34, 50, 358, 4214], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-178-mc90.example.net", 38, 50, 306, 458], "ok": 953, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-102-mc55.example.net", 2, 50, 294, 2622], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-462-mc20.example.net", 2, 50, 414, 2582], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-477-mc1.example.net", 17, 50, 169, 3747], "ok": 1126, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-384-mc87.example.net", 24, 50, 28, 4224], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-225-mc82.example.net", 25, 50, 145, 1475], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-430-mc79.example.net", 30, 50, 330, 1730], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-190-mc82.example.net", 10, 50, 350, 4590], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-280-mc58.example.net", 0, 50, 180, 2080], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-185-mc32.example.net", 5, 50, 365, 1535], "ok": 1079, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-130-mc85.example.net", 10, 50, 230, 2430], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-397-mc61.example.net", 37, 50, 309, 3367], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-100-mc21.example.net", 0, 50, 20, 1600], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-247-mc77.example.net", 27, 50, 59, 3217], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-360-mc35.example.net", 20, 50, 40, 4460], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-356-mc9.example.net", 36, 50, 392, 2916], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-77-mc63.example.net", 37, 50, 69, 1847], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-387-mc74.example.net", 7, 50, 239, 2757], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-22-mc22.example.net", 2, 50, 334, 742], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-241-mc21.example.net", 21, 50, 37, 1151], "ok": 1142, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-0-mc30.example.net", 20, 50, 320, 3500], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-287-mc68.example.net", 27, 50, 139, 4657], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-285-mc68.example.net", 25, 50, 265, 1635], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-42-mc66.example.net", 2, 50, 174, 3462], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-220-mc65.example.net", 0, 50, 60, 1920], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-184-mc16.example.net", 4, 50, 128, 2524], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-77-mc49.example.net", 37, 50, 69, 1847], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-441-mc96.example.net", 21, 50, 237, 4351], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-24-mc65.example.net", 4, 50, 408, 4764], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-60-mc39.example.net", 0, 50, 140, 3160], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-191-mc23.example.net", 31, 50, 287, 4101], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-351-mc81.example.net", 11, 50, 107, 3361], "ok": 1144, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-310-mc61.example.net", 30, 50, 90, 2410], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-1-mc78.example.net", 1, 50, 57, 3011], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-1-mc3.example.net", 21, 50, 357, 511], "ok": 1026, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-404-mc13.example.net", 4, 50, 368, 2444], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-30-mc20.example.net", 30, 50, 130, 4330], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-205-mc70.example.net", 25, 50, 105, 4755], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-209-mc9.example.net", 29, 50, 253, 3799], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-205-mc67.example.net", 25, 50, 105, 1755], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-474-mc36.example.net", 14, 50, 58, 4714], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-96-mc9.example.net", 36, 50, 72, 1556], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-426-mc64.example.net", 6, 50, 82, 3186], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-152-mc47.example.net", 32, 50, 244, 672], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-281-mc28.example.net", 21, 50, 317, 3591], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-400-mc65.example.net", 0, 50, 220, 3400], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-27-mc17.example.net", 27, 50, 219, 1297], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-16-mc69.example.net", 36, 50, 112, 3676], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-306-mc50.example.net", 6, 50, 242, 3866], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-276-mc83.example.net", 36, 50, 32, 3036], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-211-mc3.example.net", 11, 50, 227, 3321], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-102-mc12.example.net", 22, 50, 194, 4122], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-344-mc79.example.net", 4, 50, 248, 1284], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-196-mc96.example.net", 16, 50, 172, 1656], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-271-mc55.example.net", 11, 50, 347, 2481], "ok": 1112, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-0-mc4.example.net", 0, 50, 220, 3000], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc52.example.net", 10, 50, 350, 1990], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-400-mc43.example.net", 20, 50, 320, 900], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-151-mc82.example.net", 11, 50, 107, 2161], "ok": 1151, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-14-mc31.example.net", 14, 50, 338, 4154], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-140-mc37.example.net", 20, 50, 200, 1540], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-312-mc90.example.net", 12, 50, 264, 932], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-359-mc20.example.net", 19, 50, 403, 449], "ok": 1019, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-155-mc69.example.net", 35, 50, 155, 1705], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-386-mc85.example.net", 6, 50, 202, 1746], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-140-mc12.example.net", 20, 50, 400, 4540], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-38-mc55.example.net", 38, 50, 226, 2418], "ok": 1007, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-380-mc12.example.net", 20, 50, 80, 4180], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-176-mc42.example.net", 16, 50, 332, 4936], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-61-mc1.example.net", 1, 50, 377, 1171], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-303-mc0.example.net", 3, 50, 331, 4833], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-374-mc15.example.net", 34, 50, 158, 4614], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-242-mc39.example.net", 2, 50, 374, 3662], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-42-mc16.example.net", 22, 50, 274, 2962], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-361-mc73.example.net", 21, 50, 77, 2471], "ok": 1130, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-147-mc80.example.net", 7, 50, 359, 3117], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-188-mc77.example.net", 8, 50, 276, 568], "ok": 1065, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-101-mc39.example.net", 21, 50, 157, 2111], "ok": 1108, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-13-mc11.example.net", 13, 50, 301, 1143], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-311-mc19.example.net", 11, 50, 27, 2921], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-202-mc69.example.net", 22, 50, 194, 2722], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-370-mc5.example.net", 10, 50, 110, 2070], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-134-mc47.example.net", 34, 50, 278, 2974], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-183-mc33.example.net", 23, 50, 191, 1013], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-383-mc78.example.net", 23, 50, 191, 4213], "ok": 1112, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-156-mc71.example.net", 16, 50, 292, 3216], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-103-mc43.example.net", 3, 50, 331, 1633], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-458-mc15.example.net", 18, 50, 166, 1038], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-407-mc52.example.net", 7, 50, 279, 477], "ok": 1065, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-147-mc90.example.net", 7, 50, 159, 4117], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-89-mc49.example.net", 29, 50, 413, 479], "ok": 1040, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-253-mc65.example.net", 13, 50, 181, 3783], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-131-mc95.example.net", 11, 50, 67, 441], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-363-mc54.example.net", 3, 50, 51, 993], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-171-mc8.example.net", 31, 50, 247, 3381], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-413-mc75.example.net", 33, 50, 401, 4043], "ok": 1047, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-114-mc63.example.net", 14, 50, 138, 4754], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-153-mc12.example.net", 13, 50, 381, 183], "ok": 1000, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-29-mc58.example.net", 29, 50, 293, 319], "ok": 1031, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-455-mc75.example.net", 15, 50, 55, 2005], "ok": 1140, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-486-mc21.example.net", 26, 50, 302, 846], "ok": 1064, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-360-mc81.example.net", 0, 50, 340, 3960], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-173-mc48.example.net", 33, 50, 121, 2403], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-430-mc72.example.net", 30, 50, 130, 730], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-388-mc21.example.net", 28, 50, 376, 1268], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-205-mc0.example.net", 5, 50, 205, 3255], "ok": 1144, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-352-mc77.example.net", 12, 50, 144, 3372], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-443-mc19.example.net", 3, 50, 211, 873], "ok": 1140, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-267-mc52.example.net", 7, 50, 399, 2437], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-244-mc66.example.net", 24, 50, 348, 184], "ok": 970, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-40-mc34.example.net", 0, 50, 300, 2440], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-305-mc66.example.net", 25, 50, 105, 2355], "ok": 1126, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-250-mc42.example.net", 30, 50, 170, 2250], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-487-mc27.example.net", 27, 50, 139, 2857], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-228-mc13.example.net", 8, 50, 356, 4008], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-25-mc44.example.net", 25, 50, 345, 275], "ok": 993, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-316-mc68.example.net", 36, 50, 112, 2476], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc46.example.net", 10, 50, 350, 4990], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-284-mc49.example.net", 4, 50, 328, 124], "ok": 982, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-34-mc69.example.net", 14, 50, 178, 874], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-102-mc72.example.net", 22, 50, 194, 1122], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-390-mc74.example.net", 10, 50, 150, 2790], "ok": 1142, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-198-mc2.example.net", 38, 50, 146, 1178], "ok": 1020, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-406-mc47.example.net", 6, 50, 42, 2466], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-203-mc45.example.net", 23, 50, 31, 4733], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-262-mc37.example.net", 22, 50, 314, 3882], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-244-mc23.example.net", 24, 50, 348, 184], "ok": 980, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-401-mc58.example.net", 21, 50, 357, 4911], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-104-mc86.example.net", 24, 50, 68, 3144], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-386-mc50.example.net", 26, 50, 102, 246], "ok": 1032, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-356-mc36.example.net", 36, 50, 392, 1916], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-321-mc95.example.net", 21, 50, 397, 2031], "ok": 1057, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-146-mc89.example.net", 26, 50, 222, 1606], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-29-mc68.example.net", 29, 50, 93, 319], "ok": 1028, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-105-mc95.example.net", 25, 50, 305, 2155], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-160-mc19.example.net", 20, 50, 240, 4260], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-385-mc84.example.net", 5, 50, 365, 3735], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-183-mc9.example.net", 23, 50, 191, 13], "ok": 925, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-366-mc29.example.net", 26, 50, 62, 4526], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-6-mc25.example.net", 6, 50, 42, 4066], "ok": 1149, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-382-mc0.example.net", 22, 50, 154, 202], "ok": 1032, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-261-mc74.example.net", 1, 50, 377, 3371], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-72-mc20.example.net", 32, 50, 284, 4792], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-308-mc69.example.net", 8, 50, 116, 2888], "ok": 1144, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-476-mc74.example.net", 36, 50, 32, 1236], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-251-mc75.example.net", 11, 50, 107, 2761], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-114-mc69.example.net", 14, 50, 138, 754], "ok": 1137, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-169-mc76.example.net", 29, 50, 373, 1359], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-348-mc96.example.net", 28, 50, 296, 4828], "ok": 1066, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-385-mc18.example.net", 5, 50, 365, 735], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-155-mc66.example.net", 35, 50, 155, 2705], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-67-mc5.example.net", 7, 50, 399, 4237], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-187-mc85.example.net", 27, 50, 139, 3057], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-72-mc76.example.net", 32, 50, 284, 1792], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-144-mc19.example.net", 24, 50, 348, 584], "ok": 1052, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-212-mc33.example.net", 12, 50, 64, 1332], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-117-mc6.example.net", 37, 50, 349, 2287], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-197-mc42.example.net", 17, 50, 209, 3667], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-408-mc15.example.net", 8, 50, 116, 2488], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-233-mc56.example.net", 33, 50, 241, 3563], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-224-mc70.example.net", 4, 50, 408, 1964], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-105-mc30.example.net", 5, 50, 405, 4655], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-314-mc15.example.net", 34, 50, 238, 3454], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-327-mc61.example.net", 27, 50, 219, 1097], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-305-mc6.example.net", 5, 50, 205, 3855], "ok": 1142, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-169-mc78.example.net", 9, 50, 273, 2859], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-399-mc29.example.net", 19, 50, 83, 2889], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-329-mc88.example.net", 29, 50, 93, 3119], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-204-mc8.example.net", 24, 50, 268, 2744], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-171-mc45.example.net", 31, 50, 247, 2381], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-407-mc72.example.net", 7, 50, 279, 477], "ok": 1062, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-424-mc96.example.net", 4, 50, 208, 4164], "ok": 1145, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-238-mc59.example.net", 18, 50, 126, 2118], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-52-mc73.example.net", 12, 50, 344, 3572], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-133-mc45.example.net", 33, 50, 241, 4963], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-98-mc77.example.net", 18, 50, 46, 2078], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-323-mc50.example.net", 3, 50, 171, 553], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-82-mc40.example.net", 22, 50, 354, 2402], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-258-mc32.example.net", 18, 50, 166, 4838], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-428-mc44.example.net", 28, 50, 56, 2708], "ok": 1130, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-266-mc62.example.net", 6, 50, 362, 2426], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-285-mc83.example.net", 25, 50, 65, 1635], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-354-mc5.example.net", 14, 50, 218, 2394], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-361-mc9.example.net", 21, 50, 277, 2471], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-42-mc41.example.net", 2, 50, 174, 4462], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-329-mc8.example.net", 29, 50, 293, 3119], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-355-mc4.example.net", 35, 50, 155, 3905], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-84-mc68.example.net", 24, 50, 28, 4424], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-453-mc95.example.net", 13, 50, 181, 983], "ok": 1135, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-319-mc36.example.net", 39, 50, 223, 4509], "ok": 1023, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-61-mc30.example.net", 1, 50, 177, 4171], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-277-mc48.example.net", 17, 50, 369, 3547], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-19-mc9.example.net", 39, 50, 223, 2709], "ok": 1029, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-26-mc11.example.net", 26, 50, 382, 286], "ok": 988, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-342-mc37.example.net", 2, 50, 374, 2262], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-312-mc87.example.net", 32, 50, 364, 1432], "ok": 1061, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-172-mc7.example.net", 32, 50, 284, 2392], "ok": 1063, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-353-mc86.example.net", 33, 50, 81, 1883], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-59-mc22.example.net", 19, 50, 203, 2649], "ok": 1102, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-395-mc79.example.net", 15, 50, 335, 2845], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-314-mc61.example.net", 14, 50, 338, 3954], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-68-mc79.example.net", 8, 50, 236, 4248], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-482-mc3.example.net", 22, 50, 154, 2802], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-456-mc13.example.net", 16, 50, 292, 4016], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-119-mc70.example.net", 19, 50, 123, 2809], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-339-mc26.example.net", 19, 50, 363, 3729], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-253-mc11.example.net", 13, 50, 181, 2783], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-49-mc15.example.net", 9, 50, 233, 4539], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-301-mc2.example.net", 21, 50, 157, 2311], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-463-mc80.example.net", 3, 50, 251, 4593], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-40-mc27.example.net", 0, 50, 100, 1440], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-456-mc93.example.net", 36, 50, 192, 2516], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-213-mc20.example.net", 13, 50, 301, 4343], "ok": 1125, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-37-mc48.example.net", 17, 50, 89, 1907], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-243-mc32.example.net", 23, 50, 111, 1173], "ok": 1125, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-436-mc32.example.net", 36, 50, 152, 4796], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-130-mc63.example.net", 10, 50, 30, 3430], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-233-mc8.example.net", 13, 50, 141, 1063], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-121-mc10.example.net", 1, 50, 97, 1331], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-319-mc57.example.net", 39, 50, 23, 509], "ok": 983, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-109-mc3.example.net", 9, 50, 153, 4699], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-498-mc50.example.net", 18, 50, 246, 478], "ok": 1051, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-430-mc63.example.net", 30, 50, 130, 4730], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-98-mc4.example.net", 18, 50, 46, 4078], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-123-mc42.example.net", 23, 50, 71, 1853], "ok": 1141, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-108-mc26.example.net", 28, 50, 216, 4188], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-144-mc43.example.net", 24, 50, 348, 2584], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-293-mc80.example.net", 33, 50, 361, 723], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-53-mc49.example.net", 33, 50, 81, 2083], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-332-mc68.example.net", 12, 50, 104, 652], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-30-mc56.example.net", 30, 50, 330, 1330], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-171-mc36.example.net", 11, 50, 347, 4881], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-426-mc7.example.net", 6, 50, 282, 1186], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-238-mc49.example.net", 38, 50, 226, 2618], "ok": 1011, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-311-mc92.example.net", 11, 50, 27, 1921], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-231-mc70.example.net", 11, 50, 267, 3041], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-103-mc52.example.net", 23, 50, 231, 4133], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-30-mc49.example.net", 10, 50, 30, 1830], "ok": 1151, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-77-mc85.example.net", 37, 50, 69, 2847], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-364-mc33.example.net", 24, 50, 188, 2504], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-220-mc10.example.net", 20, 50, 360, 4420], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-17-mc68.example.net", 17, 50, 249, 1187], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-225-mc2.example.net", 25, 50, 345, 475], "ok": 1009, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-415-mc4.example.net", 15, 50, 375, 1565], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-89-mc75.example.net", 9, 50, 113, 1979], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-453-mc68.example.net", 13, 50, 181, 4983], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-207-mc29.example.net", 27, 50, 379, 1777], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-137-mc2.example.net", 37, 50, 189, 1007], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-53-mc22.example.net", 13, 50, 381, 3583], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-204-mc50.example.net", 4, 50, 368, 3244], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-242-mc35.example.net", 22, 50, 274, 162], "ok": 985, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-147-mc58.example.net", 7, 50, 359, 2117], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-93-mc45.example.net", 33, 50, 361, 523], "ok": 1014, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-386-mc64.example.net", 26, 50, 102, 4246], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-482-mc69.example.net", 2, 50, 254, 4302], "ok": 1130, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-423-mc79.example.net", 3, 50, 371, 3153], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-348-mc21.example.net", 28, 50, 296, 828], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-465-mc33.example.net", 25, 50, 25, 1115], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-70-mc80.example.net", 30, 50, 210, 2770], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-272-mc44.example.net", 12, 50, 184, 1492], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-207-mc52.example.net", 27, 50, 179, 3777], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-351-mc85.example.net", 31, 50, 407, 861], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-303-mc58.example.net", 23, 50, 31, 333], "ok": 1071, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-326-mc82.example.net", 26, 50, 182, 3086], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-253-mc58.example.net", 33, 50, 281, 2283], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-69-mc16.example.net", 9, 50, 73, 3259], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-227-mc72.example.net", 27, 50, 219, 3497], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-468-mc49.example.net", 28, 50, 336, 148], "ok": 1005, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-14-mc71.example.net", 34, 50, 38, 3654], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-220-mc31.example.net", 20, 50, 360, 2420], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-11-mc52.example.net", 31, 50, 127, 1621], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-257-mc55.example.net", 37, 50, 229, 327], "ok": 1039, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-411-mc90.example.net", 11, 50, 27, 521], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-379-mc60.example.net", 39, 50, 343, 1669], "ok": 973, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-324-mc37.example.net", 24, 50, 308, 64], "ok": 985, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-232-mc74.example.net", 12, 50, 104, 3052], "ok": 1126, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-146-mc95.example.net", 26, 50, 222, 4606], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-379-mc94.example.net", 39, 50, 343, 669], "ok": 963, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-476-mc93.example.net", 36, 50, 232, 1236], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-430-mc71.example.net", 10, 50, 230, 1230], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-101-mc50.example.net", 21, 50, 357, 1111], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-66-mc32.example.net", 26, 50, 62, 726], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-265-mc70.example.net", 25, 50, 225, 4915], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-303-mc11.example.net", 23, 50, 31, 4333], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-142-mc67.example.net", 22, 50, 74, 1562], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-238-mc72.example.net", 38, 50, 26, 4618], "ok": 1022, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-91-mc32.example.net", 31, 50, 287, 4501], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-395-mc44.example.net", 35, 50, 235, 1345], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-274-mc42.example.net", 14, 50, 258, 4514], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-224-mc48.example.net", 4, 50, 208, 2964], "ok": 1121, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc32.example.net", 30, 50, 250, 2490], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-263-mc19.example.net", 3, 50, 251, 1393], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-444-mc80.example.net", 24, 50, 348, 2384], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-129-mc1.example.net", 29, 50, 293, 4919], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-347-mc79.example.net", 27, 50, 59, 2817], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-28-mc57.example.net", 8, 50, 156, 808], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-201-mc72.example.net", 1, 50, 57, 4211], "ok": 1163, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-139-mc57.example.net", 39, 50, 63, 2029], "ok": 1044, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-311-mc73.example.net", 11, 50, 227, 1921], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-477-mc21.example.net", 37, 50, 269, 2247], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-417-mc72.example.net", 17, 50, 49, 1587], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-38-mc71.example.net", 18, 50, 326, 4918], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-102-mc37.example.net", 2, 50, 94, 622], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-371-mc49.example.net", 11, 50, 347, 4081], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-93-mc91.example.net", 33, 50, 361, 3523], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-337-mc1.example.net", 17, 50, 89, 2707], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-163-mc70.example.net", 3, 50, 51, 1793], "ok": 1162, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-324-mc41.example.net", 4, 50, 408, 4564], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-267-mc60.example.net", 27, 50, 299, 937], "ok": 1066, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-290-mc61.example.net", 30, 50, 250, 690], "ok": 1067, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-437-mc89.example.net", 17, 50, 89, 2307], "ok": 1125, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-464-mc87.example.net", 4, 50, 288, 1604], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-135-mc95.example.net", 35, 50, 115, 985], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-155-mc73.example.net", 15, 50, 255, 2205], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-276-mc44.example.net", 36, 50, 32, 4036], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-300-mc63.example.net", 0, 50, 220, 3800], "ok": 1148, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-418-mc70.example.net", 18, 50, 286, 598], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-326-mc2.example.net", 26, 50, 382, 2086], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-127-mc42.example.net", 7, 50, 319, 3397], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-8-mc86.example.net", 28, 50, 416, 588], "ok": 1057, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-33-mc69.example.net", 13, 50, 141, 2863], "ok": 1135, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-209-mc15.example.net", 9, 50, 153, 1299], "ok": 1147, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-349-mc11.example.net", 9, 50, 233, 1339], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-231-mc84.example.net", 11, 50, 267, 2041], "ok": 1112, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-481-mc85.example.net", 1, 50, 217, 2291], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-454-mc78.example.net", 14, 50, 418, 1994], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-61-mc55.example.net", 1, 50, 377, 2171], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-283-mc91.example.net", 23, 50, 391, 3613], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-316-mc87.example.net", 36, 50, 112, 476], "ok": 1059, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-95-mc18.example.net", 15, 50, 335, 1045], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-432-mc17.example.net", 12, 50, 304, 252], "ok": 1010, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-296-mc21.example.net", 36, 50, 272, 756], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-140-mc50.example.net", 20, 50, 400, 4540], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-263-mc32.example.net", 23, 50, 351, 1893], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-239-mc16.example.net", 19, 50, 363, 3129], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-66-mc67.example.net", 6, 50, 162, 2226], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-88-mc66.example.net", 28, 50, 176, 2468], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-252-mc16.example.net", 12, 50, 144, 4772], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-367-mc46.example.net", 27, 50, 299, 1537], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-222-mc58.example.net", 22, 50, 34, 2442], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-464-mc14.example.net", 24, 50, 388, 2104], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-113-mc66.example.net", 33, 50, 201, 4243], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-419-mc88.example.net", 19, 50, 123, 609], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-233-mc43.example.net", 33, 50, 241, 2563], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-261-mc26.example.net", 21, 50, 277, 4871], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-154-mc19.example.net", 14, 50, 218, 4194], "ok": 1108, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-322-mc78.example.net", 2, 50, 134, 1542], "ok": 1130, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-341-mc52.example.net", 1, 50, 137, 4251], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-348-mc40.example.net", 8, 50, 396, 2328], "ok": 1112, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-127-mc23.example.net", 7, 50, 119, 4397], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-229-mc20.example.net", 9, 50, 393, 1019], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-145-mc71.example.net", 5, 50, 285, 3095], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-19-mc12.example.net", 19, 50, 123, 2209], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-346-mc21.example.net", 6, 50, 322, 306], "ok": 1053, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-209-mc81.example.net", 29, 50, 53, 1799], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-308-mc1.example.net", 28, 50, 416, 388], "ok": 1018, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-55-mc18.example.net", 15, 50, 255, 4605], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-392-mc44.example.net", 32, 50, 124, 4312], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-440-mc65.example.net", 0, 50, 100, 2840], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-251-mc17.example.net", 11, 50, 107, 761], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-453-mc75.example.net", 33, 50, 81, 1483], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-280-mc46.example.net", 0, 50, 180, 3080], "ok": 1135, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-424-mc48.example.net", 4, 50, 208, 1164], "ok": 1146, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc9.example.net", 10, 50, 150, 3990], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-404-mc64.example.net", 4, 50, 168, 2444], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-146-mc77.example.net", 6, 50, 322, 2106], "ok": 1112, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-114-mc88.example.net", 34, 50, 38, 254], "ok": 1010, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-144-mc89.example.net", 4, 50, 248, 1084], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-326-mc69.example.net", 26, 50, 382, 4086], "ok": 1055, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-83-mc17.example.net", 23, 50, 391, 413], "ok": 998, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-489-mc94.example.net", 9, 50, 113, 379], "ok": 1058, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-403-mc78.example.net", 23, 50, 31, 4933], "ok": 1102, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-338-mc81.example.net", 18, 50, 326, 718], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-264-mc21.example.net", 24, 50, 388, 3904], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-343-mc63.example.net", 3, 50, 411, 2273], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-497-mc59.example.net", 37, 50, 109, 3967], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-263-mc39.example.net", 23, 50, 151, 3893], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-446-mc39.example.net", 6, 50, 122, 906], "ok": 1149, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-6-mc54.example.net", 26, 50, 142, 4566], "ok": 1102, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-63-mc54.example.net", 23, 50, 151, 2693], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-351-mc91.example.net", 11, 50, 307, 2361], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-6-mc57.example.net", 26, 50, 342, 566], "ok": 1046, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-77-mc85.example.net", 17, 50, 369, 3347], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-31-mc93.example.net", 31, 50, 167, 4341], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-81-mc95.example.net", 1, 50, 417, 1891], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-287-mc9.example.net", 7, 50, 239, 3157], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-200-mc55.example.net", 20, 50, 120, 3700], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-263-mc41.example.net", 3, 50, 251, 2393], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-153-mc78.example.net", 33, 50, 281, 4683], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-162-mc47.example.net", 2, 50, 214, 3782], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-415-mc8.example.net", 15, 50, 375, 3565], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-261-mc90.example.net", 1, 50, 377, 2371], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-84-mc74.example.net", 24, 50, 28, 1424], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-307-mc55.example.net", 27, 50, 379, 3377], "ok": 1070, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-401-mc87.example.net", 1, 50, 257, 1411], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-312-mc33.example.net", 32, 50, 364, 432], "ok": 1014, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-100-mc40.example.net", 20, 50, 120, 3100], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-237-mc24.example.net", 37, 50, 389, 3607], "ok": 1041, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-292-mc61.example.net", 12, 50, 24, 4212], "ok": 1155, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-25-mc10.example.net", 5, 50, 245, 1775], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-411-mc31.example.net", 11, 50, 27, 1521], "ok": 1152, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-341-mc35.example.net", 21, 50, 237, 1751], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-184-mc44.example.net", 24, 50, 28, 2024], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-435-mc78.example.net", 35, 50, 315, 2785], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-24-mc86.example.net", 4, 50, 408, 2764], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-444-mc56.example.net", 4, 50, 248, 1884], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-268-mc86.example.net", 28, 50, 336, 948], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-352-mc43.example.net", 12, 50, 344, 2372], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-313-mc4.example.net", 13, 50, 101, 943], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-234-mc90.example.net", 34, 50, 78, 3574], "ok": 1108, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-208-mc83.example.net", 28, 50, 416, 4788], "ok": 1072, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-455-mc54.example.net", 35, 50, 155, 2505], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-364-mc30.example.net", 24, 50, 188, 504], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-368-mc0.example.net", 8, 50, 36, 4048], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-290-mc5.example.net", 30, 50, 250, 4690], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-41-mc52.example.net", 1, 50, 137, 2451], "ok": 1158, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-9-mc96.example.net", 29, 50, 53, 4599], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-57-mc60.example.net", 17, 50, 329, 627], "ok": 1058, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-316-mc81.example.net", 36, 50, 312, 476], "ok": 1036, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-252-mc51.example.net", 12, 50, 144, 1772], "ok": 1125, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-473-mc38.example.net", 33, 50, 321, 3203], "ok": 1059, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-74-mc88.example.net", 14, 50, 58, 2314], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-339-mc62.example.net", 19, 50, 163, 1729], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-176-mc65.example.net", 16, 50, 132, 2936], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-352-mc4.example.net", 32, 50, 244, 4872], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-50-mc33.example.net", 30, 50, 370, 1050], "ok": 1065, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-312-mc5.example.net", 12, 50, 264, 3932], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-385-mc94.example.net", 5, 50, 365, 2735], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-112-mc89.example.net", 32, 50, 364, 3232], "ok": 1053, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-473-mc25.example.net", 33, 50, 121, 4203], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-48-mc40.example.net", 8, 50, 196, 2528], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-107-mc49.example.net", 7, 50, 279, 4677], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-375-mc62.example.net", 15, 50, 295, 2125], "ok": 1122, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-278-mc49.example.net", 38, 50, 106, 3058], "ok": 1023, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-442-mc11.example.net", 22, 50, 274, 1362], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-2-mc53.example.net", 22, 50, 194, 4522], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-283-mc95.example.net", 23, 50, 191, 2613], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-439-mc84.example.net", 19, 50, 363, 329], "ok": 1040, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-47-mc14.example.net", 27, 50, 259, 1017], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-73-mc8.example.net", 33, 50, 321, 3803], "ok": 1072, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-253-mc18.example.net", 33, 50, 281, 1283], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-371-mc9.example.net", 11, 50, 147, 1081], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-182-mc95.example.net", 2, 50, 254, 502], "ok": 1089, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-151-mc24.example.net", 31, 50, 207, 4661], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-234-mc31.example.net", 14, 50, 378, 74], "ok": 974, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-268-mc75.example.net", 28, 50, 336, 4948], "ok": 1068, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-247-mc1.example.net", 7, 50, 159, 4717], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-199-mc87.example.net", 19, 50, 283, 3689], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-337-mc11.example.net", 37, 50, 189, 4207], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-477-mc33.example.net", 17, 50, 169, 2747], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-458-mc5.example.net", 18, 50, 166, 4038], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-14-mc66.example.net", 34, 50, 38, 654], "ok": 1075, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-438-mc11.example.net", 18, 50, 126, 1318], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-456-mc5.example.net", 36, 50, 392, 516], "ok": 1017, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-248-mc66.example.net", 28, 50, 296, 1228], "ok": 1086, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-69-mc28.example.net", 29, 50, 373, 2759], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-51-mc33.example.net", 11, 50, 307, 4561], "ok": 1111, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-57-mc86.example.net", 17, 50, 329, 2627], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-242-mc11.example.net", 22, 50, 274, 3162], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-453-mc8.example.net", 13, 50, 381, 983], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-380-mc80.example.net", 20, 50, 280, 1180], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-79-mc69.example.net", 19, 50, 243, 369], "ok": 1058, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-461-mc84.example.net", 21, 50, 77, 3071], "ok": 1098, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-81-mc83.example.net", 21, 50, 117, 1391], "ok": 1135, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-104-mc63.example.net", 24, 50, 68, 4144], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-120-mc58.example.net", 20, 50, 360, 4820], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-361-mc52.example.net", 21, 50, 277, 1471], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-10-mc29.example.net", 30, 50, 90, 1610], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-144-mc30.example.net", 4, 50, 248, 2084], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-2-mc56.example.net", 2, 50, 94, 22], "ok": 1009, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-94-mc43.example.net", 14, 50, 298, 4034], "ok": 1079, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-150-mc92.example.net", 10, 50, 270, 150], "ok": 988, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-289-mc70.example.net", 29, 50, 413, 1679], "ok": 1057, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-446-mc85.example.net", 6, 50, 122, 3906], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-73-mc7.example.net", 13, 50, 221, 2303], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-209-mc8.example.net", 9, 50, 353, 4299], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-267-mc81.example.net", 7, 50, 399, 3437], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-157-mc44.example.net", 37, 50, 229, 1727], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-37-mc42.example.net", 17, 50, 89, 4907], "ok": 1131, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-478-mc33.example.net", 38, 50, 106, 1258], "ok": 1028, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-215-mc60.example.net", 15, 50, 175, 3365], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-52-mc54.example.net", 12, 50, 144, 2572], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-85-mc46.example.net", 25, 50, 265, 3435], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-169-mc70.example.net", 29, 50, 173, 1359], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-157-mc59.example.net", 37, 50, 229, 3727], "ok": 1079, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-192-mc90.example.net", 32, 50, 324, 2112], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-369-mc34.example.net", 9, 50, 73, 1059], "ok": 1124, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-370-mc5.example.net", 10, 50, 310, 70], "ok": 969, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-377-mc94.example.net", 37, 50, 269, 1647], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-291-mc84.example.net", 31, 50, 87, 701], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-284-mc67.example.net", 24, 50, 28, 4624], "ok": 1126, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-300-mc57.example.net", 20, 50, 120, 3300], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-257-mc20.example.net", 17, 50, 329, 2827], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-17-mc36.example.net", 17, 50, 49, 187], "ok": 1057, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-319-mc13.example.net", 39, 50, 223, 509], "ok": 987, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-3-mc93.example.net", 23, 50, 231, 3533], "ok": 1102, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-138-mc79.example.net", 18, 50, 126, 4518], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-284-mc15.example.net", 24, 50, 228, 1624], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-417-mc39.example.net", 17, 50, 249, 1587], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-110-mc56.example.net", 10, 50, 390, 1710], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-160-mc9.example.net", 20, 50, 240, 1260], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-97-mc60.example.net", 17, 50, 209, 67], "ok": 980, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-210-mc75.example.net", 30, 50, 290, 4810], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-413-mc26.example.net", 33, 50, 201, 1043], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-262-mc49.example.net", 2, 50, 414, 382], "ok": 1031, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-50-mc22.example.net", 30, 50, 370, 1050], "ok": 1061, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-332-mc40.example.net", 12, 50, 304, 652], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-62-mc3.example.net", 22, 50, 114, 3682], "ok": 1108, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-431-mc29.example.net", 11, 50, 67, 4241], "ok": 1140, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-269-mc17.example.net", 9, 50, 273, 2459], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-305-mc65.example.net", 25, 50, 305, 1355], "ok": 1069, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-329-mc12.example.net", 29, 50, 93, 2119], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-416-mc54.example.net", 36, 50, 112, 3076], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-69-mc70.example.net", 29, 50, 173, 2759], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-481-mc26.example.net", 1, 50, 217, 2291], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-143-mc57.example.net", 3, 50, 411, 3073], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-426-mc52.example.net", 6, 50, 282, 2186], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-271-mc63.example.net", 11, 50, 347, 4481], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-198-mc27.example.net", 18, 50, 246, 3678], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-258-mc81.example.net", 38, 50, 266, 338], "ok": 912, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-102-mc18.example.net", 22, 50, 394, 4122], "ok": 1064, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-113-mc58.example.net", 33, 50, 201, 2243], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-298-mc43.example.net", 18, 50, 246, 3278], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-14-mc52.example.net", 14, 50, 338, 3154], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-94-mc68.example.net", 34, 50, 198, 4534], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-196-mc58.example.net", 16, 50, 172, 1656], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-46-mc21.example.net", 6, 50, 322, 2506], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-71-mc38.example.net", 31, 50, 47, 781], "ok": 1136, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-40-mc75.example.net", 20, 50, 400, 940], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-318-mc8.example.net", 38, 50, 186, 4498], "ok": 1017, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-83-mc54.example.net", 23, 50, 191, 413], "ok": 1065, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-481-mc25.example.net", 21, 50, 317, 3791], "ok": 1112, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-333-mc14.example.net", 13, 50, 341, 663], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-399-mc26.example.net", 19, 50, 83, 3889], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-425-mc22.example.net", 25, 50, 145, 2675], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-354-mc13.example.net", 34, 50, 118, 894], "ok": 1078, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-272-mc18.example.net", 32, 50, 284, 1992], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-225-mc35.example.net", 25, 50, 145, 475], "ok": 1056, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-246-mc51.example.net", 6, 50, 122, 1706], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-245-mc67.example.net", 5, 50, 85, 4695], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-478-mc51.example.net", 38, 50, 306, 3258], "ok": 983, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-447-mc34.example.net", 27, 50, 59, 417], "ok": 1079, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-72-mc11.example.net", 32, 50, 84, 2792], "ok": 1120, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-172-mc62.example.net", 12, 50, 184, 1892], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-356-mc79.example.net", 16, 50, 292, 3416], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-302-mc87.example.net", 2, 50, 294, 822], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-206-mc65.example.net", 6, 50, 242, 2266], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-355-mc13.example.net", 35, 50, 155, 2905], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-380-mc1.example.net", 0, 50, 380, 4680], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-18-mc46.example.net", 18, 50, 86, 198], "ok": 1043, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-343-mc82.example.net", 3, 50, 211, 3273], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-27-mc50.example.net", 27, 50, 419, 297], "ok": 1007, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-307-mc64.example.net", 7, 50, 79, 2877], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-439-mc66.example.net", 19, 50, 163, 1329], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-3-mc67.example.net", 23, 50, 231, 1533], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-262-mc84.example.net", 2, 50, 414, 2382], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-313-mc16.example.net", 13, 50, 101, 4943], "ok": 1137, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-265-mc46.example.net", 5, 50, 125, 4415], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-231-mc50.example.net", 11, 50, 67, 4041], "ok": 1137, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-223-mc83.example.net", 23, 50, 271, 1453], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-484-mc84.example.net", 24, 50, 228, 1824], "ok": 1077, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-482-mc49.example.net", 2, 50, 254, 4302], "ok": 1133, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-148-mc78.example.net", 28, 50, 296, 628], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-64-mc17.example.net", 24, 50, 388, 4704], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-147-mc30.example.net", 27, 50, 259, 617], "ok": 1074, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-61-mc44.example.net", 1, 50, 377, 1171], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-62-mc58.example.net", 22, 50, 114, 1682], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-346-mc36.example.net", 26, 50, 222, 2806], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-410-mc70.example.net", 30, 50, 290, 4010], "ok": 1096, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-56-mc69.example.net", 36, 50, 192, 116], "ok": 997, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-267-mc15.example.net", 7, 50, 199, 1437], "ok": 1099, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-76-mc89.example.net", 16, 50, 132, 4336], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-29-mc75.example.net", 29, 50, 93, 319], "ok": 1054, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc26.example.net", 30, 50, 250, 1490], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-322-mc51.example.net", 2, 50, 134, 542], "ok": 1123, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-272-mc88.example.net", 32, 50, 84, 4992], "ok": 1108, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-32-mc93.example.net", 32, 50, 204, 2352], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-27-mc56.example.net", 27, 50, 219, 297], "ok": 1030, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-135-mc11.example.net", 15, 50, 415, 2485], "ok": 1090, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-54-mc52.example.net", 14, 50, 218, 1594], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-226-mc2.example.net", 6, 50, 282, 3986], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-149-mc3.example.net", 9, 50, 33, 3139], "ok": 1147, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-235-mc17.example.net", 35, 50, 115, 2585], "ok": 1116, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-104-mc38.example.net", 4, 50, 368, 4644], "ok": 1118, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-405-mc61.example.net", 5, 50, 205, 455], "ok": 1081, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-183-mc89.example.net", 23, 50, 191, 2013], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-472-mc87.example.net", 12, 50, 184, 3692], "ok": 1109, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-96-mc61.example.net", 36, 50, 72, 1556], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-144-mc76.example.net", 4, 50, 48, 2084], "ok": 1128, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-105-mc41.example.net", 25, 50, 105, 4155], "ok": 1091, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-380-mc83.example.net", 20, 50, 80, 1180], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-444-mc63.example.net", 4, 50, 48, 2884], "ok": 1146, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-297-mc70.example.net", 17, 50, 209, 1267], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-237-mc56.example.net", 17, 50, 89, 1107], "ok": 1132, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-452-mc4.example.net", 32, 50, 44, 1472], "ok": 1105, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-386-mc62.example.net", 26, 50, 302, 1246], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-30-mc42.example.net", 30, 50, 330, 3330], "ok": 1063, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-343-mc2.example.net", 23, 50, 111, 1773], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-492-mc52.example.net", 12, 50, 224, 412], "ok": 1059, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-38-mc36.example.net", 18, 50, 126, 918], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-121-mc94.example.net", 21, 50, 397, 1831], "ok": 1097, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-179-mc64.example.net", 39, 50, 143, 2469], "ok": 1004, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-292-mc69.example.net", 32, 50, 124, 4712], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-296-mc76.example.net", 36, 50, 72, 1756], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-408-mc40.example.net", 8, 50, 116, 1488], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-136-mc23.example.net", 36, 50, 152, 2996], "ok": 1107, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-192-mc55.example.net", 12, 50, 224, 1612], "ok": 1129, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-161-mc42.example.net", 21, 50, 77, 4271], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-329-mc16.example.net", 29, 50, 93, 2119], "ok": 1127, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-351-mc69.example.net", 31, 50, 207, 2861], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-317-mc70.example.net", 17, 50, 49, 987], "ok": 1149, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-22-mc80.example.net", 22, 50, 234, 3242], "ok": 1095, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-83-mc65.example.net", 23, 50, 191, 1413], "ok": 1082, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-26-mc16.example.net", 26, 50, 182, 2286], "ok": 1106, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-359-mc26.example.net", 19, 50, 403, 2449], "ok": 1067, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-347-mc75.example.net", 27, 50, 59, 817], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-145-mc37.example.net", 25, 50, 185, 4595], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-133-mc89.example.net", 33, 50, 41, 4963], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-129-mc86.example.net", 29, 50, 293, 1919], "ok": 1087, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-423-mc50.example.net", 23, 50, 271, 2653], "ok": 1110, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-41-mc88.example.net", 21, 50, 37, 4951], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-246-mc36.example.net", 6, 50, 322, 2706], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-353-mc46.example.net", 13, 50, 181, 383], "ok": 1080, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-184-mc55.example.net", 24, 50, 228, 4024], "ok": 1104, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-317-mc35.example.net", 37, 50, 149, 3487], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-9-mc49.example.net", 9, 50, 153, 3099], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-136-mc92.example.net", 16, 50, 252, 3496], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-430-mc80.example.net", 10, 50, 30, 3230], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-309-mc62.example.net", 29, 50, 253, 4399], "ok": 1092, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-216-mc86.example.net", 16, 50, 412, 376], "ok": 1035, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-210-mc0.example.net", 10, 50, 390, 4310], "ok": 1101, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-483-mc31.example.net", 3, 50, 91, 4313], "ok": 1134, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-458-mc37.example.net", 38, 50, 66, 3538], "ok": 1017, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-136-mc91.example.net", 36, 50, 152, 1996], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-35-mc36.example.net", 15, 50, 415, 3885], "ok": 1066, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-462-mc66.example.net", 2, 50, 214, 3582], "ok": 1139, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-175-mc5.example.net", 15, 50, 295, 925], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-275-mc36.example.net", 15, 50, 295, 525], "ok": 1083, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-74-mc3.example.net", 34, 50, 158, 4814], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-428-mc13.example.net", 28, 50, 56, 708], "ok": 1119, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-363-mc26.example.net", 3, 50, 251, 4993], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-239-mc39.example.net", 19, 50, 363, 2129], "ok": 1085, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-433-mc86.example.net", 13, 50, 141, 1263], "ok": 1103, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-275-mc29.example.net", 15, 50, 295, 1525], "ok": 1100, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-142-mc10.example.net", 2, 50, 174, 2062], "ok": 1144, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-255-mc95.example.net", 35, 50, 155, 3305], "ok": 1076, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-482-mc22.example.net", 22, 50, 354, 2802], "ok": 1073, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-77-mc24.example.net", 17, 50, 169, 1347], "ok": 1138, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-223-mc59.example.net", 3, 50, 171, 953], "ok": 1114, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-92-mc82.example.net", 12, 50, 224, 2012], "ok": 1115, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-385-mc12.example.net", 25, 50, 65, 2235], "ok": 1125, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-496-mc62.example.net", 16, 50, 172, 3456], "ok": 1113, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-90-mc73.example.net", 30, 50, 50, 4490], "ok": 1093, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-364-mc31.example.net", 4, 50, 288, 2004], "ok": 1117, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-208-mc56.example.net", 8, 50, 316, 1288], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-272-mc95.example.net", 32, 50, 84, 3992], "ok": 1084, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-252-mc32.example.net", 12, 50, 344, 1772], "ok": 1088, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
+{"fn": "health_score", "args": ["node-355-mc27.example.net", 35, 50, 155, 2905], "ok": 1094, "post": true,"from":{"source":"tests","file":"mchost.py","line":20}}
