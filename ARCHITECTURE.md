@@ -18,7 +18,11 @@ mchost (Rust CLI, src/)
 ├── doctor    Java >=25, port bebas, eula, footprint
 ├── status    Versi terpasang, MOTD/port, IP LAN untuk pemain, ukuran folder
 ├── backup    Salin world + config + mods (paling aman saat server stop)
-└── update    Refresh Fabric API (pin tetap) + mchost-core dari GitHub Release
+├── update    Refresh Fabric API (pin tetap) + mchost-core dari GitHub Release
+└── ui        Panel web lokal di 127.0.0.1 (src/ui.rs + src/ui.html embedded):
+              status instance, alamat pemain (IP termask default, toggle),
+              start/stop server yang dikelola panel, konsol + log langsung.
+              API JSON bertoken per-sesi; tidak pernah bind ke jaringan luar.
 
 mods/mchost-core (Fabric, server-only, Java 25, tanpa mappings — 26.1 unobfuscated)
 ├── /home family     /sethome /home /delhome /homes (JSON di folder world)
@@ -116,8 +120,8 @@ sesudah mining penghalang di sekitarnya.
 
 1. Uji anti-xray dari klien sungguhan + pre-gen chunk server-only +
    world-border awal.
-2. TUI ala `htop`/`tmux` di dalam `mchost run --tui` (beta memakai konsol
-   server langsung, yang sudah nyaman di SSH).
+2. TUI terminal opsional ala `htop` — panel web lokal (`mchost ui`) sudah
+   jadi jalur utama; konsol server langsung tetap ada di `mchost run`.
 3. Panel HTTP lokal opsional (token, bind localhost) — hanya kalau CLI
    terbukti kurang.
 4. Profil 384M eksperimental untuk VPS mungil (butuh bukti MSPT, bukan klaim).

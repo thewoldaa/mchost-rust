@@ -13,7 +13,7 @@ fn server_port_of(dir: &Path) -> u16 {
         .unwrap_or(25565)
 }
 
-fn address_dns_line(addr: &str, port: u16) -> String {
+pub(crate) fn address_dns_line(addr: &str, port: u16) -> String {
     let a = util::analyze_player_address(addr, port);
     if a.is_ip {
         format!("[IP] {} adalah IP literal (tidak perlu DNS)", a.host)
@@ -35,7 +35,7 @@ fn address_dns_line(addr: &str, port: u16) -> String {
     }
 }
 
-fn verified_line(m: &Manifest, addr: &str) -> String {
+pub(crate) fn verified_line(m: &Manifest, addr: &str) -> String {
     let (host, _) = util::split_player_address(addr);
     match &m.address_verified_host {
         Some(h) if *h == host => format!("[TERVERIFIKASI TXT] kontrol DNS {host} terbukti (dikonfirmasi {})", m.address_verified_utc.as_deref().unwrap_or("?")),

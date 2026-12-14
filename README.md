@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.03`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.04`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -61,6 +61,29 @@ dengan ruang besar.
 Profil memori (`--memory`): `512M` (view 4 / sim 3), `1G` (default, view 6 /
 sim 4), `2G` (view 8 / sim 6). Detail flag JVM + trade-off: `src/profile.rs`.
 
+## Panel web lokal (UI)
+
+```sh
+mchost ui --dir instances/smp            # cetak URL + token, lalu buka di browser
+mchost ui --dir instances/smp --open     # langsung buka browser
+mchost ui --dir instances/smp --port 9000
+```
+
+Panel jalan hanya di `127.0.0.1` (tidak pernah ke jaringan luar) dan
+API-nya dilindungi token per-sesi yang dicetak CLI saat start — jangan
+teruskan port panel ini ke internet. Isinya: status instance, alamat
+pemain (IP **disamarkan secara default**, ada tombol tampilkan/sembunyikan
+untuk screenshot yang aman), tombol Mulai/Stop server, konsol, dan log
+langsung. Semua tetap dikendalikan dari CLI yang sama; perintah lama
+(`install`, `run`, `status`, `address`, `backup`, `update`, `doctor`)
+tidak berubah. Uji otomatis panel: `python scripts/check_ui.py`.
+
+![Panel web lokal mchost](docs/ui-web-sample.png)
+
+Screenshot terminal (`mchost status`, IP juga ter-mask):
+
+![UI terminal mchost status](docs/ui-status-sample.png)
+
 Perintah lain:
 
 ```sh
@@ -94,7 +117,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.03`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.04`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.

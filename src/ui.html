@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mchost — panel kontrol lokal</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:#0e1116; color:#e6edf3; }
+  header { display:flex; align-items:center; gap:14px; padding:16px 22px; background:#161b22; border-bottom:1px solid #30363d; }
+  .logo { font-size:24px; font-weight:800; letter-spacing:.5px; }
+  .logo span { color:#58a6ff; }
+  .sub { color:#8b949e; font-size:13px; }
+  .pill { margin-left:auto; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; }
+  .pill.on { background:#1d3a24; color:#7ee787; border:1px solid #2ea043; }
+  .pill.off { background:#3a241d; color:#ffa657; border:1px solid #895838; }
+  main { max-width:1180px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:12px; padding:16px 18px; }
+  .card h2 { margin:0 0 12px; font-size:15px; text-transform:uppercase; letter-spacing:.8px; color:#8b949e; }
+  .wide { grid-column: 1 / -1; }
+  .row { display:flex; justify-content:space-between; gap:14px; padding:5px 0; border-bottom:1px dashed #21262d; font-size:14px; }
+  .row:last-child { border-bottom:none; }
+  .k { color:#8b949e; } .v { font-family: ui-monospace, Consolas, monospace; text-align:right; word-break:break-all; }
+  .v.hl { color:#ffd64d; font-weight:700; }
+  button { background:#21262d; color:#e6edf3; border:1px solid #30363d; border-radius:8px; padding:8px 16px; font-size:14px; cursor:pointer; }
+  button:hover { background:#30363d; }
+  button.primary { background:#1f6feb; border-color:#1f6feb; color:#fff; }
+  button.primary:hover { background:#2f81f7; }
+  button.danger { background:#8e2f26; border-color:#8e2f26; color:#fff; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .note { color:#8b949e; font-size:13px; margin-top:10px; line-height:1.5; }
+  #logs { background:#0d1117; border:1px solid #21262d; border-radius:8px; padding:12px; height:340px; overflow-y:auto;
+          font-family: ui-monospace, Consolas, monospace; font-size:12.5px; line-height:1.45; white-space:pre-wrap; word-break:break-all; }
+  .consolebar { display:flex; gap:10px; margin-top:12px; }
+  #cmd { flex:1; background:#0d1117; color:#e6edf3; border:1px solid #30363d; border-radius:8px; padding:9px 12px;
+         font-family: ui-monospace, Consolas, monospace; font-size:14px; }
+  .ok { color:#7ee787; } .warn { color:#ffa657; } .bad { color:#ff7b72; }
+  @media (max-width:800px){ main{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">m<span>chost</span></div>
+  <div class="sub">panel kontrol lokal · 127.0.0.1 · hanya di mesin ini</div>
+  <div id="statePill" class="pill off">server: tidak jalan (di panel ini)</div>
+</header>
+<main>
+  <section class="card">
+    <h2>Status instance</h2>
+    <div id="statusRows"><div class="row"><span class="k">memuat…</span></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Alamat untuk pemain</h2>
+    <div id="addressRows"><div class="row"><span class="k">memuat…</span></div></div>
+    <div class="btns">
+      <button id="toggleIp" type="button">Tampilkan IP</button>
+    </div>
+    <p class="note">IP disamarkan secara default supaya aman untuk screenshot/share.
+      Alamat custom/domain diatur dari CLI: <code>mchost address --set domainkamu.com</code></p>
+  </section>
+
+  <section class="card wide">
+    <h2>Kontrol server</h2>
+    <div class="btns">
+      <button id="btnStart" class="primary" type="button">▶ Mulai server</button>
+      <button id="btnStop" class="danger" type="button">■ Stop server</button>
+    </div>
+    <p class="note">Start/Stop di sini mengelola proses Minecraft yang dijalankan panel ini.
+      Server yang sedang jalan dari terminal lain (<code>mchost run</code>) tidak ikut terpengaruh —
+      panel menandainya sebagai tidak dikelola panel.</p>
+    <div id="controlMsg" class="note"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Konsol server</h2>
+    <div id="logs">(log muncul setelah server dimulai dari panel)</div>
+    <form class="consolebar" id="consoleForm">
+      <input id="cmd" placeholder="ketik perintah server, mis: say halo / mchost perf / stop" autocomplete="off">
+      <button class="primary" type="submit">Kirim</button>
+    </form>
+    <p class="note">Perintah sekali ketik dikirim utuh ke konsol server. Tips: <code>mchost perf</code> (TPS/MSPT), <code>list</code>, <code>stop</code>.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var token = qs.get("t") || "";
+  if (token) { sessionStorage.setItem("mchost_token", token); history.replaceState(null, "", location.pathname); }
+  else { token = sessionStorage.getItem("mchost_token") || ""; }
+  var showIp = false;
+
+  function maskIpText(s) {
+    if (showIp || s == null) return s;
+    return String(s).replace(/\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g, "$1.$2.x.x");
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ "X-MCHOST-Token": token }, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+    });
+  }
+  function row(k, v, hl) {
+    return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v' + (hl ? " hl" : "") + '">' + esc(maskIpText(v)) + '</span></div>';
+  }
+
+  var toggleBtn = document.getElementById("toggleIp");
+  toggleBtn.addEventListener("click", function () {
+    showIp = !showIp;
+    toggleBtn.textContent = showIp ? "Sembunyikan IP" : "Tampilkan IP";
+    refresh();
+  });
+
+  function setMsg(t) { document.getElementById("controlMsg").textContent = t || ""; }
+
+  function refresh() {
+    api("/api/status").then(function (r) {
+      if (!r.ok) { document.getElementById("statusRows").innerHTML = row("error", "token tidak valid / server UI bermasalah"); return; }
+      var s = r.body, inm = s.instance || {};
+      document.getElementById("statusRows").innerHTML =
+        row("folder instance", inm.dir) + row("mchost", inm.mchost) + row("Minecraft", inm.minecraft) +
+        row("Fabric Loader", inm.fabric_loader) + row("Fabric API", inm.fabric_api) + row("profil memori", inm.memory_profile) +
+        row("mod mchost", inm.core_mod_jar || "(tidak terpasang)") + row("MOTD", inm.motd) +
+        row("port", inm.port) + row("footprint", inm.footprintMb + " MB") + row("mods", (inm.mods || []).join(", ") || "(kosong)");
+      document.getElementById("addressRows").innerHTML =
+        row("LAN / default", s.lanAddress, true) + row("Custom", s.customAddress || "(belum diatur)") +
+        row("DNS", s.dnsLine || "-") + row("Kepemilikan", s.ownershipLine || "-") +
+        row("Contoh", "play.domainkamu.com / 203.0.x.x:25566");
+      var pill = document.getElementById("statePill");
+      if (s.managedRunning) { pill.className = "pill on"; pill.textContent = "server: berjalan (dikelola panel)"; }
+      else { pill.className = "pill off"; pill.textContent = "server: tidak jalan (di panel ini)"; }
+      document.getElementById("btnStart").disabled = !!s.managedRunning;
+      document.getElementById("btnStop").disabled = !s.managedRunning;
+    }).catch(function () {});
+    // logs
+    api("/api/logs?n=250").then(function (r) {
+      if (!r.ok) return;
+      var box = document.getElementById("logs");
+      var nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+      box.textContent = (r.body.lines || []).join("\n") || "(belum ada log — mulai server dari panel)";
+      if (nearBottom) box.scrollTop = box.scrollHeight;
+    }).catch(function () {});
+  }
+
+  document.getElementById("btnStart").addEventListener("click", function () {
+    setMsg("memulai server… unduhan pertama sudah selesai = langsung boot, tunggu log 'Done'.");
+    api("/api/start", { method: "POST" }).then(function (r) { setMsg(r.body.message || ("status " + r.status)); refresh(); });
+  });
+  document.getElementById("btnStop").addEventListener("click", function () {
+    api("/api/stop", { method: "POST" }).then(function (r) { setMsg(r.body.message || "stop dikirim"); refresh(); });
+  });
+  document.getElementById("consoleForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("cmd");
+    var cmd = input.value.trim();
+    if (!cmd) return;
+    api("/api/console", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: cmd }) })
+      .then(function (r) { setMsg(r.ok ? "perintah terkirim: " + cmd : ("gagal: " + (r.body.message || r.status))); if (r.ok) input.value = ""; refresh(); });
+  });
+
+  refresh();
+  setInterval(refresh, 2000);
+})();
+</script>
+</body>
+</html>

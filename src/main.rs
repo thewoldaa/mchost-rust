@@ -3,6 +3,7 @@ mod ops;
 mod pins;
 mod profile;
 mod run;
+mod ui;
 mod util;
 
 use std::path::PathBuf;
@@ -17,7 +18,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.03-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.04-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -111,6 +112,17 @@ enum Commands {
         #[arg(long)]
         core_jar: Option<PathBuf>,
     },
+    /// Buka panel kontrol web lokal (127.0.0.1): status, mulai/stop server, konsol, log — tetap dikendalikan dari CLI ini
+    Ui {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Port panel web lokal (default 8787)
+        #[arg(long, default_value_t = 8787)]
+        port: u16,
+        /// Otomatis buka browser ke panel
+        #[arg(long)]
+        open: bool,
+    },
     /// Cetak versi yang ter-pin di beta ini
     Pins,
 }
@@ -164,6 +176,7 @@ fn main() -> Result<()> {
         } => ops::set_address(&util::resolve_dir(dir), set, clear, verify, check)?,
         Commands::Backup { dir, out } => ops::backup(&util::resolve_dir(dir), out)?,
         Commands::Update { dir, core_jar } => ops::update(&util::resolve_dir(dir), core_jar)?,
+        Commands::Ui { dir, port, open } => ui::serve(&util::resolve_dir(dir), port, open)?,
         Commands::Pins => {
             println!("mchost          : {}", pins::MCHOST_VERSION);
             println!("minecraft       : {}", pins::MINECRAFT_VERSION);
