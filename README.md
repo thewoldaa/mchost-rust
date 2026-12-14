@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.11`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.12`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -68,6 +68,14 @@ sim 4), `2G` (view 8 / sim 6). Detail flag JVM + trade-off: `src/profile.rs`.
 
 Exe hasil unduhan dari GitHub Release tidak otomatis muncul di Start Menu.
 Pasang dirinya sekali saja:
+
+> **Double-click exe tanpa argumen sekarang membuka menu interaktif**
+> (Buka Panel Web / Pasang sebagai Aplikasi / Jalankan Server / Pasang
+> Instance) — tidak lagi help yang langsung hilang. Pertama kali dijalankan
+> dari Downloads, Windows SmartScreen bisa berkata "Windows protected your
+> PC" karena exe belum ditandatangani: klik **More info → Run anyway**
+> sekali saja. Setelah `install-app`, salinan di `%LOCALAPPDATA%\Programs\mchost\`
+> tidak membawa tanda unduhan itu lagi.
 
 ```powershell
 .\mchost-windows-x64.exe install-app --dir instances\smp
@@ -184,7 +192,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.11`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.12`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.

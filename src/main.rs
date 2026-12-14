@@ -8,9 +8,10 @@ mod tray;
 mod ui;
 mod util;
 
+use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 
 use install::{InstallOptions, Manifest};
 use profile::MemoryProfile;
@@ -20,10 +21,10 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.11-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.12-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
 }
 
 #[derive(Subcommand)]
@@ -185,9 +186,94 @@ enum Commands {
     Pins,
 }
 
+/// Pengalaman klik-ganda untuk pengguna non-CLI: exe yang dijalankan tanpa
+/// argumen (mis. double-click di Explorer) membuka menu interaktif, bukan
+/// help yang langsung hilang. Bukan terminal (pipe/skrip) -> tetap help
+/// klasik dengan exit code 2. Paksa menu untuk tes: MCHOST_FORCE_MENU=1.
+fn no_args_experience() -> Result<()> {
+    let interactive = std::io::stdin().is_terminal() || std::env::var("MCHOST_FORCE_MENU").is_ok();
+    if !interactive {
+        let mut cmd = Cli::command();
+        let _ = cmd.print_long_help();
+        println!();
+        std::process::exit(2);
+    }
+    loop {
+        println!("==================================================");
+        println!(
+            "  mchost {} — host server Minecraft Fabric 26.1.2",
+            pins::MCHOST_VERSION
+        );
+        println!("==================================================");
+        println!("  1) Buka Panel Web            (kontrol server dari browser)");
+        println!("  2) Pasang sebagai Aplikasi   (Start Menu + Desktop + tray)");
+        println!("  3) Jalankan Server di sini   (konsol terminal ini)");
+        println!("  4) Pasang / Perbarui Instance (Minecraft + Fabric + mod)");
+        println!("  0) Keluar");
+        print!("Pilih [1]: ");
+        let _ = std::io::stdout().flush();
+        let mut line = String::new();
+        if std::io::stdin().read_line(&mut line)? == 0 {
+            break; // EOF
+        }
+        let dir = util::resolve_dir(None);
+        match line.trim() {
+            "" | "1" => {
+                println!("Membuka panel web di browser... (Ctrl+C untuk menutup panel)");
+                ui::serve(&dir, 8787, true)?;
+            }
+            "2" => {
+                app_install::install_app(&dir)?;
+                println!("Memulai mode tray (ikon di system tray) dan membuka panel...");
+                tray::run(&dir, 8787, true)?;
+            }
+            "3" => {
+                println!("Menjalankan server... (ketik stop untuk berhenti)");
+                run::run_server(&dir, 0)?;
+            }
+            "4" => {
+                if Manifest::load(&dir).is_ok() {
+                    println!(
+                        "Instance sudah terpasang di {} — memperbarui komponen...",
+                        dir.display()
+                    );
+                    ops::update(&dir, None)?;
+                } else {
+                    let tpl = profile::template_by_name("smp")
+                        .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
+                    let opts = InstallOptions {
+                        dir: dir.clone(),
+                        name: "mchost".to_string(),
+                        port: 25565,
+                        max_players: tpl.players,
+                        seed: None,
+                        profile: tpl.memory,
+                        online_mode: true,
+                        core_jar: None,
+                        force_properties: false,
+                        skip_fabric_api: false,
+                        public_address: None,
+                        template_name: tpl.name.to_string(),
+                        gamemode: tpl.gamemode.to_string(),
+                        difficulty: tpl.difficulty.to_string(),
+                        hardcore: tpl.hardcore,
+                    };
+                    install::install(&opts)?;
+                }
+            }
+            "0" | "q" | "keluar" => break,
+            other => println!("Pilihan tidak dikenal: '{other}' — ketik angka 0-4."),
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    match cli.command {
+    let Some(command) = cli.command else {
+        return no_args_experience();
+    };
+    match command {
         Commands::Install {
             data_dir,
             dir,

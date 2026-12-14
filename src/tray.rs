@@ -17,7 +17,7 @@ use crate::util::Result;
 pub fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
     #[cfg(windows)]
     {
-        if tray_win::detach_if_needed() {
+        if tray_win::detach_if_needed(dir, port, open) {
             return Ok(());
         }
         tray_win::run(dir, port, open)
@@ -181,9 +181,9 @@ mod tray_win {
     }
 
     /// Luncurkan ulang diri sebagai proses tersembunyi; true = induk boleh keluar.
-    /// Anak ditandai flag internal `--hidden` (bukan env block manual yang
-    /// rawan ditolak CreateProcessW) dan mewarisi environment induk apa adanya.
-    pub fn detach_if_needed() -> bool {
+    /// Anak selalu dibangun eksplisit sebagai `tray --dir … --port … [--open] --hidden`
+    /// supaya jalur menu klik-ganda (tanpa subcommand) juga bekerja.
+    pub fn detach_if_needed(dir: &Path, port: u16, open: bool) -> bool {
         let raw_args: Vec<String> = std::env::args().collect();
         if raw_args.iter().any(|a| a == "--hidden")
             || std::env::var("MCHOST_HIDDEN").is_ok_and(|v| v == "1")
@@ -194,10 +194,13 @@ mod tray_win {
             return false;
         };
         let exe_s = exe.to_string_lossy().to_string();
-        let mut cmdline = quote(&exe_s);
-        for a in raw_args.iter().skip(1) {
-            cmdline.push(' ');
-            cmdline.push_str(&quote(a));
+        let mut cmdline = format!(
+            "{} tray --dir {} --port {port}",
+            quote(&exe_s),
+            quote(&dir.to_string_lossy())
+        );
+        if open {
+            cmdline.push_str(" --open");
         }
         cmdline.push_str(" --hidden");
         let mut cmdline_w = wide(&cmdline);
