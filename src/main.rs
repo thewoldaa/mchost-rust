@@ -20,7 +20,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.07-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.08-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -83,6 +83,17 @@ enum Commands {
         /// Periksa TXT tantangan + DNS A/AAAA domain custom saat ini
         #[arg(long)]
         check: bool,
+    },
+    /// Tampilkan log server (logs/latest.log); --follow mengikuti baris baru seperti tail -f
+    Logs {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Jumlah baris terakhir yang dicetak dulu
+        #[arg(long, default_value_t = 50)]
+        lines: usize,
+        /// Terus ikuti baris baru
+        #[arg(long)]
+        follow: bool,
     },
     /// Jalankan server; konsol server bisa diketik langsung (stop, say, …), Ctrl+C = stop sopan
     Run {
@@ -206,6 +217,7 @@ fn main() -> Result<()> {
                 m.mchost, m.minecraft, m.fabric_loader, m.fabric_api
             );
         }
+        Commands::Logs { dir, lines, follow } => ops::logs(&util::resolve_dir(dir), lines, follow)?,
         Commands::Run { dir, restart } => run::run_server(&util::resolve_dir(dir), restart)?,
         Commands::Doctor { dir } => ops::doctor(&util::resolve_dir(dir))?,
         Commands::Status { dir } => ops::status(&util::resolve_dir(dir))?,

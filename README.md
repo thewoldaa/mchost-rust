@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.07`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.08`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -121,8 +121,10 @@ mchost tray --dir instances/smp            # atau: mchost ui --dir instances/smp
 
 Perintah tray me-launch dirinya tersembunyi (tanpa jendela konsol) —
 yang terlihat hanya ikon mchost di system tray. Klik kanan ikonnya:
-**Buka Panel Web**, **Mulai/Stop Server Minecraft**, **Keluar**.
-Klik dua kali ikon juga membuka panel. Cocok dibuat jalan otomatis:
+item status server, **Buka Panel Web**, **Buka Konsol (CLI)** (terminal
+yang mengikuti log server — tanpa perlu membuka web), **Mulai/Stop
+Server Minecraft**, **Keluar**. Klik dua kali ikon juga membuka panel.
+Cocok dibuat jalan otomatis:
 buat shortcut ke `mchost.exe` dengan argumen `tray --dir <instance>`
 dan taruh di folder Startup Windows. Di Linux, tray tidak tersedia —
 panel web tetap bisa jalan di background lewat tmux/systemd (lihat ARCHITECTURE.md).
@@ -179,7 +181,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.07`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.08`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.

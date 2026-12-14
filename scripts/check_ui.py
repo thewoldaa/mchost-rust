@@ -97,6 +97,18 @@ def main():
     check("GET /api/backups berbentuk list", st == 200 and "backups" in body)
     st, body = req("GET", base + "/api/activity", token)
     check("GET /api/activity berbentuk list", st == 200 and "lines" in body)
+    st, body = req("GET", base + "/api/doctor", token)
+    doc = json.loads(body) if st == 200 else {}
+    check("GET /api/doctor memuat cek Java", st == 200 and any(c.get("name") == "Java" for c in doc.get("checks", [])))
+    st, body = req("POST", base + "/api/address/set", token, {"address": "play.smprumah.com"})
+    check("POST /api/address/set menyimpan domain", st == 200 and "play.smprumah.com" in body)
+    st, body = req("POST", base + "/api/address/clear", token, {})
+    st2, body2 = req("GET", base + "/api/status", token)
+    st2j = json.loads(body2) if st2 == 200 else {}
+    check("POST /api/address/clear menghapus custom", st == 200 and st2j.get("customAddress") is None)
+    req("POST", base + "/api/address/set", token, {"address": "play.smprumah.com"})
+    st, body = req("POST", base + "/api/install", token, {"template": "smp"})
+    check("POST /api/install saat sudah terpasang -> 409", st == 409)
     st, body = req("POST", base + "/api/settings", token, {"motd": "MCHOST Beta", "maxPlayers": 20})
     check("POST /api/settings (nilai sama) diterima", st == 200)
     st, body = req("POST", base + "/api/schedules", token, {"label": "uji-check", "action": "backup", "everyHours": 24})

@@ -247,6 +247,72 @@ pub(crate) fn stop_server(state: &State) -> std::result::Result<String, String> 
     Ok("perintah stop dikirim; tunggu proses selesai (log 'Stopping')".to_string())
 }
 
+pub(crate) fn dir_of(state: &State) -> &Path {
+    &state.dir
+}
+
+fn doctor_json(state: &State, port: u16) -> serde_json::Value {
+    let mut checks = Vec::new();
+    match util::java_version() {
+        Some((major, line)) => checks.push(json!({
+            "name": "Java", "ok": major >= crate::pins::JAVA_MAJOR_MIN,
+            "detail": format!("{line} (butuh {}+)", crate::pins::JAVA_MAJOR_MIN),
+        })),
+        None => {
+            checks.push(json!({"name": "Java", "ok": false, "detail": "tidak ditemukan di PATH"}))
+        }
+    }
+    match find_launch_jar(&state.dir) {
+        Some(jar) => checks.push(json!({"name": "Server jar", "ok": true, "detail": jar.display().to_string()})),
+        None => checks.push(json!({"name": "Server jar", "ok": false, "detail": "belum terpasang — pakai tombol Pasang Instance / mchost install"})),
+    }
+    let port_free = std::net::TcpListener::bind(("0.0.0.0", port)).is_ok();
+    checks.push(json!({
+        "name": format!("Port {port}"),
+        "ok": port_free,
+        "detail": if port_free { "bebas" } else { "sedang dipakai proses lain" },
+    }));
+    match Manifest::load(&state.dir) {
+        Ok(m) => {
+            checks.push(json!({"name": "Manifest", "ok": true, "detail": format!("mchost {} / MC {}", m.mchost, m.minecraft)}));
+            if let Some(addr) = &m.public_address {
+                let line = crate::ops::address_dns_line(addr, port);
+                let ok = line.starts_with("[OK]") || line.starts_with("[IP]");
+                checks.push(json!({"name": "DNS alamat custom", "ok": ok, "detail": line}));
+                checks.push(json!({"name": "Kepemilikan domain", "ok": m.address_verified_host.is_some(), "detail": crate::ops::verified_line(&m, addr)}));
+            }
+        }
+        Err(_) => checks.push(json!({"name": "Manifest", "ok": false, "detail": "instance belum terpasang lewat mchost"})),
+    }
+    let eula_ok = std::fs::read_to_string(state.dir.join("eula.txt"))
+        .map(|t| t.contains("eula=true"))
+        .unwrap_or(false);
+    checks.push(json!({"name": "EULA", "ok": eula_ok, "detail": if eula_ok { "disetujui" } else { "eula=true belum ada" }}));
+    checks.push(json!({"name": "Footprint", "ok": true, "detail": util::format_mb(util::dir_size(&state.dir))}));
+    json!({"checks": checks})
+}
+
+fn set_custom_address(state: &State, addr: &str) -> std::result::Result<String, String> {
+    let mut manifest = Manifest::load(&state.dir).map_err(|e| e.to_string())?;
+    let (new_host, _) = util::split_player_address(addr);
+    let old_host = manifest
+        .public_address
+        .as_deref()
+        .map(|o| util::split_player_address(o).0);
+    if old_host.as_deref() != Some(new_host.as_str()) {
+        manifest.address_verify_token = None;
+        manifest.address_verified_host = None;
+        manifest.address_verified_utc = None;
+    }
+    manifest.public_address = Some(addr.to_string());
+    manifest.save(&state.dir).map_err(|e| e.to_string())?;
+    activity_log(
+        &state.dir,
+        &format!("alamat custom diganti ke {addr} dari panel web"),
+    );
+    Ok(addr.to_string())
+}
+
 fn status_json(state: &State, port: u16) -> serde_json::Value {
     let running = reap(state);
     let props = util::read_properties(&state.dir.join("server.properties"));
@@ -329,6 +395,14 @@ fn status_json(state: &State, port: u16) -> serde_json::Value {
         .unwrap_or_default();
     json!({
         "managedRunning": running,
+        "pins": {
+            "mchost": crate::pins::MCHOST_VERSION,
+            "minecraft": crate::pins::MINECRAFT_VERSION,
+            "loader": crate::pins::FABRIC_LOADER_VERSION,
+            "installer": crate::pins::FABRIC_INSTALLER_VERSION,
+            "fabricApi": crate::pins::FABRIC_API_VERSION,
+            "javaMin": crate::pins::JAVA_MAJOR_MIN,
+        },
         "lanAddress": lan,
         "customAddress": custom,
         "dnsLine": dns_line,
@@ -535,7 +609,7 @@ fn json_body(v: &serde_json::Value) -> String {
     v.to_string()
 }
 
-fn handle(mut stream: TcpStream, state: &State) {
+fn handle(mut stream: TcpStream, state: &Arc<State>) {
     let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(10)));
     let mut reader = match stream.try_clone() {
         Ok(s) => BufReader::new(s),
@@ -1231,6 +1305,170 @@ fn handle(mut stream: TcpStream, state: &State) {
                     "application/json",
                     &json_body(&json!({"lines": lines})),
                 );
+            }
+            ("GET", "/api/doctor") => {
+                respond(
+                    &mut stream,
+                    200,
+                    "application/json",
+                    &json_body(&doctor_json(state, port)),
+                );
+            }
+            ("POST", "/api/address/set") => {
+                let body_v: serde_json::Value =
+                    serde_json::from_str(&body_text).unwrap_or(serde_json::Value::Null);
+                let addr = body_v
+                    .get("address")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                if addr.is_empty() || addr.contains(char::is_whitespace) {
+                    respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": "alamat kosong/tidak valid"})),
+                    );
+                } else {
+                    match set_custom_address(state, &addr) {
+                        Ok(a) => respond(
+                            &mut stream,
+                            200,
+                            "application/json",
+                            &json_body(
+                                &json!({"message": format!("alamat custom: {}", util::format_player_address(&a, port)), "address": a}),
+                            ),
+                        ),
+                        Err(e) => respond(
+                            &mut stream,
+                            409,
+                            "application/json",
+                            &json_body(&json!({"message": e})),
+                        ),
+                    }
+                }
+            }
+            ("POST", "/api/address/clear") => match Manifest::load(&state.dir) {
+                Ok(mut m) => {
+                    m.public_address = None;
+                    m.address_verify_token = None;
+                    m.address_verified_host = None;
+                    m.address_verified_utc = None;
+                    match m.save(&state.dir) {
+                        Ok(()) => respond(
+                            &mut stream,
+                            200,
+                            "application/json",
+                            &json_body(&json!({"message": "alamat custom dihapus"})),
+                        ),
+                        Err(e) => respond(
+                            &mut stream,
+                            409,
+                            "application/json",
+                            &json_body(&json!({"message": e.to_string()})),
+                        ),
+                    }
+                }
+                Err(e) => respond(
+                    &mut stream,
+                    409,
+                    "application/json",
+                    &json_body(&json!({"message": e.to_string()})),
+                ),
+            },
+            ("POST", "/api/update") => {
+                activity_log(&state.dir, "update dimulai dari panel web");
+                match crate::ops::update(&state.dir, None) {
+                    Ok(()) => {
+                        activity_log(&state.dir, "update selesai dari panel web");
+                        respond(
+                            &mut stream,
+                            200,
+                            "application/json",
+                            &json_body(
+                                &json!({"message": "update selesai (Fabric API pin tetap + mchost-core terbaru)"}),
+                            ),
+                        )
+                    }
+                    Err(e) => respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e.to_string()})),
+                    ),
+                }
+            }
+            ("POST", "/api/install") => {
+                if Manifest::load(&state.dir).is_ok() {
+                    respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": "instance sudah terpasang di folder ini"})),
+                    );
+                } else {
+                    let body_v: serde_json::Value =
+                        serde_json::from_str(&body_text).unwrap_or(serde_json::Value::Null);
+                    let template_name = body_v
+                        .get("template")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("smp")
+                        .to_string();
+                    let tpl = crate::profile::template_by_name(&template_name);
+                    match tpl {
+                        Err(e) => respond(
+                            &mut stream,
+                            409,
+                            "application/json",
+                            &json_body(&json!({"message": e})),
+                        ),
+                        Ok(tpl) => {
+                            let st = Arc::clone(state);
+                            let dir2 = state.dir.clone();
+                            std::thread::spawn(move || {
+                                let opts = crate::install::InstallOptions {
+                                    dir: dir2.clone(),
+                                    name: dir2
+                                        .file_name()
+                                        .map(|n| n.to_string_lossy().to_string())
+                                        .unwrap_or_else(|| "mchost".into()),
+                                    port: 25565,
+                                    max_players: tpl.players,
+                                    seed: None,
+                                    profile: tpl.memory,
+                                    online_mode: true,
+                                    core_jar: None,
+                                    force_properties: false,
+                                    skip_fabric_api: false,
+                                    public_address: None,
+                                    template_name: tpl.name.to_string(),
+                                    gamemode: tpl.gamemode.to_string(),
+                                    difficulty: tpl.difficulty.to_string(),
+                                    hardcore: tpl.hardcore,
+                                };
+                                match crate::install::install(&opts) {
+                                    Ok(_) => {
+                                        activity_log(&dir2, "instance terpasang dari panel web")
+                                    }
+                                    Err(e) => activity_log(
+                                        &dir2,
+                                        &format!("instalasi dari panel gagal: {e}"),
+                                    ),
+                                }
+                                let _ = st;
+                            });
+                            respond(
+                                &mut stream,
+                                200,
+                                "application/json",
+                                &json_body(
+                                    &json!({"message": "instalasi berjalan di background (unduh Minecraft+Fabric, bisa beberapa menit); pantau tab Konsol/aktivitas"}),
+                                ),
+                            );
+                        }
+                    }
+                }
             }
             _ => respond(
                 &mut stream,

@@ -50,11 +50,12 @@ mod tray_win {
         Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
-        DispatchMessageW, GetCursorPos, GetForegroundWindow, GetMessageW, LoadIconW, PostMessageW,
-        PostQuitMessage, RegisterClassW, SetForegroundWindow, TrackPopupMenu, TranslateMessage,
-        IDI_APPLICATION, MF_STRING, MSG, TPM_RIGHTBUTTON, WM_COMMAND, WM_CONTEXTMENU, WM_DESTROY,
-        WM_LBUTTONDBLCLK, WM_NULL, WM_RBUTTONUP, WM_USER, WNDCLASSW,
+        AppendMenuW, CreateIconFromResourceEx, CreatePopupMenu, CreateWindowExW, DefWindowProcW,
+        DestroyMenu, DestroyWindow, DispatchMessageW, GetCursorPos, GetForegroundWindow,
+        GetMessageW, LoadIconW, PostMessageW, PostQuitMessage, RegisterClassW, SetForegroundWindow,
+        TrackPopupMenu, TranslateMessage, HICON, IDI_APPLICATION, MF_GRAYED, MF_SEPARATOR,
+        MF_STRING, MSG, TPM_RIGHTBUTTON, WM_COMMAND, WM_CONTEXTMENU, WM_DESTROY, WM_LBUTTONDBLCLK,
+        WM_NULL, WM_RBUTTONUP, WM_USER, WNDCLASSW,
     };
 
     use crate::ui::{self, UiHandle};
@@ -64,6 +65,99 @@ mod tray_win {
     const CMD_OPEN: usize = 1001;
     const CMD_TOGGLE: usize = 1002;
     const CMD_EXIT: usize = 1003;
+    const CMD_CLI: usize = 1004;
+
+    /// HICON dari assets/mchost.ico yang tertanam di binary (entry terbesar),
+    /// fallback ke icon aplikasi default Windows bila gagal.
+    fn tray_icon() -> HICON {
+        static CACHE: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+        let v = *CACHE.get_or_init(|| unsafe {
+            const ICO: &[u8] = include_bytes!("../assets/mchost.ico");
+            if ICO.len() >= 6 {
+                let count = u16::from_le_bytes([ICO[4], ICO[5]]) as usize;
+                let mut best: Option<(u32, u32)> = None;
+                for i in 0..count {
+                    let off = 6 + i * 16;
+                    if off + 16 > ICO.len() {
+                        break;
+                    }
+                    let size = u32::from_le_bytes([
+                        ICO[off + 8],
+                        ICO[off + 9],
+                        ICO[off + 10],
+                        ICO[off + 11],
+                    ]);
+                    let offset = u32::from_le_bytes([
+                        ICO[off + 12],
+                        ICO[off + 13],
+                        ICO[off + 14],
+                        ICO[off + 15],
+                    ]);
+                    if best.is_none_or(|(bs, _)| size > bs) {
+                        best = Some((size, offset));
+                    }
+                }
+                if let Some((size, offset)) = best {
+                    let h = CreateIconFromResourceEx(
+                        ICO.as_ptr().add(offset as usize),
+                        size,
+                        TRUE,
+                        0x0003_0000, // versi resource 3.0
+                        0,           // cxDesired = ukuran asli
+                        0,           // cyDesired = ukuran asli
+                        0,           // flags
+                    );
+                    if !h.is_null() {
+                        return h as usize;
+                    }
+                }
+            }
+            LoadIconW(GetModuleHandleW(std::ptr::null()), IDI_APPLICATION) as usize
+        });
+        v as HICON
+    }
+
+    /// Buka jendela terminal Windows yang menjalankan `mchost logs --follow`
+    /// supaya log bisa dipantau dari CLI tanpa membuka web.
+    fn launch_cli_console() {
+        let Some(ctx) = CTX.get() else { return };
+        let Ok(exe) = std::env::current_exe() else {
+            return;
+        };
+        let dir = ui::dir_of(&ctx.handle.state);
+        let dir_s = dir.to_string_lossy().to_string();
+        let exe_s = exe.to_string_lossy().to_string();
+        let wt = std::process::Command::new("wt")
+            .args([
+                "-w",
+                "0",
+                "new-tab",
+                "--title",
+                "mchost console",
+                "--startingDirectory",
+                &dir_s,
+                &exe_s,
+                "logs",
+                "--follow",
+                "--dir",
+                &dir_s,
+            ])
+            .spawn();
+        if wt.is_err() {
+            let esc = |s: &str| s.replace('\'', "''");
+            let cmd = format!("& '{}' logs --follow --dir '{}'", esc(&exe_s), esc(&dir_s));
+            let _ = std::process::Command::new("powershell")
+                .args([
+                    "-NoProfile",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-NoExit",
+                    "-Command",
+                    &cmd,
+                ])
+                .spawn();
+        }
+    }
 
     struct TrayCtx {
         url: String,
@@ -178,6 +272,9 @@ mod tray_win {
                                 update_tip(hwnd);
                             }
                         }
+                        CMD_CLI => {
+                            launch_cli_console();
+                        }
                         CMD_EXIT => {
                             if let Some(ctx) = CTX.get() {
                                 let _ = ui::stop_server(&ctx.handle.state);
@@ -198,12 +295,28 @@ mod tray_win {
         if menu.is_null() {
             return;
         }
-        let toggle_label = match CTX.get() {
-            Some(ctx) if ui::is_running(&ctx.handle.state) => "Stop Server Minecraft",
-            _ => "Mulai Server Minecraft",
+        let running = CTX.get().is_some_and(|c| ui::is_running(&c.handle.state));
+        let toggle_label = if running {
+            "Stop Server Minecraft"
+        } else {
+            "Mulai Server Minecraft"
         };
+        let info_label = if running {
+            "mchost — server BERJALAN"
+        } else {
+            "mchost — server berhenti"
+        };
+        AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, wide(info_label).as_ptr());
+        AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
         AppendMenuW(menu, MF_STRING, CMD_OPEN, wide("Buka Panel Web").as_ptr());
+        AppendMenuW(
+            menu,
+            MF_STRING,
+            CMD_CLI,
+            wide("Buka Konsol (CLI) — lihat log di terminal").as_ptr(),
+        );
         AppendMenuW(menu, MF_STRING, CMD_TOGGLE, wide(toggle_label).as_ptr());
+        AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
         AppendMenuW(
             menu,
             MF_STRING,
@@ -220,14 +333,13 @@ mod tray_win {
     }
 
     unsafe fn notify_data(hwnd: HWND, tip: &str) -> NOTIFYICONDATAW {
-        let hinstance = GetModuleHandleW(std::ptr::null());
         let mut data: NOTIFYICONDATAW = std::mem::zeroed();
         data.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
         data.hWnd = hwnd;
         data.uID = 1;
         data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         data.uCallbackMessage = WM_TRAY;
-        data.hIcon = LoadIconW(hinstance, IDI_APPLICATION);
+        data.hIcon = tray_icon();
         for (i, u) in tip.encode_utf16().take(127).enumerate() {
             data.szTip[i] = u;
         }

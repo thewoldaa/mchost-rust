@@ -79,7 +79,12 @@ fn install_windows(instance_dir: &Path) -> Result<()> {
     fs::create_dir_all(&install_dir)?;
     let dest = install_dir.join("mchost.exe");
     if exe != dest {
-        fs::copy(&exe, &dest)?;
+        fs::copy(&exe, &dest).map_err(|e| {
+            format!(
+                "gagal menyalin exe ke {} ({e}). Kemungkinan tray mchost lama sedang berjalan — klik kanan ikon tray -> Keluar dulu, lalu coba lagi.",
+                dest.display()
+            )
+        })?;
         println!("terpasang: {}", dest.display());
     } else {
         println!("sudah berjalan dari folder instalasi: {}", dest.display());

@@ -95,6 +95,11 @@
           <button id="btnVerify" type="button">1. Buat Token TXT</button>
           <button id="btnCheck" type="button">2. Cek Verifikasi</button>
         </div>
+        <div class="formrow">
+          <input id="addrInput" type="text" placeholder="domainkamu.com atau 203.0.113.10:25566" style="flex:1;min-width:200px">
+          <button id="btnAddrSet" type="button">Simpan Alamat</button>
+          <button id="btnAddrClear" type="button">Hapus</button>
+        </div>
         <pre id="verifyOut" class="note box" style="margin-top:10px">Verifikasi domain: buat token, pasang TXT _mchost-verify.&lt;domain&gt; di panel DNS-mu, lalu cek.</pre>
         <p class="note">IP disamarkan secara default supaya aman untuk screenshot/share.
           Alamat custom/domain diatur dari CLI: <code>mchost address --set domainkamu.com</code></p>
@@ -124,6 +129,10 @@
     <section class="card">
       <h2>Aktivitas terakhir</h2>
       <pre id="activityList" class="box">(belum ada aktivitas tercatat)</pre>
+    </section>
+    <section class="card">
+      <h2>Log langsung <button id="btnGoConsole" class="small" type="button" style="float:right">Buka konsol penuh →</button></h2>
+      <pre id="miniLogs" class="box" style="height:158px">(belum ada log — tekan ▶ Mulai server)</pre>
     </section>
   </section>
 
@@ -203,6 +212,30 @@
         “Jalankan” mengeksekusi sekarang juga. Backup terjadwal memakai mekanisme backup yang sama.</p>
       <div id="schedMsg" class="note"></div>
     </section>
+    <section class="card">
+      <h2>Kesiapan (doctor)</h2>
+      <div id="doctorRows"><div class="row"><span class="k">belum dicek — klik Segarkan</span></div></div>
+      <div class="btns"><button id="btnDoctor" type="button">⟳ Cek kesiapan</button></div>
+    </section>
+    <section class="card">
+      <h2>Pasang instance &amp; pembaruan</h2>
+      <p class="note" style="margin-top:0">Kalau folder instance ini belum terpasang, pasang dari sini (unduh Minecraft + Fabric + API + mod, bisa beberapa menit — progresnya terlihat di aktivitas).</p>
+      <div class="formrow">
+        <label>Template
+          <select id="installTpl">
+            <option value="smp">smp — 1G, 20 pemain</option>
+            <option value="mini">mini — 512M, 10 pemain</option>
+            <option value="ramai">ramai — 2G, 50 pemain</option>
+            <option value="hardcore">hardcore — nyawa satu</option>
+          </select>
+        </label>
+        <button id="btnInstall" class="primary" type="button">Pasang instance</button>
+        <button id="btnUpdate" type="button">⟳ Perbarui komponen</button>
+      </div>
+      <div id="installMsg" class="note"></div>
+      <h2 style="margin-top:18px">Versi terpin (pins)</h2>
+      <div id="pinsRows"><div class="row"><span class="k">memuat…</span></div></div>
+    </section>
   </section>
 </main>
 <script>
@@ -239,17 +272,20 @@
   function setMsg(id, t) { var el = document.getElementById(id); if (el) el.textContent = t || ""; }
 
   // Tabs
-  document.querySelectorAll(".tabbtn").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".tabbtn").forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
-      activeTab = b.getAttribute("data-tab");
-      document.querySelectorAll(".tabpane").forEach(function (p) { p.classList.remove("active"); });
-      document.getElementById("tab-" + activeTab).classList.add("active");
-      if (activeTab === "files") { loadFiles(currentPath); loadBackups(); }
-      refresh();
+  function showTab(name) {
+    document.querySelectorAll(".tabbtn").forEach(function (x) {
+      x.classList.toggle("active", x.getAttribute("data-tab") === name);
     });
+    activeTab = name;
+    document.querySelectorAll(".tabpane").forEach(function (p) { p.classList.remove("active"); });
+    document.getElementById("tab-" + activeTab).classList.add("active");
+    if (activeTab === "files") { loadFiles(currentPath); loadBackups(); }
+    refresh();
+  }
+  document.querySelectorAll(".tabbtn").forEach(function (b) {
+    b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
   });
+  document.getElementById("btnGoConsole").addEventListener("click", function () { showTab("console"); });
 
   var toggleBtn = document.getElementById("toggleIp");
   toggleBtn.addEventListener("click", function () {
@@ -357,6 +393,12 @@
         row("LAN / default", s.lanAddress, true) + row("Custom", s.customAddress || "(belum diatur)") +
         row("DNS", s.dnsLine || "-") + row("Kepemilikan", s.ownershipLine || "-") +
         row("Contoh", "play.domainkamu.com / 203.0.x.x:25566");
+      var pinsEl = document.getElementById("pinsRows");
+      if (pinsEl && s.pins) {
+        pinsEl.innerHTML =
+          row("mchost", s.pins.mchost) + row("Minecraft", s.pins.minecraft) + row("Fabric Loader", s.pins.loader) +
+          row("Fabric Installer", s.pins.installer) + row("Fabric API", s.pins.fabricApi) + row("Java minimum", s.pins.javaMin + "+");
+      }
       // KPI
       document.getElementById("kpiState").textContent = s.managedRunning ? "Berjalan" : "Berhenti";
       document.getElementById("kpiState").style.color = s.managedRunning ? "#7ee787" : "#ffa657";
@@ -386,16 +428,20 @@
         document.getElementById("activityList").textContent = lines.length ? lines.join("\n") : "(belum ada aktivitas tercatat)";
       }
     }).catch(function () {});
-    // Log konsol (hanya saat tab konsol aktif, hemat)
-    if (activeTab === "console") {
-      api("/api/logs?n=250").then(function (r) {
-        if (!r.ok) return;
+    // Log konsol selalu dimuat: mini-log di Ringkasan + kotak penuh di tab Konsol.
+    // (Dulu hanya saat tab konsol aktif — tombol Play terasa diam. Sekarang tidak.)
+    api("/api/logs?n=250").then(function (r) {
+      if (!r.ok) return;
+      var all = r.body.lines || [];
+      var mini = document.getElementById("miniLogs");
+      if (mini) { mini.textContent = all.length ? maskIpText(all.slice(-10).join("\n")) : "(belum ada log — tekan ▶ Mulai server)"; mini.scrollTop = mini.scrollHeight; }
+      if (activeTab === "console") {
         var box = document.getElementById("logs");
         var nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
-        box.textContent = (r.body.lines || []).join("\n") || "(belum ada log — mulai server dari panel)";
+        box.textContent = maskIpText(all.join("\n")) || "(belum ada log — mulai server dari panel)";
         if (nearBottom) box.scrollTop = box.scrollHeight;
-      }).catch(function () {});
-    }
+      }
+    }).catch(function () {});
   }
 
   document.getElementById("btnProfile").addEventListener("click", function () {
@@ -421,8 +467,45 @@
       refresh();
     });
   });
+  document.getElementById("btnAddrSet").addEventListener("click", function () {
+    var v = document.getElementById("addrInput").value.trim();
+    if (!v) { setMsg("verifyOut", "isi domain/IP dulu di kotak alamat"); return; }
+    api("/api/address/set", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: v }) })
+      .then(function (r) {
+        document.getElementById("verifyOut").textContent = r.body.message || ("status " + r.status);
+        refresh();
+      });
+  });
+  document.getElementById("btnAddrClear").addEventListener("click", function () {
+    api("/api/address/clear", { method: "POST" }).then(function (r) {
+      document.getElementById("verifyOut").textContent = r.body.message || "alamat custom dihapus";
+      document.getElementById("addrInput").value = "";
+      refresh();
+    });
+  });
+  document.getElementById("btnDoctor").addEventListener("click", function () {
+    var el = document.getElementById("doctorRows");
+    el.innerHTML = row("cek", "memeriksa…");
+    api("/api/doctor").then(function (r) {
+      var checks = (r.body && r.body.checks) || [];
+      el.innerHTML = checks.map(function (c) {
+        return '<div class="row"><span class="k">' + esc(c.name) + '</span><span class="v ' + (c.ok ? "ok" : "bad") + '">' + esc(maskIpText(c.detail)) + '</span></div>';
+      }).join("") || row("doctor", "tidak ada hasil");
+    });
+  });
+  document.getElementById("btnUpdate").addEventListener("click", function () {
+    setMsg("installMsg", "memperbarui komponen (Fabric API + mod)…");
+    api("/api/update", { method: "POST" }).then(function (r) { setMsg("installMsg", r.body.message || ("status " + r.status)); refresh(); });
+  });
+  document.getElementById("btnInstall").addEventListener("click", function () {
+    var tpl = document.getElementById("installTpl").value;
+    setMsg("installMsg", "instalasi berjalan di background… pantau aktivitas/log.");
+    api("/api/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: tpl }) })
+      .then(function (r) { setMsg("installMsg", r.body.message || ("status " + r.status)); refresh(); });
+  });
   document.getElementById("btnStart").addEventListener("click", function () {
-    setMsg("controlMsg", "memulai server… tunggu log 'Done' di tab Konsol.");
+    showTab("console");
+    setMsg("controlMsg", "memulai server… log jalan langsung di tab Konsol.");
     api("/api/start", { method: "POST" }).then(function (r) { setMsg("controlMsg", r.body.message || ("status " + r.status)); refresh(); });
   });
   document.getElementById("btnStop").addEventListener("click", function () {

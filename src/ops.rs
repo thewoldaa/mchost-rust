@@ -407,6 +407,55 @@ pub fn set_address(
     Ok(())
 }
 
+/// Cetak ekor `logs/latest.log`; dengan --follow terus mengikuti baris baru
+/// (dipakai menu tray "Buka Konsol (CLI)" supaya log bisa dipantau dari
+/// terminal biasa tanpa membuka web).
+pub fn logs(dir: &Path, lines: usize, follow: bool) -> Result<()> {
+    let path = dir.join("logs").join("latest.log");
+    if !path.exists() {
+        return Err(format!(
+            "{} tidak ditemukan; server belum pernah jalan di {}",
+            path.display(),
+            dir.display()
+        )
+        .into());
+    }
+    let text = fs::read_to_string(&path)?;
+    let all: Vec<&str> = text.lines().collect();
+    let start = all.len().saturating_sub(lines);
+    for line in &all[start..] {
+        println!("{line}");
+    }
+    if follow {
+        let mut pos = text.len() as u64;
+        eprintln!("-- mengikuti {} (Ctrl+C untuk berhenti) --", path.display());
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            let Ok(meta) = fs::metadata(&path) else {
+                continue;
+            };
+            if meta.len() < pos {
+                pos = 0; // log dirotasi server
+            }
+            if meta.len() > pos {
+                use std::io::{Read, Seek, SeekFrom};
+                if let Ok(mut f) = fs::File::open(&path) {
+                    if f.seek(SeekFrom::Start(pos)).is_ok() {
+                        let mut chunk = String::new();
+                        if f.read_to_string(&mut chunk).is_ok() {
+                            for line in chunk.lines() {
+                                println!("{line}");
+                            }
+                            pos = meta.len();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn backup(dir: &Path, out: Option<PathBuf>) -> Result<()> {
     if !dir.exists() {
         return Err(format!("folder instance {} tidak ada", dir.display()).into());
