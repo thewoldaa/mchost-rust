@@ -492,7 +492,10 @@ pub(crate) fn toggle_managed(state: &State) -> String {
 
 pub struct UiHandle {
     pub url: String,
-    #[cfg_attr(not(windows), expect(dead_code, reason = "state dipakai mode tray Windows"))]
+    #[cfg_attr(
+        not(windows),
+        expect(dead_code, reason = "state dipakai mode tray Windows")
+    )]
     pub state: Arc<State>,
 }
 
