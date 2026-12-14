@@ -2,125 +2,258 @@ package com.mchost.panel
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Aplikasi panel mchost untuk Android: membungkus panel web lokal mchost
- * (`mchost ui`) dalam WebView, dengan tombol Play/Stop server, pilihan
- * profil RAM, dan foreground service agar tetap hidup di background.
+ * Aplikasi panel mchost NATIVE Android (tanpa WebView/Chromium):
+ * semua kontrol bicara langsung ke API panel `mchost ui`/tray.
  *
- * Catatan jujur: APK ini adalah panel kontrol. Proses Minecraft Java-nya
- * sendiri tetap berjalan di tempat panel web mchost berjalan (PC/VPS/
- * Termux di HP yang sama) — menjalankan JVM server penuh di dalam APK
- * adalah pekerjaan sekelas POJOLauncher dan belum termasuk di beta ini.
+ * Lebih ringan dari versi WebView (±100-200MB RAM Chromium hilang),
+ * foreground service menjaga proses tetap hidup di background saat
+ * Play ditekan. Proses Minecraft Java-nya tetap berjalan di host
+ * panel (PC/VPS/Termux); menjalankan JVM server penuh di dalam APK
+ * adalah pekerjaan sekelas POJOLauncher — bukan scope app ini.
  */
 class MainActivity : Activity() {
-    private lateinit var webView: WebView
-    private lateinit var progress: ProgressBar
+    private val handler = Handler(Looper.getMainLooper())
     private var cfg: PanelConfig = PanelConfig("127.0.0.1", 8787, "")
+    private var lastLogText = ""
+    private val poller = object : Runnable {
+        override fun run() {
+            refreshStatus()
+            refreshLogs()
+            handler.postDelayed(this, 2500)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         cfg = Prefs.load(this)
-
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
         }
-
-        webView = findViewById(R.id.webview)
-        progress = findViewById(R.id.progress)
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                progress.progress = newProgress
-                progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
-            }
-        }
-        webView.webViewClient = object : WebViewClient() {
-            override fun onReceivedError(view: WebView?, request: android.webkit.WebResourceRequest?, error: WebResourceError?) {
-                toast("Panel tidak terjangkau di ${cfg.baseUrl()} — pastikan `mchost ui` sedang jalan di sana.")
-            }
-        }
-        loadPanel()
+        val spinner = findViewById<Spinner>(R.id.profileSel)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf("384M", "512M", "1G", "2G"))
 
         findViewById<Button>(R.id.btnPlay).setOnClickListener {
             PanelService.start(this)
-            Thread {
+            setText(R.id.controlMsg, "memulai server… log jalan di bawah.")
+            bg {
                 try {
                     val (code, _) = PanelApi.post(Prefs.load(this), "/api/start")
-                    runOnUiThread {
-                        toast(if (code == 200) "Server mulai jalan (background service aktif)" else "Gagal mulai (HTTP $code) — cek token/alamat di ⚙")
-                        reloadPanelSoon()
-                    }
+                    ui { toast(if (code == 200) "Server mulai jalan (background aktif)" else "Gagal mulai (HTTP $code) — cek token di ⚙ Setelan"); refreshAll() }
                 } catch (e: Exception) {
-                    runOnUiThread { toast("Tidak terhubung ke panel: ${e.message}") }
+                    ui { toast("Tidak terhubung ke panel: ${e.message}") }
                 }
-            }.start()
+            }
         }
         findViewById<Button>(R.id.btnStop).setOnClickListener {
-            Thread {
-                try {
-                    PanelApi.post(Prefs.load(this), "/api/stop")
-                } catch (_: Exception) {
-                }
+            bg {
+                try { PanelApi.post(Prefs.load(this), "/api/stop") } catch (_: Exception) {}
                 PanelService.stop(this)
-                runOnUiThread { toast("Stop dikirim ke server"); reloadPanelSoon() }
-            }.start()
+                ui { toast("Stop dikirim ke server"); refreshAll() }
+            }
         }
-        findViewById<Button>(R.id.btnReload).setOnClickListener { loadPanel() }
+        findViewById<Button>(R.id.btnReload).setOnClickListener { refreshAll() }
+        findViewById<Button>(R.id.btnProfile).setOnClickListener {
+            val v = spinner.selectedItem.toString()
+            bg {
+                try {
+                    val (_, body) = PanelApi.post(Prefs.load(this), "/api/profile", JSONObject().put("profile", v))
+                    ui { setText(R.id.controlMsg, optMsg(body)); refreshAll() }
+                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnAddrSet).setOnClickListener {
+            val addr = findViewById<EditText>(R.id.addrInput).text.toString().trim()
+            if (addr.isEmpty()) { toast("Isi domain/IP dulu"); return@setOnClickListener }
+            bg {
+                try {
+                    val (code, body) = PanelApi.post(Prefs.load(this), "/api/address/set", JSONObject().put("address", addr))
+                    ui { setText(R.id.verifyOut, optMsg(body).ifEmpty { "status HTTP $code" }); refreshAll() }
+                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnAddrClear).setOnClickListener {
+            bg {
+                try {
+                    val (_, body) = PanelApi.post(Prefs.load(this), "/api/address/clear", JSONObject())
+                    ui { setText(R.id.verifyOut, optMsg(body)); refreshAll() }
+                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnVerify).setOnClickListener {
+            bg {
+                try {
+                    val (code, body) = PanelApi.post(Prefs.load(this), "/api/address/verify")
+                    val j = JSONObject(body)
+                    val out = if (code == 200) {
+                        (j.optString("message") + "\nHost: " + j.optString("challengeHost") + "\nValue: " + j.optString("txtValue"))
+                    } else j.optString("message", "HTTP $code")
+                    ui { setText(R.id.verifyOut, out) }
+                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnCheck).setOnClickListener {
+            setText(R.id.verifyOut, "mengecek DNS publik (TXT + A/AAAA)…")
+            bg {
+                try {
+                    val (_, body) = PanelApi.post(Prefs.load(this), "/api/address/check")
+                    val arr = JSONObject(body).optJSONArray("messages") ?: JSONArray()
+                    val lines = List(arr.length()) { arr.optString(it) }
+                    ui { setText(R.id.verifyOut, lines.joinToString("\n")); refreshAll() }
+                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnSend).setOnClickListener {
+            val input = findViewById<EditText>(R.id.cmdInput)
+            val cmd = input.text.toString().trim()
+            if (cmd.isEmpty()) return@setOnClickListener
+            bg {
+                try {
+                    val (code, body) = PanelApi.post(Prefs.load(this), "/api/console", JSONObject().put("cmd", cmd))
+                    ui { if (code == 200) input.text.clear() else toast(optMsg(body).ifEmpty { "gagal HTTP $code" }); refreshLogs() }
+                } catch (e: Exception) { ui { toast("Gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnDoctor).setOnClickListener {
+            setText(R.id.doctorOut, "memeriksa…")
+            bg {
+                try {
+                    val (_, body) = panelGet(Prefs.load(this), "/api/doctor")
+                    val arr = JSONObject(body).optJSONArray("checks") ?: JSONArray()
+                    val lines = List(arr.length()) { i ->
+                        val c = arr.optJSONObject(i)
+                        (if (c.optBoolean("ok")) "✓ " else "✗ ") + c.optString("name") + ": " + c.optString("detail")
+                    }
+                    ui { setText(R.id.doctorOut, lines.joinToString("\n")) }
+                } catch (e: Exception) { ui { setText(R.id.doctorOut, "gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnUpdate).setOnClickListener {
+            setText(R.id.updateMsg, "memperbarui komponen…")
+            bg {
+                try {
+                    val (_, body) = PanelApi.post(Prefs.load(this), "/api/update")
+                    ui { setText(R.id.updateMsg, optMsg(body)); refreshAll() }
+                } catch (e: Exception) { ui { setText(R.id.updateMsg, "gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnInstall).setOnClickListener {
+            setText(R.id.installMsg, "instalasi berjalan di background (bisa beberapa menit)…")
+            bg {
+                try {
+                    val (_, body) = PanelApi.post(Prefs.load(this), "/api/install", JSONObject().put("template", "smp"))
+                    ui { setText(R.id.installMsg, optMsg(body)); refreshAll() }
+                } catch (e: Exception) { ui { setText(R.id.installMsg, "gagal: ${e.message}") } }
+            }
+        }
+        findViewById<Button>(R.id.btnOpenWeb).setOnClickListener {
+            val url = Prefs.load(this).panelUrl()
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
         findViewById<Button>(R.id.btnSettings).setOnClickListener { showSettings() }
     }
 
-    override fun onBackPressed() {
-        if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+    override fun onResume() {
+        super.onResume()
+        handler.post(poller)
     }
 
-    private fun loadPanel() {
-        cfg = Prefs.load(this)
-        webView.loadUrl(cfg.panelUrl())
+    override fun onPause() {
+        handler.removeCallbacks(poller)
+        super.onPause()
     }
 
-    private fun reloadPanelSoon() {
-        webView.postDelayed({ loadPanel() }, 1200)
+    private fun refreshAll() {
+        refreshStatus()
+        refreshLogs()
     }
 
-    private fun toast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    private fun refreshStatus() {
+        bg {
+            try {
+                val (code, body) = panelGet(Prefs.load(this), "/api/status")
+                if (code != 200) return@bg
+                val s = JSONObject(body)
+                val inm = s.optJSONObject("instance") ?: JSONObject()
+                val running = s.optBoolean("managedRunning")
+                ui {
+                    val pill = findViewById<TextView>(R.id.statePill)
+                    pill.text = if (running) "server: berjalan (panel)" else "server: tidak jalan (di panel ini)"
+                    pill.setBackgroundResource(if (running) R.drawable.pill_on else R.drawable.pill_off)
+                    pill.setTextColor(getColor(if (running) android.R.color.holo_green_light else android.R.color.holo_orange_light))
+                    setText(R.id.kpiState, if (running) "Berjalan" else "Berhenti")
+                    setText(R.id.kpiPlayers, s.optInt("playersOnline").toString())
+                    setText(R.id.kpiUptime, fmtUptime(s.optLong("uptimeSec", -1)))
+                    setText(R.id.kpiRss, if (s.has("rssMb") && !s.isNull("rssMb")) "${Math.round(s.optDouble("rssMb"))} MB" else "—")
+                    setText(R.id.kpiHeap, "heap: " + (if (s.has("heapMb") && !s.isNull("heapMb")) "${s.optInt("heapMb")} MB" else "—"))
+                    setText(R.id.kpiFootprint, inm.optDouble("footprintMb", -1.0).let { if (it < 0) "—" else "$it MB" })
+                    setText(R.id.kpiMc, inm.optString("minecraft", "—"))
+                    setText(R.id.txtLan, "LAN: " + (s.optString("lanAddress").ifEmpty { "—" }))
+                    setText(R.id.txtCustom, "Custom: " + (s.optString("customAddress").ifEmpty { "(belum diatur)" }))
+                    setText(R.id.txtDns, "DNS: " + s.optString("dnsLine", "—"))
+                    setText(R.id.txtOwn, "Kepemilikan: " + s.optString("ownershipLine", "—"))
+                    val sp = findViewById<Spinner>(R.id.profileSel)
+                    val prof = inm.optString("memory_profile")
+                    if (prof.isNotEmpty()) {
+                        val idx = (sp.adapter as? ArrayAdapter<String>)?.getPosition(prof) ?: -1
+                        if (idx >= 0) sp.setSelection(idx)
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun refreshLogs() {
+        bg {
+            try {
+                val (code, body) = panelGet(Prefs.load(this), "/api/logs?n=150")
+                if (code != 200) return@bg
+                val arr = JSONObject(body).optJSONArray("lines") ?: JSONArray()
+                val text = List(arr.length()) { arr.optString(it) }.joinToString("\n")
+                if (text == lastLogText) return@bg
+                lastLogText = text
+                ui {
+                    val view = findViewById<TextView>(R.id.logView)
+                    view.text = text.ifEmpty { "(belum ada log — tekan ▶ Play)" }
+                    findViewById<ScrollView>(R.id.logScroll).post { findViewById<ScrollView>(R.id.logScroll).fullScroll(View.FOCUS_DOWN) }
+                }
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun showSettings() {
-        val ctx = this
-        val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 8) }
-        fun field(label: String, value: String): EditText {
-            val et = EditText(ctx).apply { hint = label; setText(value) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 8) }
+        fun field(hint: String, value: String): EditText {
+            val et = EditText(this).apply { this.hint = hint; setText(value) }
             root.addView(et)
             return et
         }
-        val hostEt = field("Host panel (mis. 127.0.0.1 atau IP/domain server)", cfg.host)
+        val hostEt = field("Host panel (127.0.0.1 / IP / domain)", cfg.host)
         val portEt = field("Port panel", cfg.port.toString())
-        val tokenEt = field("Token panel (dari output `mchost ui`)", cfg.token)
-        val profileSpinner = Spinner(ctx).apply {
-            adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, listOf("384M", "512M", "1G", "2G"))
-            root.addView(this)
-        }
-        AlertDialog.Builder(ctx)
-            .setTitle("Setelan panel mchost")
+        val tokenEt = field("Token panel (dari output mchost ui)", cfg.token)
+        AlertDialog.Builder(this)
+            .setTitle("Setelan koneksi panel")
             .setView(root)
             .setNegativeButton("Batal", null)
             .setPositiveButton("Simpan") { _, _ ->
@@ -129,18 +262,28 @@ class MainActivity : Activity() {
                     port = portEt.text.toString().trim().toIntOrNull() ?: 8787,
                     token = tokenEt.text.toString().trim(),
                 )
-                Prefs.save(ctx, newCfg)
+                Prefs.save(this, newCfg)
                 cfg = newCfg
-                toast("Setelan disimpan. Memuat panel…")
-                loadPanel()
-                val profile = profileSpinner.selectedItem.toString()
-                Thread {
-                    try {
-                        PanelApi.post(newCfg, "/api/profile", JSONObject().put("profile", profile))
-                    } catch (_: Exception) {
-                    }
-                }.start()
+                toast("Tersimpan. Memuat ulang status…")
+                refreshAll()
             }
             .show()
     }
+
+    private fun fmtUptime(sec: Long): String {
+        if (sec < 0) return "—"
+        val h = sec / 3600; val m = (sec % 3600) / 60; val s = sec % 60
+        return if (h > 0) "${h}j ${m}m" else if (m > 0) "${m}m ${s}d" else "${s} dtk"
+    }
+
+    private fun optMsg(body: String): String =
+        try { JSONObject(body).optString("message") } catch (_: Exception) { "" }
+
+    private fun setText(id: Int, text: String) {
+        findViewById<TextView>(id).text = text
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    private fun bg(block: () -> Unit) { Thread(block).start() }
+    private fun ui(block: () -> Unit) { runOnUiThread(block) }
 }

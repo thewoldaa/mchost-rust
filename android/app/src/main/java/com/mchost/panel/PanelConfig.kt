@@ -33,6 +33,21 @@ object Prefs {
     }
 }
 
+/** GET dari API panel mchost dengan header token. Mengembalikan Pair(status, body). */
+fun panelGet(cfg: PanelConfig, path: String): Pair<Int, String> {
+    val conn = (URL(cfg.baseUrl() + path).openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = 10_000
+        readTimeout = 30_000
+        if (cfg.token.isNotEmpty()) setRequestProperty("X-MCHOST-Token", cfg.token)
+    }
+    val code = conn.responseCode
+    val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+        ?.readBytes()?.toString(Charsets.UTF_8) ?: ""
+    conn.disconnect()
+    return code to text
+}
+
 /** POST JSON ke API panel mchost dengan header token. Mengembalikan Pair(status, body). */
 object PanelApi {
     fun post(cfg: PanelConfig, path: String, body: JSONObject = JSONObject()): Pair<Int, String> {

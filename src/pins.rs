@@ -2,7 +2,7 @@
 //! resminya (Fabric meta / Modrinth) saat beta ini dibuat; naik versi =
 //! ganti pin di sini + test + tag git baru, bukan upgrade diam-diam.
 
-pub const MCHOST_VERSION: &str = "0.0.13-beta";
+pub const MCHOST_VERSION: &str = "0.0.14-beta";
 pub const MINECRAFT_VERSION: &str = "26.1.2";
 pub const FABRIC_LOADER_VERSION: &str = "0.20.1";
 pub const FABRIC_INSTALLER_VERSION: &str = "1.1.2";

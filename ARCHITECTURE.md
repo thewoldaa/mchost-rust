@@ -37,11 +37,12 @@ mchost (Rust CLI, src/)
               CREATE_NO_WINDOW + flag internal --hidden. Di Linux fallback
               ke panel web foreground (background lewat tmux/systemd).
 
-android/      Aplikasi Kotlin (WebView + foreground service) yang
-              membungkus panel web: Play/Stop server, setelan host/token,
-              profil RAM, notifikasi persisten agar proses tetap hidup
-              di background HP. APK = panel kontrol; JVM server-nya tetap
-              di host panel (PC/VPS/Termux) — embedded JVM = roadmap.
+android/      Aplikasi Kotlin NATIVE (tanpa WebView — Chromium dihapus
+              agar RAM HP ringan) yang bicara langsung ke API panel:
+              KPI, Play/Stop, profil RAM, alamat + verifikasi domain,
+              konsol log langsung, doctor/update/install, foreground
+              service ber-notifikasi. APK = panel kontrol; JVM server-nya
+              tetap di host panel (PC/VPS/Termux) — embedded JVM = roadmap.
 
 mods/mchost-core (Fabric, server-only, Java 25, tanpa mappings — 26.1 unobfuscated)
 ├── /home family     /sethome /home /delhome /homes (JSON di folder world)

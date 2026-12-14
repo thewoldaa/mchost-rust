@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.13`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.14`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -146,13 +146,15 @@ panel web tetap bisa jalan di background lewat tmux/systemd (lihat ARCHITECTURE.
 
 ## Aplikasi Android (APK panel)
 
-Folder `android/` berisi aplikasi Kotlin + WebView yang membungkus panel
-web mchost persis seperti app normal: toolbar **▶ Play** / **■ Stop**
-(mengirim perintah start/stop ke panel), tombol Panel (muat ulang),
-dan ⚙ setelan (host/port/token panel + profil RAM 512M/1G/2G yang
-dikirim ke panel). Saat Play ditekan, foreground service berjalan dengan
-notifikasi persisten (ada aksi Stop di notifikasi) supaya proses aplikasi
-tetap hidup di background sistem HP.
+Folder `android/` berisi aplikasi **Kotlin native** (tanpa WebView/Chromium
+— jauh lebih ringan di RAM HP) yang bicara langsung ke API panel:
+kartu KPI (status, pemain online, uptime, RAM proses), **▶ Play** /
+**■ Stop** server, profil RAM 384M/512M/1G/2G, ganti alamat custom +
+verifikasi domain (token TXT), konsol log langsung + kirim perintah,
+cek kesiapan (doctor), perbarui komponen, pasang instance, dan tombol
+buka panel web penuh di browser untuk file manager. Saat Play ditekan,
+foreground service berjalan dengan notifikasi persisten (ada aksi Stop di
+notifikasi) supaya proses aplikasi tetap hidup di background sistem HP.
 
 Build APK: `cd android && ./gradlew assembleDebug` (butuh Android SDK 35 +
 JDK 17) — atau unduh `mchost-panel.apk` dari GitHub Release (dibangun CI).
@@ -196,7 +198,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.13`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.14`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.
@@ -211,7 +213,7 @@ python scripts/smoke_server.py --dir instances/smp
 
 ```
 src/                  binary mchost (install/run/doctor/status/backup/update/ui/tray/address)
-android/              aplikasi Android panel (Kotlin + WebView + foreground service)
+android/              aplikasi Android panel native Kotlin (tanpa WebView) + foreground service
 mods/mchost-core/     mod Fabric server-only: home, kuburan, anti-xray, perf
 scripts/smoke_server.py, scripts/check_ui.py (uji panel web end-to-end)
 rust/health-score-rs/ eksperimen lama: port scoring Python ke Rust via rust-anything
