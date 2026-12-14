@@ -115,7 +115,7 @@ pub fn server_properties(s: &ServerSettings) -> String {
         s.name.trim().to_string()
     };
     let mut out = String::new();
-    out.push_str("# Dibuat oleh mchost 0.0.01-beta — edit bebas, mchost tidak menimpa file ini kecuali --force-properties\n");
+    out.push_str("# Dibuat oleh mchost (Fabric 26.1.2) — edit bebas, mchost tidak menimpa file ini kecuali --force-properties\n");
     out.push_str(&format!("motd={motd}\n"));
     out.push_str(&format!("server-port={}\n", s.port));
     out.push_str(&format!("max-players={}\n", s.max_players));

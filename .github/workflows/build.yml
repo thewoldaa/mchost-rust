@@ -87,4 +87,4 @@ jobs:
           files: |
             dist/mchost-windows-x64.exe/mchost-windows-x64.exe
             dist/mchost-linux-x64/mchost-linux-x64
-            dist/mchost-core-jar/mchost-core-0.0.01.jar
+            dist/mchost-core-jar/mchost-core-0.0.02.jar

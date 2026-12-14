@@ -45,8 +45,13 @@ public final class DataStore {
         public int z;
         public int xp;
         public boolean xpRestored;
+        public boolean claimed;
         public boolean chestPlaced;
-        /** ItemStack sebagai JSON (codec Minecraft), satu string per stack. */
+        /**
+         * Satu string JSON per stack: {"slot": <slot container asal>,
+         * "stack": <ItemStack codec JSON>}. Format lama (stack polos tanpa
+         * slot) tetap terbaca sebagai slot -1.
+         */
         public List<String> items = new ArrayList<>();
     }
 

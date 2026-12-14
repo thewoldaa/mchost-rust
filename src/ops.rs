@@ -96,7 +96,19 @@ pub fn status(dir: &Path) -> Result<()> {
     }
     println!("motd         : {motd}");
     println!("port         : {port}");
-    println!("alamat pemain: {local}:{port}  (LAN) — untuk internet, teruskan port {port}/TCP di router/VPS ke mesin ini");
+    println!("== alamat untuk pemain ==");
+    println!("  LAN/default  : {local}:{port}");
+    match Manifest::load(dir).ok().and_then(|m| m.public_address) {
+        Some(addr) => {
+            let p: u16 = port.parse().unwrap_or(25565);
+            println!("  Custom       : {}  (dari mchost-manifest.json; ganti: mchost address --dir {} --set <alamat>)", util::format_player_address(&addr, p), dir.display());
+        }
+        None => {
+            println!("  Custom       : (belum diatur — mchost address --dir {} --set play.domainkamu.com)", dir.display());
+        }
+    }
+    println!("  Contoh       : play.smprumah.com (port 25565, tanpa :port) / 203.0.113.10:25566");
+    println!("  Internet     : teruskan port {port}/TCP di router/VPS ke mesin ini (192.168.x.x), lalu domain/IP publik menunjuk ke sana");
     if dir.exists() {
         println!(
             "footprint    : {} (target awal < 500 MB di luar world)",
@@ -118,6 +130,39 @@ pub fn status(dir: &Path) -> Result<()> {
             );
         }
     }
+    Ok(())
+}
+
+/// Atur/hapus alamat custom pemain di manifest (hanya tampilan status;
+/// tidak mengubah bind server sama sekali).
+pub fn set_address(dir: &Path, set: Option<String>, clear: bool) -> Result<()> {
+    let mut manifest = Manifest::load(dir).map_err(|e| {
+        format!(
+            "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
+            dir.display()
+        )
+    })?;
+    if clear {
+        manifest.public_address = None;
+        manifest.save(dir)?;
+        println!("alamat custom dihapus. Status kembali menampilkan IP LAN + port.");
+        return Ok(());
+    }
+    let addr = set
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .ok_or("pakai --set <domain-atau-ip> atau --clear")?;
+    let props = util::read_properties(&dir.join("server.properties"));
+    let port: u16 = props
+        .get("server-port")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(25565);
+    manifest.public_address = Some(addr.clone());
+    manifest.save(dir)?;
+    println!(
+        "alamat pemain custom: {} (player mengetik ini di Minecraft). Ganti lagi kapan saja dengan perintah yang sama.",
+        util::format_player_address(&addr, port)
+    );
     Ok(())
 }
 

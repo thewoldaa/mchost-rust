@@ -128,7 +128,8 @@ public final class HomeCommands {
             if (g.ownerUuid.equals(player.getUUID().toString())) {
                 sb.append("\n  kuburan @ ").append(g.x).append(", ").append(g.y).append(", ").append(g.z)
                         .append(" (").append(g.dimension).append(") — ").append(g.items.size()).append(" stack item")
-                        .append(g.chestPlaced ? "" : " [peti gagal ditempatkan, hubungi admin]");
+                        .append(g.xp > 0 ? ", +" + g.xp + " XP" : "")
+                        .append(g.chestPlaced ? " — buka peti untuk mengambil kembali semuanya" : " [peti gagal ditempatkan; item jatuh seperti biasa saat mati]");
             }
         }
         if (sb.isEmpty()) {

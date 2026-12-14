@@ -17,11 +17,19 @@ Butuh [Java 25](https://adoptium.net/temurin/releases/?version=25) di PATH
 
 ```sh
 # dari repo ini: cargo build --release, binary di target/release/mchost
-mchost install --dir instances/smp --name "SMP Rumah" --memory 1G --players 20
+mchost install --dir instances/smp --name "SMP Rumah" --memory 1G --players 20 --address play.domainkamu.com
 mchost run --dir instances/smp        # konsol server bisa diketik langsung; Ctrl+C = stop sopan
 mchost doctor --dir instances/smp     # cek Java/port/eula/footprint
-mchost status --dir instances/smp     # alamat untuk pemain + ukuran folder
+mchost status --dir instances/smp     # alamat untuk pemain (LAN + custom) + ukuran folder
+mchost address --dir instances/smp --set mc.domainkamu.com   # ganti alamat custom kapan saja (--clear untuk hapus)
 ```
+
+Alamat custom (`--address` / `mchost address`) murni untuk ditampilkan ke
+pemain lewat `status` — misalnya domain `play.smprumah.com` atau IP publik
+`203.0.113.10` (tambah `:port` hanya kalau port-nya bukan 25565). Alamat itu
+**tidak** ditulis ke `server.properties` (di sana `server-ip` adalah alamat
+bind); untuk internet, domain/IP publikmu harus menunjuk ke mesin ini
+dengan port 25565/TCP yang diteruskan di router/VPS.
 
 `install` mengunduh Minecraft + Fabric Loader (via Fabric Installer resmi),
 Fabric API dari Modrinth (pin versi + verifikasi sha512), dan mod
@@ -45,7 +53,7 @@ mchost run --dir instances/smp --restart 3   # auto-restart saat crash
 | Perintah | Fungsi |
 |---|---|
 | `/sethome [nama]`, `/home [nama]`, `/delhome <nama>`, `/homes` | Home per pemain, tersimpan di `mchost-data.json` folder world |
-| Mati → kuburan | Isi inventory masuk ke **peti di lokasi kematian**, lengkap dengan pesan kematian berisi koordinat. Hanya pemilik yang bisa membuka petinya. XP orb tetap jatuh seperti vanilla di lokasi kematian (di dekat kuburannya) |
+| Mati → kuburan | Isi inventory masuk ke **peti di lokasi kematian** + pesan kematian berisi koordinat. Hanya pemilik yang bisa membuka petinya — dan saat dibuka, **semua otomatis kembali**: XP yang tadinya jadi orb dipulihkan, armor (termasuk offhand) langsung terpasang, item lain masuk slot asal/inventory, sisanya yang tidak muat **jatuh sebagai item drop di kaki pemain** |
 | `/mchost graves` | Daftar kuburan aktif milikmu |
 | `/mchost perf` | TPS & MSPT 120 tick terakhir (target MSPT < 50 ms) |
 | Anti-xray | Ore terdaftar yang tidak terpapar diganti stone/deepslate **di paket chunk yang dikirim ke pemain** (dunia asli tidak berubah). Konfigurasi: `mchost-antixray.json` di folder world |
@@ -54,11 +62,11 @@ mchost run --dir instances/smp --restart 3   # auto-restart saat crash
 
 ```sh
 cd mods/mchost-core
-./gradlew build        # Java 25; hasil: build/libs/mchost-core-0.0.01.jar
+./gradlew build        # Java 25; hasil: build/libs/mchost-core-0.0.02.jar
 ./gradlew runServer    # smoke test lokal
 ```
 
-Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.01.jar`
+Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.jar`
 (atau taruh jar di `dist/`, installer akan menemukannya).
 
 ## GitHub & rollback

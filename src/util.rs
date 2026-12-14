@@ -155,6 +155,18 @@ pub fn require_java() -> Result<String> {
     }
 }
 
+/// Format alamat yang diketik pemain di Minecraft.
+/// Host yang sudah membawa port (ada ':') dipakai apa adanya;
+/// port default 25565 tidak perlu ditulis.
+pub fn format_player_address(host: &str, port: u16) -> String {
+    let host = host.trim();
+    if host.is_empty() || host.contains(':') || port == 25565 {
+        host.to_string()
+    } else {
+        format!("{host}:{port}")
+    }
+}
+
 /// IP lokal yang akan dipakai traffic keluar (tanpa mengirim paket).
 pub fn local_ip() -> Option<String> {
     let sock = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
@@ -260,6 +272,27 @@ mod tests {
                 .all(|(i, c)| if i == 8 { c == '-' } else { c.is_ascii_digit() }),
             "{t}"
         );
+    }
+
+    #[test]
+    fn player_address_formatting() {
+        assert_eq!(
+            format_player_address("play.smprumah.com", 25565),
+            "play.smprumah.com"
+        );
+        assert_eq!(
+            format_player_address("play.smprumah.com", 25566),
+            "play.smprumah.com:25566"
+        );
+        assert_eq!(
+            format_player_address("203.0.113.10:25570", 25565),
+            "203.0.113.10:25570"
+        );
+        assert_eq!(
+            format_player_address("  mc.example.com ", 25565),
+            "mc.example.com"
+        );
+        assert_eq!(format_player_address("", 25565), "");
     }
 
     #[test]

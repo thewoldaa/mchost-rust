@@ -65,7 +65,7 @@ public final class MchostCore implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             HomeCommands.register(dispatcher);
         });
-        LOGGER.info("[mchost-core] beta 0.0.01 terdaftar");
+        LOGGER.info("[mchost-core] terdaftar");
     }
 
     private static int countHomes() {

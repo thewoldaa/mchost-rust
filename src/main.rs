@@ -17,7 +17,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.01-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.02-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -57,6 +57,20 @@ enum Commands {
         /// Lewati unduhan Fabric API dari Modrinth
         #[arg(long)]
         skip_fabric_api: bool,
+        /// Alamat custom untuk pemain, mis. play.domainkamu.com atau 203.0.113.10 (hanya ditampilkan di status)
+        #[arg(long)]
+        address: Option<String>,
+    },
+    /// Atur alamat custom yang dicetak `status` untuk pemain (domain/IP publik)
+    Address {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Alamat baru, mis. play.domainkamu.com atau 203.0.113.10:25566
+        #[arg(long)]
+        set: Option<String>,
+        /// Hapus alamat custom, kembali ke IP LAN
+        #[arg(long)]
+        clear: bool,
     },
     /// Jalankan server; konsol server bisa diketik langsung (stop, say, …), Ctrl+C = stop sopan
     Run {
@@ -109,6 +123,7 @@ fn main() -> Result<()> {
             offline,
             force_properties,
             skip_fabric_api,
+            address,
         } => {
             let mem = MemoryProfile::parse(&memory)
                 .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
@@ -123,6 +138,7 @@ fn main() -> Result<()> {
                 core_jar,
                 force_properties,
                 skip_fabric_api,
+                public_address: address,
             };
             let m: Manifest = install::install(&opts)?;
             println!(
@@ -133,6 +149,9 @@ fn main() -> Result<()> {
         Commands::Run { dir, restart } => run::run_server(&util::resolve_dir(dir), restart)?,
         Commands::Doctor { dir } => ops::doctor(&util::resolve_dir(dir))?,
         Commands::Status { dir } => ops::status(&util::resolve_dir(dir))?,
+        Commands::Address { dir, set, clear } => {
+            ops::set_address(&util::resolve_dir(dir), set, clear)?
+        }
         Commands::Backup { dir, out } => ops::backup(&util::resolve_dir(dir), out)?,
         Commands::Update { dir, core_jar } => ops::update(&util::resolve_dir(dir), core_jar)?,
         Commands::Pins => {

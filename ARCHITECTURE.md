@@ -23,7 +23,9 @@ mchost (Rust CLI, src/)
 mods/mchost-core (Fabric, server-only, Java 25, tanpa mappings — 26.1 unobfuscated)
 ├── /home family     /sethome /home /delhome /homes (JSON di folder world)
 ├── Kuburan          Mati -> isi inventory masuk peti di lokasi kematian,
-│                    hanya pemilik yang boleh membuka, XP kembali sekali
+│                    XP orb dibatalkan & disimpan; pemilik membuka peti ->
+│                    XP kembali, armor terpasang otomatis, item lain ke
+│                    inventory, kelebihan jatuh di kaki pemain sebagai drop
 ├── Anti-xray        Konfigurasi ore tersembunyi (mchost-antixray.json);
 │                    obfuscation paket chunk: lihat status di bawah
 └── /mchost perf     Meter TPS/MSPT dari 120 tick terakhir

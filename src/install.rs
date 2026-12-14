@@ -23,6 +23,11 @@ pub struct Manifest {
     pub fabric_api_sha512: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub core_mod_sha256: Option<String>,
+    /// Alamat custom untuk pemain (domain/IP publik), diisi opsional operator.
+    /// Hanya untuk ditampilkan di `mchost status` — TIDAK ditulis ke
+    /// `server.properties` (server-ip adalah alamat bind, bukan alamat publik).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_address: Option<String>,
 }
 
 impl Manifest {
@@ -48,6 +53,8 @@ pub struct InstallOptions {
     pub core_jar: Option<PathBuf>,
     pub force_properties: bool,
     pub skip_fabric_api: bool,
+    /// Alamat custom untuk pemain (domain/IP publik), murni untuk ditampilkan.
+    pub public_address: Option<String>,
 }
 
 /// Jar launcher server yang dihasilkan fabric-installer.
@@ -329,12 +336,22 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
         }),
         fabric_api_sha512: api_sha,
         core_mod_sha256: core_sha,
+        public_address: opts
+            .public_address
+            .as_ref()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
     };
     manifest.save(dir)?;
+    let shown_address = match &manifest.public_address {
+        Some(addr) => util::format_player_address(addr, opts.port),
+        None => format!("IP-server:{}", opts.port),
+    };
     eprintln!(
-        "Selesai. Jalankan: mchost run --dir {}\nPemain masuk dengan Minecraft Java {MINECRAFT_VERSION} biasa ke IP server:{}.",
+        "Selesai. Jalankan: mchost run --dir {}\nPemain masuk dengan Minecraft Java {MINECRAFT_VERSION} biasa ke alamat: {} (kosongkan pakai port 25565, atau atur/ganti kapan saja: mchost address --dir {} --set <domain-atau-ip>).",
         dir.display(),
-        opts.port
+        shown_address,
+        dir.display()
     );
     Ok(manifest)
 }
