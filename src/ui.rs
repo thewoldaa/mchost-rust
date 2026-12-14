@@ -247,6 +247,7 @@ pub(crate) fn stop_server(state: &State) -> std::result::Result<String, String> 
     Ok("perintah stop dikirim; tunggu proses selesai (log 'Stopping')".to_string())
 }
 
+#[cfg_attr(not(windows), expect(dead_code, reason = "dipakai mode tray Windows"))]
 pub(crate) fn dir_of(state: &State) -> &Path {
     &state.dir
 }
