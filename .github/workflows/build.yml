@@ -154,8 +154,23 @@ jobs:
     needs: [rust, mod, android, docker]
     runs-on: ubuntu-latest
     steps:
+      # Download per nama artifact (bukan semua): artifact cache Docker
+      # (*.dockerbuild) berukuran besar dan membuat download-all gagal.
       - uses: actions/download-artifact@v4
         with:
+          name: mchost-windows-x64.exe
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: mchost-linux-x64
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: mchost-core-jar
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: mchost-panel-apk
           path: dist
       - uses: softprops/action-gh-release@v2
         with:
