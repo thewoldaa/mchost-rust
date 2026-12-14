@@ -35,11 +35,103 @@ pub(crate) fn address_dns_line(addr: &str, port: u16) -> String {
     }
 }
 
+/// Cocokkan jawaban DNS-over-HTTPS: A = IP persis; SRV = port dan target.
+fn dns_matches(json: &str, kind: u64, want: &str) -> bool {
+    let v: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
+    v["Answer"].as_array().is_some_and(|a| {
+        a.iter().any(|r| {
+            let data = r["data"].as_str().unwrap_or("").trim_end_matches('.');
+            let data = if kind == 33 {
+                data.splitn(3, ' ').nth(2).unwrap_or("")
+            } else {
+                data
+            };
+            r["type"].as_u64() == Some(kind) && data.eq_ignore_ascii_case(want)
+        })
+    })
+}
+
+fn http_text(url: &str) -> Result<String> {
+    let mut res = ureq::get(url)
+        .header("accept", "application/dns-json")
+        .header("user-agent", crate::pins::USER_AGENT)
+        .call()
+        .map_err(|e| format!("gagal menghubungi {url}: {e}"))?;
+    Ok(res.body_mut().read_to_string().map_err(|e| e.to_string())?)
+}
+
+/// Satu perintah: tampilkan record DNS yang harus dibuat, cek, lalu simpan.
+pub fn domain(dir: &Path, name: &str, tunnel: Option<String>) -> Result<()> {
+    let name = name.trim().trim_end_matches('.').to_ascii_lowercase();
+    let valid = |s: &str| {
+        s.contains('.')
+            && s.chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+    };
+    if !valid(&name) {
+        return Err(format!("nama domain tidak valid: {name}").into());
+    }
+    let mut m = Manifest::load(dir)?;
+    let port = server_port_of(dir);
+    let mut checks: Vec<(String, u64, String)> = Vec::new();
+    println!("Buat record ini di panel DNS domainmu (TTL 300, proxy Cloudflare MATI):\n");
+    let srv_name = format!("_minecraft._tcp.{name}");
+    match tunnel {
+        Some(t) => {
+            let (host, p) = t
+                .rsplit_once(':')
+                .and_then(|(h, p)| Some((h.to_ascii_lowercase(), p.parse::<u16>().ok()?)))
+                .filter(|(h, _)| valid(h))
+                .ok_or("format --tunnel harus host:port (salin dari dashboard tunnel)")?;
+            println!("  SRV  {srv_name}  prioritas 0  bobot 5  port {p}  target {host}");
+            checks.push((srv_name, 33, format!("{p} {host}")));
+        }
+        None => {
+            let ip = http_text("https://api.ipify.org")?.trim().to_string();
+            ip.parse::<std::net::Ipv4Addr>()
+                .map_err(|_| "IP publik tidak terbaca")?;
+            println!("  A    {name}  ->  {ip}");
+            checks.push((name.clone(), 1, ip));
+            if port != 25565 {
+                println!("  SRV  {srv_name}  prioritas 0  bobot 5  port {port}  target {name}");
+                checks.push((srv_name, 33, format!("{port} {name}")));
+            }
+            println!("\nTeruskan port {port}/TCP di router ke PC ini. Kalau IP WAN di router");
+            println!("berbeda dengan IP di atas, kamu kena CGNAT: pakai mode --tunnel.");
+        }
+    }
+    let mut ok = true;
+    for (n, kind, want) in &checks {
+        let body = http_text(&format!(
+            "https://cloudflare-dns.com/dns-query?name={n}&type={kind}"
+        ))?;
+        let hit = dns_matches(&body, *kind, want);
+        ok &= hit;
+        println!("{} {n}", if hit { "[OK]   " } else { "[BELUM]" });
+    }
+    m.public_address = Some(name.clone());
+    m.address_verified_host = ok.then(|| name.clone());
+    m.address_verified_utc = ok.then(util::timestamp_now);
+    m.save(dir)?;
+    if ok {
+        println!("\nDNS sudah benar. Nyalakan server, lalu tes dari data seluler: {name}");
+    } else {
+        println!(
+            "\nRecord belum terlihat. Tunggu beberapa menit, lalu jalankan perintah yang sama."
+        );
+    }
+    Ok(())
+}
+
 pub(crate) fn verified_line(m: &Manifest, addr: &str) -> String {
     let (host, _) = util::split_player_address(addr);
     match &m.address_verified_host {
-        Some(h) if *h == host => format!("[TERVERIFIKASI TXT] kontrol DNS {host} terbukti (dikonfirmasi {})", m.address_verified_utc.as_deref().unwrap_or("?")),
-        _ => "[BELUM] belum ada bukti kontrol DNS — jalankan `mchost address --verify` lalu `--check`".to_string(),
+        Some(h) if *h == host => format!(
+            "[TERVERIFIKASI] kontrol DNS {host} terbukti (dikonfirmasi {})",
+            m.address_verified_utc.as_deref().unwrap_or("?")
+        ),
+        _ => "[BELUM] belum ada bukti kontrol DNS — jalankan `mchost domain <namadomain>`"
+            .to_string(),
     }
 }
 
@@ -126,6 +218,43 @@ pub fn doctor(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Baris "label : nilai" rata, dibungkus 92 kolom dengan indentasi gantung.
+fn kv(label: &str, value: impl std::fmt::Display) {
+    let mut line = String::new();
+    let mut lines = Vec::new();
+    for word in value.to_string().split_whitespace() {
+        if !line.is_empty() && line.chars().count() + word.chars().count() > 73 {
+            lines.push(std::mem::take(&mut line));
+        }
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(word);
+    }
+    lines.push(line);
+    for (i, l) in lines.iter().enumerate() {
+        let (k, sep) = if i == 0 { (label, ":") } else { ("", " ") };
+        println!("  {k:<14} {sep} {}", paint("33", "[BELUM]", l));
+    }
+}
+
+/// Warnai hanya di terminal yang pasti paham ANSI; hormati NO_COLOR.
+fn paint(code: &str, needle: &str, text: &str) -> String {
+    use std::io::IsTerminal;
+    let ansi = std::io::stdout().is_terminal()
+        && std::env::var_os("NO_COLOR").is_none()
+        && (!cfg!(windows) || std::env::var_os("WT_SESSION").is_some());
+    if ansi {
+        text.replace(needle, &format!("\x1b[{code}m{needle}\x1b[0m"))
+    } else {
+        text.to_string()
+    }
+}
+
+fn head(title: &str) {
+    println!("\n{}", paint("1;36", title, title));
+}
+
 pub fn status(dir: &Path) -> Result<()> {
     let props = util::read_properties(&dir.join("server.properties"));
     let port = props
@@ -133,63 +262,100 @@ pub fn status(dir: &Path) -> Result<()> {
         .cloned()
         .unwrap_or_else(|| "25565".into());
     let motd = props.get("motd").cloned().unwrap_or_default();
+    let up = std::net::TcpStream::connect_timeout(
+        &std::net::SocketAddr::from(([127, 0, 0, 1], port.parse().unwrap_or(25565))),
+        std::time::Duration::from_millis(400),
+    )
+    .is_ok();
     let local = util::local_ip().unwrap_or_else(|| "?".into());
-    println!("== status instance ==");
-    println!("folder       : {}", dir.display());
+    head("Status instance");
+    kv("folder", format_args!("{}", dir.display()));
     match Manifest::load(dir) {
         Ok(m) => {
-            println!("mchost       : {}", m.mchost);
-            println!("minecraft    : {}", m.minecraft);
-            println!("fabric loader: {}", m.fabric_loader);
-            println!("fabric api   : {}", m.fabric_api);
-            println!("profil memori: {}", m.memory_profile);
-            println!(
-                "mod mchost   : {}",
-                m.core_mod_jar.as_deref().unwrap_or("(tidak terpasang)")
+            kv(
+                "mchost",
+                format_args!(
+                    "{} (instance dipasang dengan {})",
+                    crate::pins::MCHOST_VERSION,
+                    m.mchost
+                ),
+            );
+            kv("minecraft", format_args!("{}", m.minecraft));
+            kv("fabric loader", format_args!("{}", m.fabric_loader));
+            kv("fabric api", format_args!("{}", m.fabric_api));
+            kv("profil memori", format_args!("{}", m.memory_profile));
+            kv(
+                "mod mchost",
+                format_args!(
+                    "{}",
+                    m.core_mod_jar.as_deref().unwrap_or("(tidak terpasang)")
+                ),
             );
         }
         Err(_) => println!("(manifest tidak ada — instance belum dibuat mchost install)"),
     }
-    println!("motd         : {motd}");
-    println!("port         : {port}");
-    println!("== alamat untuk pemain ==");
-    println!("  LAN/default  : {local}:{port}");
+    kv("motd", format_args!("{motd}"));
+    kv("server", if up { "berjalan" } else { "tidak berjalan" });
+    kv("port", format_args!("{port}"));
+    head("Alamat untuk pemain");
+    kv("LAN/default", format_args!("{local}:{port}"));
     match Manifest::load(dir).ok() {
         Some(m) => match &m.public_address {
             Some(addr) => {
                 let p: u16 = port.parse().unwrap_or(25565);
-                println!("  Custom       : {}  (dari mchost-manifest.json; ganti: mchost address --dir {} --set <alamat>)", util::format_player_address(addr, p), dir.display());
-                println!("  DNS          : {}", address_dns_line(addr, p));
-                println!("  Kepemilikan  : {}", verified_line(&m, addr));
+                kv("Custom", format_args!("{}  (dari mchost-manifest.json; ganti: mchost address --dir {} --set <alamat>)", util::format_player_address(addr, p), dir.display()));
+                kv("DNS", format_args!("{}", address_dns_line(addr, p)));
+                kv("Kepemilikan", format_args!("{}", verified_line(&m, addr)));
             }
             None => {
-                println!("  Custom       : (belum diatur — mchost address --dir {} --set play.domainkamu.com)", dir.display());
+                kv(
+                    "Custom",
+                    format_args!(
+                        "(belum diatur — mchost address --dir {} --set play.domainkamu.com)",
+                        dir.display()
+                    ),
+                );
             }
         },
         None => {
-            println!("  Custom       : (belum diatur — mchost address --dir {} --set play.domainkamu.com)", dir.display());
+            kv(
+                "Custom",
+                format_args!(
+                    "(belum diatur — mchost address --dir {} --set play.domainkamu.com)",
+                    dir.display()
+                ),
+            );
         }
     }
-    println!("  Contoh       : play.smprumah.com (port 25565, tanpa :port) / 203.0.113.10:25566");
-    println!("  Internet     : teruskan port {port}/TCP di router/VPS ke mesin ini (192.168.x.x), lalu domain/IP publik menunjuk ke sana");
+    kv(
+        "Contoh",
+        format_args!("play.smprumah.com (port 25565, tanpa :port) / 203.0.113.10:25566"),
+    );
+    kv("Internet", format_args!("teruskan port {port}/TCP di router/VPS ke mesin ini ({local}), lalu domain/IP publik menunjuk ke sana"));
     if dir.exists() {
-        println!(
-            "footprint    : {} (target awal < 500 MB di luar world)",
-            util::format_mb(util::dir_size(dir))
+        kv(
+            "footprint",
+            format_args!(
+                "{} (target awal < 500 MB di luar world)",
+                util::format_mb(util::dir_size(dir))
+            ),
         );
         if let Ok(entries) = fs::read_dir(dir.join("mods")) {
             let jars: Vec<String> = entries
                 .flatten()
                 .map(|e| e.file_name().to_string_lossy().to_string())
                 .collect();
-            println!(
-                "mods ({})   : {}",
-                jars.len(),
-                if jars.is_empty() {
-                    "(kosong)".into()
-                } else {
-                    jars.join(", ")
-                }
+            kv(
+                "mods",
+                format_args!(
+                    "({}) {}",
+                    jars.len(),
+                    if jars.is_empty() {
+                        "(kosong)".into()
+                    } else {
+                        jars.join(", ")
+                    }
+                ),
             );
         }
     }
@@ -522,7 +688,7 @@ pub fn update(dir: &Path, core_jar: Option<PathBuf>) -> Result<()> {
     Ok(())
 }
 
-fn update_core_from_github(dir: &Path) -> Result<Option<PathBuf>> {
+pub(crate) fn update_core_from_github(dir: &Path) -> Result<Option<PathBuf>> {
     let text = util::http_get_text(&github_latest_release_api())?;
     let parsed: serde_json::Value = serde_json::from_str(&text)?;
     let assets = parsed
@@ -544,4 +710,15 @@ fn update_core_from_github(dir: &Path) -> Result<Option<PathBuf>> {
         }
     }
     Ok(None)
+}
+
+#[cfg(test)]
+mod domain_tests {
+    #[test]
+    fn cocokkan_record() {
+        let j = r#"{"Answer":[{"type":33,"data":"0 5 1234 a.playit.gg."}]}"#;
+        assert!(super::dns_matches(j, 33, "1234 a.playit.gg"));
+        assert!(!super::dns_matches(j, 33, "25565 a.playit.gg"));
+        assert!(!super::dns_matches("{}", 1, "203.0.113.1"));
+    }
 }

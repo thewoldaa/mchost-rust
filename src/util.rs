@@ -362,8 +362,54 @@ pub fn write_if_absent(path: &Path, content: &str, overwrite: bool) -> Result<bo
     Ok(true)
 }
 
+pub const PORTABLE_MARKER: &str = "mchost.portable";
+
+fn data_config_file() -> Option<PathBuf> {
+    let base = std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
+    Some(base.join("mchost").join("data-dir.txt"))
+}
+
+fn exe_dir() -> Option<PathBuf> {
+    Some(std::env::current_exe().ok()?.parent()?.to_path_buf())
+}
+
+pub fn is_portable() -> bool {
+    exe_dir().is_some_and(|d| d.join(PORTABLE_MARKER).is_file())
+}
+
+/// Urutan: portable > lokasi pilihan user > folder kerja (perilaku lama).
+fn data_root(exe: Option<&Path>, saved: Option<&str>) -> PathBuf {
+    if let Some(d) = exe.filter(|d| d.join(PORTABLE_MARKER).is_file()) {
+        return d.join("data");
+    }
+    saved
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_default()
+}
+
+/// Ingat folder data pilihan user (dipakai semua perintah tanpa --dir).
+pub fn set_data_dir(dir: &Path) -> Result<()> {
+    if is_portable() {
+        return Err("mode portable selalu memakai folder data di sebelah aplikasi".into());
+    }
+    fs::create_dir_all(dir)?;
+    let file = data_config_file().ok_or("folder konfigurasi user tidak ditemukan")?;
+    if let Some(parent) = file.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(file, std::path::absolute(dir)?.to_string_lossy().as_bytes())?;
+    Ok(())
+}
+
 pub fn default_instance_dir() -> PathBuf {
-    PathBuf::from("instances").join("mchost")
+    let saved = data_config_file().and_then(|f| fs::read_to_string(f).ok());
+    data_root(exe_dir().as_deref(), saved.as_deref())
+        .join("instances")
+        .join("mchost")
 }
 
 pub fn resolve_dir(dir: Option<PathBuf>) -> PathBuf {
@@ -373,6 +419,17 @@ pub fn resolve_dir(dir: Option<PathBuf>) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn urutan_lokasi_data() {
+        assert_eq!(data_root(None, None), PathBuf::new());
+        assert_eq!(data_root(None, Some(" /x\n")), PathBuf::from("/x"));
+        let d = std::env::temp_dir().join(format!("mchost-p-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        fs::write(d.join(PORTABLE_MARKER), "").unwrap();
+        assert_eq!(data_root(Some(&d), Some("/x")), d.join("data"));
+        fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn sha256_known_vectors() {

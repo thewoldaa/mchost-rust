@@ -58,6 +58,18 @@
   .formrow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
   .formrow label { color:#8b949e; font-size:13px; }
   @media (max-width:900px){ .grid,.kpis{grid-template-columns:1fr;} .kpis{grid-template-columns:1fr 1fr;} }
+  /* perapian v0.0.9 */
+  .v { word-break:normal; overflow-wrap:anywhere; min-width:0; }
+  .row > .k { flex:0 0 auto; }
+  .row.long { display:block; } .row.long .v { display:block; text-align:left; font-family:inherit; margin-top:4px; color:#c9d1d9; line-height:1.5; }
+  .chip { display:inline-block; font-size:12px; padding:1px 8px; border-radius:6px; margin-right:6px; background:#3a241d; color:#ffa657; }
+  .chip.y { background:#1d3a24; color:#7ee787; }
+  .card h2, .kpi .kl { text-transform:none; letter-spacing:0; color:#e6edf3; }
+  .kpi .kl { color:#8b949e; font-size:13px; }
+  pre.box { word-break:normal; overflow-wrap:anywhere; }
+  .grid { align-items:start; }
+  :focus-visible { outline:2px solid #58a6ff; outline-offset:2px; }
+  @media (max-width:560px){ .kpis{grid-template-columns:1fr 1fr;} main{padding:12px;} }
 </style>
 </head>
 <body>
@@ -82,29 +94,6 @@
       <div class="kpi"><div class="kl">RAM proses</div><div class="kv" id="kpiRss">—</div><div class="ks" id="kpiHeap">heap terkonfigurasi: —</div></div>
       <div class="kpi"><div class="kl">Footprint</div><div class="kv" id="kpiFootprint">—</div><div class="ks">folder instance</div></div>
     </div>
-    <div class="grid">
-      <section class="card">
-        <h2>Status instance</h2>
-        <div id="statusRows"><div class="row"><span class="k">memuat…</span></div></div>
-      </section>
-      <section class="card">
-        <h2>Alamat untuk pemain</h2>
-        <div id="addressRows"><div class="row"><span class="k">memuat…</span></div></div>
-        <div class="btns">
-          <button id="toggleIp" type="button">Tampilkan IP</button>
-          <button id="btnVerify" type="button">1. Buat Token TXT</button>
-          <button id="btnCheck" type="button">2. Cek Verifikasi</button>
-        </div>
-        <div class="formrow">
-          <input id="addrInput" type="text" placeholder="domainkamu.com atau 203.0.113.10:25566" style="flex:1;min-width:200px">
-          <button id="btnAddrSet" type="button">Simpan Alamat</button>
-          <button id="btnAddrClear" type="button">Hapus</button>
-        </div>
-        <pre id="verifyOut" class="note box" style="margin-top:10px">Verifikasi domain: buat token, pasang TXT _mchost-verify.&lt;domain&gt; di panel DNS-mu, lalu cek.</pre>
-        <p class="note">IP disamarkan secara default supaya aman untuk screenshot/share.
-          Alamat custom/domain diatur dari CLI: <code>mchost address --set domainkamu.com</code></p>
-      </section>
-    </div>
     <section class="card">
       <h2>Kontrol server</h2>
       <div class="btns">
@@ -126,6 +115,30 @@
         Start/Stop di sini mengelola proses Minecraft yang dijalankan panel ini — server dari terminal lain (<code>mchost run</code>) tidak ikut terpengaruh.</p>
       <div id="controlMsg" class="note"></div>
     </section>
+    <div class="grid">
+      <section class="card">
+        <h2>Status instance</h2>
+        <div id="statusRows"><div class="row"><span class="k">memuat…</span></div></div>
+      </section>
+      <section class="card">
+        <h2>Alamat untuk pemain</h2>
+        <div id="addressRows"><div class="row"><span class="k">memuat…</span></div></div>
+        <div class="btns">
+          <button id="btnCopy" class="primary" type="button">Salin alamat</button>
+          <button id="toggleIp" type="button">Tampilkan IP</button>
+          <button id="btnVerify" type="button">1. Buat Token TXT</button>
+          <button id="btnCheck" type="button">2. Cek Verifikasi</button>
+        </div>
+        <div class="formrow">
+          <input id="addrInput" type="text" placeholder="domainkamu.com atau 203.0.113.10:25566" style="flex:1;min-width:200px">
+          <button id="btnAddrSet" type="button">Simpan Alamat</button>
+          <button id="btnAddrClear" type="button">Hapus</button>
+        </div>
+        <pre id="verifyOut" class="note box" style="margin-top:10px">Verifikasi domain: buat token, pasang TXT _mchost-verify.&lt;domain&gt; di panel DNS-mu, lalu cek.</pre>
+        <p class="note">IP disamarkan secara default supaya aman untuk screenshot/share.
+          Alamat custom/domain diatur dari CLI: <code>mchost address --set domainkamu.com</code></p>
+      </section>
+    </div>
     <section class="card">
       <h2>Aktivitas terakhir</h2>
       <pre id="activityList" class="box">(belum ada aktivitas tercatat)</pre>
@@ -269,6 +282,17 @@
   function row(k, v, hl) {
     return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v' + (hl ? " hl" : "") + '">' + esc(maskIpText(v)) + '</span></div>';
   }
+  var shareAddr = "";
+  function state(k, v) {
+    v = String(v || "-"); var m = v.match(/^\[([A-Z ]+)\]\s*/), tag = "";
+    if (m) { var y = m[1] !== "BELUM"; tag = '<span class="chip' + (y ? " y" : "") + '">' + (y ? "Sudah" : "Belum") + '</span>'; v = v.slice(m[0].length); }
+    return '<div class="row long"><span class="k">' + esc(k) + '</span><span class="v">' + tag + esc(maskIpText(v)).replace(/`([^`]*)`/g, "<code>$1</code>") + '</span></div>';
+  }
+  document.getElementById("btnCopy").addEventListener("click", function () {
+    var b = this;
+    navigator.clipboard.writeText(shareAddr).then(function () { b.textContent = "Tersalin"; }, function () { b.textContent = "Gagal menyalin"; })
+      .then(function () { setTimeout(function () { b.textContent = "Salin alamat"; }, 1500); });
+  });
   function setMsg(id, t) { var el = document.getElementById(id); if (el) el.textContent = t || ""; }
 
   // Tabs
@@ -384,15 +408,15 @@
       if (!r.ok) { document.getElementById("statusRows").innerHTML = row("error", "token tidak valid / server UI bermasalah"); return; }
       var s = r.body, inm = s.instance || {};
       document.getElementById("statusRows").innerHTML =
-        row("folder instance", inm.dir) + row("mchost", inm.mchost) + row("template", inm.template || "(tidak tercatat)") +
+        row("folder instance", inm.dir) + row("mchost", inm.mchost + (inm.installedWith && inm.installedWith !== inm.mchost ? " (dipasang dengan " + inm.installedWith + ")" : "")) + row("template", inm.template || "(tidak tercatat)") +
         row("Minecraft", inm.minecraft) + row("Fabric Loader", inm.fabric_loader) + row("Fabric API", inm.fabric_api) +
         row("profil memori", inm.memory_profile) + row("mod mchost", inm.core_mod_jar || "(tidak terpasang)") +
         row("MOTD", inm.motd) + row("port", inm.port) + row("footprint", inm.footprintMb + " MB") +
         row("mods", (inm.mods || []).join(", ") || "(kosong)");
       document.getElementById("addressRows").innerHTML =
         row("LAN / default", s.lanAddress, true) + row("Custom", s.customAddress || "(belum diatur)") +
-        row("DNS", s.dnsLine || "-") + row("Kepemilikan", s.ownershipLine || "-") +
-        row("Contoh", "play.domainkamu.com / 203.0.x.x:25566");
+        state("DNS", s.dnsLine) + state("Kepemilikan", s.ownershipLine);
+      shareAddr = s.customAddress || s.lanAddress || "";
       var pinsEl = document.getElementById("pinsRows");
       if (pinsEl && s.pins) {
         pinsEl.innerHTML =
@@ -407,7 +431,7 @@
       document.getElementById("kpiUptime").textContent = fmtUptime(s.uptimeSec);
       document.getElementById("kpiRss").textContent = s.rssMb != null ? (Math.round(s.rssMb) + " MB") : "—";
       document.getElementById("kpiHeap").textContent = "heap terkonfigurasi: " + (s.heapMb ? s.heapMb + " MB" : "—");
-      document.getElementById("kpiFootprint").textContent = (inm.footprintMb || "—") + " MB";
+      document.getElementById("kpiFootprint").textContent = (inm.footprintMb != null ? inm.footprintMb : "—") + " MB";
       var pill = document.getElementById("statePill");
       if (s.managedRunning) { pill.className = "pill on"; pill.textContent = "server: berjalan (dikelola panel)"; }
       else { pill.className = "pill off"; pill.textContent = "server: tidak jalan (di panel ini)"; }
@@ -425,7 +449,7 @@
     api("/api/activity").then(function (r) {
       if (r.ok) {
         var lines = r.body.lines || [];
-        document.getElementById("activityList").textContent = lines.length ? lines.join("\n") : "(belum ada aktivitas tercatat)";
+        document.getElementById("activityList").textContent = lines.length ? lines.slice().reverse().map(function (l) { return l.replace(/^\d{4}(\d\d)(\d\d)-(\d\d)(\d\d)\d\d/, "$2/$1 $3:$4 "); }).join("\n") : "(belum ada aktivitas tercatat)";
       }
     }).catch(function () {});
     // Log konsol selalu dimuat: mini-log di Ringkasan + kotak penuh di tab Konsol.
@@ -506,7 +530,7 @@
   document.getElementById("btnStart").addEventListener("click", function () {
     showTab("console");
     setMsg("controlMsg", "memulai server… log jalan langsung di tab Konsol.");
-    api("/api/start", { method: "POST" }).then(function (r) { setMsg("controlMsg", r.body.message || ("status " + r.status)); refresh(); });
+    api("/api/start", { method: "POST" }).then(function (r) { if (!r.ok) showTab("overview"); setMsg("controlMsg", r.body.message || ("status " + r.status)); refresh(); });
   });
   document.getElementById("btnStop").addEventListener("click", function () {
     api("/api/stop", { method: "POST" }).then(function (r) { setMsg("controlMsg", r.body.message || "stop dikirim"); refresh(); });

@@ -344,7 +344,17 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
     }
     let core_dest = install_core_mod(dir, opts.core_jar.as_deref())
         .ok()
-        .flatten();
+        .flatten()
+        .or_else(|| {
+            eprintln!("mengambil mchost-core dari GitHub Releases…");
+            match crate::ops::update_core_from_github(dir) {
+                Ok(found) => found,
+                Err(e) => {
+                    eprintln!("peringatan: unduhan mchost-core gagal ({e}).");
+                    None
+                }
+            }
+        });
     let core_sha = match &core_dest {
         Some(p) => util::sha256_file(p).ok(),
         None => None,
@@ -414,6 +424,44 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
         }
     }
     Ok(manifest)
+}
+
+/// Salin aplikasi ke folder portable: semua data ikut tinggal di folder itu.
+pub fn make_portable(folder: &Path) -> Result<()> {
+    fs::create_dir_all(folder)?;
+    let (exe_name, launcher, script) = if cfg!(windows) {
+        (
+            "mchost.exe",
+            "Buka Panel.bat",
+            "@echo off\r\ncd /d \"%~dp0\"\r\nmchost.exe ui --open\r\npause\r\n",
+        )
+    } else {
+        (
+            "mchost",
+            "buka-panel.sh",
+            "#!/bin/sh\ncd \"$(dirname \"$0\")\"\nexec ./mchost ui --open\n",
+        )
+    };
+    let me = std::env::current_exe()?;
+    let dest = folder.join(exe_name);
+    if fs::canonicalize(&dest).ok() != fs::canonicalize(&me).ok() {
+        fs::copy(&me, &dest)?;
+    }
+    if let Some(jar) = find_core_jar(None) {
+        let dist = folder.join("dist");
+        fs::create_dir_all(&dist)?;
+        let to = dist.join(jar.file_name().unwrap_or_default());
+        if fs::canonicalize(&to).ok() != fs::canonicalize(&jar).ok() {
+            fs::copy(&jar, to)?;
+        }
+    }
+    fs::write(folder.join(util::PORTABLE_MARKER), "")?;
+    fs::write(folder.join(launcher), script)?;
+    println!(
+        "portable siap di {} — buka lewat \"{launcher}\".",
+        folder.display()
+    );
+    Ok(())
 }
 
 #[cfg(test)]

@@ -20,7 +20,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.08-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.11-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -30,6 +30,9 @@ struct Cli {
 enum Commands {
     /// Pasang Minecraft + Fabric Loader + Fabric API + mod mchost-core ke folder instance
     Install {
+        /// Simpan seluruh data (map, mod, backup) di folder ini, diingat seterusnya
+        #[arg(long, conflicts_with = "dir")]
+        data_dir: Option<PathBuf>,
         /// Folder instance server (default: instances/mchost)
         #[arg(long)]
         dir: Option<PathBuf>,
@@ -67,6 +70,18 @@ enum Commands {
         #[arg(long)]
         address: Option<String>,
     },
+    /// Pasang domain/subdomain: tampilkan record DNS, cek, lalu simpan
+    Domain {
+        /// mis. play.domainkamu.com
+        name: String,
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// host:port dari layanan tunnel (untuk jaringan CGNAT)
+        #[arg(long)]
+        tunnel: Option<String>,
+    },
+    /// Buat salinan portable di folder lain / flashdisk
+    Portable { folder: PathBuf },
     /// Atur alamat custom yang dicetak `status` untuk pemain (domain/IP publik)
     Address {
         #[arg(long)]
@@ -174,6 +189,7 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Commands::Install {
+            data_dir,
             dir,
             name,
             port,
@@ -194,6 +210,9 @@ fn main() -> Result<()> {
                     .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?,
                 None => tpl.memory,
             };
+            if let Some(d) = &data_dir {
+                util::set_data_dir(d)?;
+            }
             let opts = InstallOptions {
                 dir: dir.unwrap_or_else(util::default_instance_dir),
                 name,
@@ -221,6 +240,10 @@ fn main() -> Result<()> {
         Commands::Run { dir, restart } => run::run_server(&util::resolve_dir(dir), restart)?,
         Commands::Doctor { dir } => ops::doctor(&util::resolve_dir(dir))?,
         Commands::Status { dir } => ops::status(&util::resolve_dir(dir))?,
+        Commands::Domain { name, dir, tunnel } => {
+            ops::domain(&util::resolve_dir(dir), &name, tunnel)?
+        }
+        Commands::Portable { folder } => install::make_portable(&folder)?,
         Commands::Address {
             dir,
             set,

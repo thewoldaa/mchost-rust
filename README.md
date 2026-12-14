@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.08`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.11`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -22,6 +22,9 @@ mchost run --dir instances/smp        # konsol server bisa diketik langsung; Ctr
 mchost doctor --dir instances/smp     # cek Java/port/eula/footprint
 mchost status --dir instances/smp     # alamat untuk pemain (LAN + custom) + ukuran folder
 mchost address --dir instances/smp --set mc.domainkamu.com   # ganti alamat custom kapan saja (--clear untuk hapus)
+mchost domain play.domainkamu.com --dir instances/smp        # tampilkan record DNS yang harus dibuat, cek, lalu simpan
+mchost portable <folder-flashdisk>                           # salinan portable: exe + marker + peluncur; data ikut di folder itu
+mchost install --data-dir <folder>                           # ingat folder data pilihanmu untuk semua perintah tanpa --dir
 ```
 
 Alamat custom (`--address` / `mchost address`) murni untuk ditampilkan ke
@@ -181,7 +184,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.08`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.11`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.

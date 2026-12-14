@@ -416,7 +416,8 @@ fn status_json(state: &State, port: u16) -> serde_json::Value {
         "schedules": schedules,
         "instance": {
             "dir": state.dir.to_string_lossy(),
-            "mchost": manifest.as_ref().map(|m| m.mchost.clone()),
+            "mchost": crate::pins::MCHOST_VERSION,
+            "installedWith": manifest.as_ref().map(|m| m.mchost.clone()),
             "minecraft": manifest.as_ref().map(|m| m.minecraft.clone()),
             "fabric_loader": manifest.as_ref().map(|m| m.fabric_loader.clone()),
             "fabric_api": manifest.as_ref().map(|m| m.fabric_api.clone()),
@@ -498,17 +499,26 @@ fn set_properties(dir: &Path, updates: &[(&str, &str)]) -> std::result::Result<(
     std::fs::write(&path, lines.join("\n") + "\n").map_err(|e| e.to_string())
 }
 
+/// Backup konsisten: bekukan autosave selama menyalin (diabaikan bila server mati).
+fn safe_backup(state: &State) -> std::result::Result<(), String> {
+    let live = write_console(state, "save-off").is_ok();
+    if live {
+        let _ = write_console(state, "save-all flush");
+        std::thread::sleep(std::time::Duration::from_secs(3));
+    }
+    let out = crate::ops::backup(&state.dir, None).map_err(|e| e.to_string());
+    if live {
+        let _ = write_console(state, "save-on");
+    }
+    out
+}
+
 fn exec_schedule(state: &State, sched: &crate::install::Schedule) -> String {
     match sched.action.as_str() {
-        "backup" => {
-            // Flush dunia dulu supaya salinan konsisten (abaikan error: server mungkin mati).
-            let _ = write_console(state, "save-all");
-            std::thread::sleep(std::time::Duration::from_secs(2));
-            match crate::ops::backup(&state.dir, None) {
-                Ok(()) => format!("jadwal '{}': backup selesai", sched.label),
-                Err(e) => format!("jadwal '{}': backup gagal: {e}", sched.label),
-            }
-        }
+        "backup" => match safe_backup(state) {
+            Ok(()) => format!("jadwal '{}': backup selesai", sched.label),
+            Err(e) => format!("jadwal '{}': backup gagal: {e}", sched.label),
+        },
         "command" => {
             let cmd = sched.command.clone().unwrap_or_default();
             match write_console(state, &cmd) {
@@ -958,7 +968,7 @@ fn handle(mut stream: TcpStream, state: &Arc<State>) {
                     &json_body(&json!({"backups": list_backups(&state.dir)})),
                 );
             }
-            ("POST", "/api/backups") => match crate::ops::backup(&state.dir, None) {
+            ("POST", "/api/backups") => match safe_backup(state) {
                 Ok(()) => {
                     activity_log(&state.dir, "backup dibuat dari panel web");
                     respond(
