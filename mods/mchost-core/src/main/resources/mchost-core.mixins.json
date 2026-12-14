@@ -5,7 +5,8 @@
   "mixins": [
     "PlayerDeathMixin",
     "LivingXpMixin",
-    "AntiXrayChunkMixin"
+    "AntiXrayChunkMixin",
+    "BlockRevealMixin"
   ],
   "server": [],
   "client": [],

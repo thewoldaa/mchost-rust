@@ -116,7 +116,7 @@ class MainActivity : Activity() {
         val portEt = field("Port panel", cfg.port.toString())
         val tokenEt = field("Token panel (dari output `mchost ui`)", cfg.token)
         val profileSpinner = Spinner(ctx).apply {
-            adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, listOf("512M", "1G", "2G"))
+            adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, listOf("384M", "512M", "1G", "2G"))
             root.addView(this)
         }
         AlertDialog.Builder(ctx)

@@ -6,6 +6,9 @@
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MemoryProfile {
+    /// Paling ringan: heap 384M + cap metaspace/direct/code-cache. Untuk
+    /// SMP sangat kecil (≤5 pemain); GC lebih sering terasa saat ramai.
+    Tiny384,
     /// PC/server mungil: heap 512M, chunk terlihat dekat tapi hemat.
     Small512,
     /// Default: heap 1G, cukup untuk SMP rumahan ~10-20 pemain.
@@ -17,17 +20,19 @@ pub enum MemoryProfile {
 impl MemoryProfile {
     pub fn parse(s: &str) -> Result<Self, String> {
         match s.trim().to_ascii_lowercase().as_str() {
+            "384m" | "384" | "tiny" => Ok(Self::Tiny384),
             "512m" | "512" | "small" => Ok(Self::Small512),
             "1g" | "1024m" | "1gb" | "default" => Ok(Self::Default1g),
             "2g" | "2048m" | "2gb" | "large" => Ok(Self::Large2g),
             other => Err(format!(
-                "profil memori tidak dikenal: '{other}' (pakai 512M, 1G, atau 2G)"
+                "profil memori tidak dikenal: '{other}' (pakai 384M, 512M, 1G, atau 2G)"
             )),
         }
     }
 
     pub fn label(&self) -> &'static str {
         match self {
+            Self::Tiny384 => "384M",
             Self::Small512 => "512M",
             Self::Default1g => "1G",
             Self::Large2g => "2G",
@@ -36,6 +41,7 @@ impl MemoryProfile {
 
     pub fn heap_mb(&self) -> u32 {
         match self {
+            Self::Tiny384 => 384,
             Self::Small512 => 512,
             Self::Default1g => 1024,
             Self::Large2g => 2048,
@@ -44,7 +50,7 @@ impl MemoryProfile {
 
     pub fn view_distance(&self) -> u32 {
         match self {
-            Self::Small512 => 4,
+            Self::Tiny384 | Self::Small512 => 3,
             Self::Default1g => 6,
             Self::Large2g => 8,
         }
@@ -52,7 +58,7 @@ impl MemoryProfile {
 
     pub fn simulation_distance(&self) -> u32 {
         match self {
-            Self::Small512 => 3,
+            Self::Tiny384 | Self::Small512 => 2,
             Self::Default1g => 4,
             Self::Large2g => 6,
         }
@@ -87,11 +93,29 @@ impl MemoryProfile {
             "-Dusing.aikars.flags=https://mcflags.emc.gs".into(),
         ];
         if heap <= 512 {
-            // Heap mungil: region 4M dan pause lebih pendek, biar GC tidak
-            // menelan satu tick penuh.
+            // Heap mungil: region kecil + pause pendek, dan cap memori
+            // non-heap (metaspace/direct/code-cache) yang di default JVM
+            // bisa ratusan MB sendiri — ini yang membuat RSS total jauh
+            // di atas heap. Cap diuji boot dengan Fabric API + mchost-core.
             flags.retain(|f| f != "-XX:G1HeapRegionSize=8M" && f != "-XX:MaxGCPauseMillis=200");
-            flags.push("-XX:G1HeapRegionSize=4M".into());
-            flags.push("-XX:MaxGCPauseMillis=150".into());
+            match self {
+                Self::Tiny384 => {
+                    flags.retain(|f| !f.starts_with("-Xms"));
+                    flags.push("-Xms128M".into());
+                    flags.push("-XX:G1HeapRegionSize=2M".into());
+                    flags.push("-XX:MaxGCPauseMillis=120".into());
+                    flags.push("-XX:MaxMetaspaceSize=192M".into());
+                    flags.push("-XX:MaxDirectMemorySize=64M".into());
+                    flags.push("-XX:ReservedCodeCacheSize=80M".into());
+                }
+                _ => {
+                    flags.push("-XX:G1HeapRegionSize=4M".into());
+                    flags.push("-XX:MaxGCPauseMillis=150".into());
+                    flags.push("-XX:MaxMetaspaceSize=224M".into());
+                    flags.push("-XX:MaxDirectMemorySize=96M".into());
+                    flags.push("-XX:ReservedCodeCacheSize=128M".into());
+                }
+            }
         }
         flags
     }
@@ -214,6 +238,10 @@ mod tests {
     #[test]
     fn profile_parse() {
         assert_eq!(
+            MemoryProfile::parse("384M").unwrap(),
+            MemoryProfile::Tiny384
+        );
+        assert_eq!(
             MemoryProfile::parse("512M").unwrap(),
             MemoryProfile::Small512
         );
@@ -260,8 +288,8 @@ mod tests {
             hardcore: false,
         };
         let p = server_properties(&s);
-        assert!(p.contains("view-distance=4\n"));
-        assert!(p.contains("simulation-distance=3\n"));
+        assert!(p.contains("view-distance=3\n"));
+        assert!(p.contains("simulation-distance=2\n"));
         assert!(!p.contains("level-seed="));
     }
 

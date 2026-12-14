@@ -102,6 +102,8 @@ public final class GraveManager {
 
         String msg = "[mchost] " + grave.ownerName + " mati di (" + grave.x + ", " + grave.y + ", " + grave.z
                 + ") — kuburan dibuat! Buka petinya (hanya pemilik): isi inventory, armor dan XP kembali otomatis.";
+        MchostCore.LOGGER.info("[mchost-core] kuburan dibuat untuk {} di {}/{},{},{} ({} stack item, XP {})",
+                grave.ownerName, grave.dimension, grave.x, grave.y, grave.z, grave.items.size(), grave.xp);
         level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(msg), false);
         return true;
     }
@@ -195,23 +197,36 @@ public final class GraveManager {
         };
     }
 
-    /** Cari posisi peti: mulai dari posisi mati, naik-turun mencari udara di atas pijakan padat. */
+    /**
+     * Cari posisi peti, prioritas di titik mati itu sendiri:
+     * kuburan versi lama meloncat ke permukaan permukaan tanah bila mati
+     * di gua — pemain tidak menemukannya. Sekarang: tepat di posisi mati
+     * bila bisa diganti (udara/cairan/rumput), lalu naik maks 16, lalu
+     * turun maks 16, terakhir permukaan sebagai jalan keluar terakhir.
+     */
     static BlockPos findGraveSpot(ServerLevel level, BlockPos death) {
-        for (int dy = 0; dy <= 4; dy++) {
+        if (inBounds(level, death) && isReplaceable(level.getBlockState(death))) return death;
+        for (int dy = 1; dy <= 16; dy++) {
             BlockPos up = death.above(dy);
-            if (isSpot(level, up)) return up;
+            if (inBounds(level, up) && isReplaceable(level.getBlockState(up))) return up;
+        }
+        for (int dy = 1; dy <= 16; dy++) {
             BlockPos down = death.below(dy);
-            if (isSpot(level, down)) return down;
+            if (inBounds(level, down) && isReplaceable(level.getBlockState(down))) return down;
         }
         int surface = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, death.getX(), death.getZ());
         BlockPos surf = new BlockPos(death.getX(), surface, death.getZ());
-        if (isSpot(level, surf)) return surf;
+        if (inBounds(level, surf) && isReplaceable(level.getBlockState(surf))) return surf;
         return death;
     }
 
-    private static boolean isSpot(ServerLevel level, BlockPos pos) {
-        if (pos.getY() < level.getMinY() || pos.getY() >= level.getMaxY()) return false;
-        return level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isSolidRender();
+    private static boolean inBounds(ServerLevel level, BlockPos pos) {
+        return pos.getY() >= level.getMinY() && pos.getY() < level.getMaxY();
+    }
+
+    /** Bisa ditimpa peti: udara, cairan, atau blok tak-occluding (rumput, bunga, dll). */
+    private static boolean isReplaceable(net.minecraft.world.level.block.state.BlockState state) {
+        return state.isAir() || !state.getFluidState().isEmpty() || !state.canOcclude();
     }
 
     private static boolean placeChest(ServerLevel level, BlockPos pos, List<ItemStack> stacks) {

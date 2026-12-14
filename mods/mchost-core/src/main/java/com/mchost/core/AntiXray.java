@@ -3,6 +3,9 @@ package com.mchost.core;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
 
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -33,6 +36,24 @@ public final class AntiXray {
             "minecraft:ancient_debris",
             "minecraft:nether_gold_ore"
     ));
+    /** Objek Block hasil resolve id di atas (cek cepat tanpa lookup registry per blok). */
+    private final Set<Block> hiddenBlocks = new HashSet<>();
+
+    public AntiXray() {
+        resolveHiddenBlocks();
+    }
+
+    private void resolveHiddenBlocks() {
+        hiddenBlocks.clear();
+        for (String id : hiddenOres) {
+            try {
+                Identifier loc = Identifier.parse(id);
+                BuiltInRegistries.BLOCK.getOptional(loc).ifPresent(block -> hiddenBlocks.add(block));
+            } catch (Exception e) {
+                MchostCore.LOGGER.warn("[mchost-core] id ore anti-xray tidak valid: {}", id);
+            }
+        }
+    }
 
     public synchronized void load(Path worldDir) {
         Path cfg = worldDir.resolve("mchost-antixray.json");
@@ -50,6 +71,11 @@ public final class AntiXray {
         } catch (Exception e) {
             MchostCore.LOGGER.error("[mchost-core] gagal membaca mchost-antixray.json, pakai default", e);
         }
+        resolveHiddenBlocks();
+    }
+
+    public boolean isHiddenBlock(Block block) {
+        return enabled && hiddenBlocks.contains(block);
     }
 
     public boolean isEnabled() {

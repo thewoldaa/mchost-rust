@@ -79,9 +79,22 @@ public final class HomeCommands {
         ServerPlayer player = player(ctx);
         Map<String, DataStore.Home> homes = MchostCore.DATA.homesOf(player.getUUID());
         DataStore.Home home = homes.get(name);
+        String usedName = name;
         if (home == null) {
-            fail(ctx.getSource(), "[mchost] Home '" + name + "' belum ada. Buat dengan /sethome " + name);
-            return 0;
+            // /home tanpa nama yang cocok: jangan hanya gagal — pakai satu-satunya
+            // home yang ada, atau daftar semua home yang dimiliki pemain.
+            if ("home".equals(name) && homes.size() == 1) {
+                Map.Entry<String, DataStore.Home> only = homes.entrySet().iterator().next();
+                usedName = only.getKey();
+                home = only.getValue();
+                ok(ctx.getSource(), "[mchost] Home default belum ada — teleport ke satu-satunya home kamu: '" + usedName + "'.");
+            } else if ("home".equals(name) && homes.size() > 1) {
+                fail(ctx.getSource(), "[mchost] Belum ada home default. Home kamu: " + String.join(", ", homes.keySet()) + " — pakai /home <nama> (daftar lengkap: /homes).");
+                return 0;
+            } else {
+                fail(ctx.getSource(), "[mchost] Home '" + name + "' belum ada. Buat dengan /sethome " + name);
+                return 0;
+            }
         }
         // Signature terverifikasi dari sumber 26.1.2 (ServerPlayer.teleportTo).
         ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(home.dimension));

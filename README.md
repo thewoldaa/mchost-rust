@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.12`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.13`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -61,8 +61,12 @@ Fabric API dari Modrinth (pin versi + verifikasi sha512), dan mod
 Fresh install terukur **±67 MB** di luar world — target < 500 MB tercapai
 dengan ruang besar.
 
-Profil memori (`--memory`): `512M` (view 4 / sim 3), `1G` (default, view 6 /
-sim 4), `2G` (view 8 / sim 6). Detail flag JVM + trade-off: `src/profile.rs`.
+Profil memori (`--memory`): `384M` (paling ringan: view 3 / sim 2 + cap
+metaspace/direct/code-cache, terukur idle ±472 MB), `512M` (view 3 / sim 2),
+`1G` (default, view 6 / sim 4), `2G` (view 8 / sim 6). Detail flag JVM +
+trade-off: `src/profile.rs`. RSS idle 512M terukur ±499–501 MB; saat pemain
+aktif memuat chunk, RSS mendekati heap + ±300 MB non-heap — pilih profil
+paling kecil yang masih lancar di `/mchost perf`.
 
 ## Pasang sebagai aplikasi Windows
 
@@ -192,7 +196,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.12`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.13`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.

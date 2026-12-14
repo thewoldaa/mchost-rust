@@ -21,7 +21,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.12-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.13-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
