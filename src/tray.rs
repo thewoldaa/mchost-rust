@@ -14,13 +14,13 @@ use std::path::Path;
 
 use crate::util::Result;
 
-pub fn run(dir: &Path, port: u16) -> Result<()> {
+pub fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
     #[cfg(windows)]
     {
         if tray_win::detach_if_needed() {
             return Ok(());
         }
-        tray_win::run(dir, port)
+        tray_win::run(dir, port, open)
     }
     #[cfg(not(windows))]
     {
@@ -30,8 +30,7 @@ pub fn run(dir: &Path, port: u16) -> Result<()> {
         eprintln!(
             "Di Linux, jalankan di background dengan systemd (lihat README) atau tmux/screen."
         );
-        let _ = (dir, port);
-        crate::ui::serve(dir, port, false)
+        crate::ui::serve(dir, port, open)
     }
 }
 
@@ -247,7 +246,7 @@ mod tray_win {
         Shell_NotifyIconW(1, &data);
     }
 
-    pub fn run(dir: &Path, port: u16) -> Result<()> {
+    pub fn run(dir: &Path, port: u16, open: bool) -> Result<()> {
         let handle = ui::spawn(dir, port)?;
         let url = handle.url.clone();
         let _ = CTX.set(TrayCtx { url, handle });
@@ -282,6 +281,11 @@ mod tray_win {
             let data = notify_data(hwnd, "mchost — klik kanan untuk kontrol");
             if Shell_NotifyIconW(NIM_ADD, &data) == FALSE {
                 return Err("gagal menambahkan ikon tray (Shell_NotifyIcon gagal)".into());
+            }
+            if open {
+                if let Some(ctx) = CTX.get() {
+                    ui::open_panel(&ctx.url);
+                }
             }
             let mut msg: MSG = std::mem::zeroed();
             while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) != FALSE {

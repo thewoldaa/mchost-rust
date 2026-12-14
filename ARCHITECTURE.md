@@ -24,6 +24,11 @@ mchost (Rust CLI, src/)
 │             start/stop server yang dikelola panel, konsol + log langsung,
 │             ganti profil RAM, dan verifikasi domain (TXT) dari web.
 │             API JSON bertoken per-sesi; tidak pernah bind ke jaringan luar.
+├── install-app/uninstall-app
+│             Windows: salin exe ke Programs\mchost, shortcut Start Menu +
+│             Desktop (tray --open), entri registry Uninstall; icon exe
+│             tertanam dari assets/mchost.ico via winres (build.rs).
+│             Linux: ~/.local/bin + .desktop + icon PNG.
 └── tray      Windows: ikon system tray + menu popup (Win32 manual via
               windows-sys, src/tray.rs). Proses me-detach dirinya dengan
               CREATE_NO_WINDOW + flag internal --hidden. Di Linux fallback

@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.05`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.06`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -60,6 +60,23 @@ dengan ruang besar.
 
 Profil memori (`--memory`): `512M` (view 4 / sim 3), `1G` (default, view 6 /
 sim 4), `2G` (view 8 / sim 6). Detail flag JVM + trade-off: `src/profile.rs`.
+
+## Pasang sebagai aplikasi Windows
+
+Exe hasil unduhan dari GitHub Release tidak otomatis muncul di Start Menu.
+Pasang dirinya sekali saja:
+
+```powershell
+.\mchost-windows-x64.exe install-app --dir instances\smp
+```
+
+Itu menyalin exe (dengan icon mchost tertanam) ke
+`%LOCALAPPDATA%\Programs\mchost\`, membuat shortcut **Start Menu** dan
+**Desktop** bernama "mchost" (bisa dicari dari Start Windows), dan
+mendaftarkannya di Apps & features. Mengklik shortcut menjalankan mode
+tray tersembunyi dan langsung membuka panel web. Copot lewat shortcut
+"Uninstall mchost" di Start Menu atau `mchost uninstall-app`.
+Di Linux, `install-app` memasang binary + entri menu aplikasi `.desktop`.
 
 ## Panel web lokal (UI)
 
@@ -150,7 +167,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.05`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.06`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.

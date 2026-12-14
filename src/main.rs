@@ -1,3 +1,4 @@
+mod app_install;
 mod install;
 mod ops;
 mod pins;
@@ -19,7 +20,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.05-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.06-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -130,12 +131,23 @@ enum Commands {
         #[arg(long, hide = true)]
         hidden: bool,
     },
+    /// Pasang mchost sebagai aplikasi: Start Menu + Desktop shortcut (Windows) / menu aplikasi (Linux)
+    InstallApp {
+        /// Folder instance yang dibuka shortcut (default: instances/mchost)
+        #[arg(long)]
+        dir: Option<PathBuf>,
+    },
+    /// Copot mchost dari Start Menu/Desktop dan folder instalasinya
+    UninstallApp,
     /// Jalan di background sebagai ikon system tray Windows: klik kanan untuk Buka Panel / Mulai-Stop Server / Keluar
     Tray {
         #[arg(long)]
         dir: Option<PathBuf>,
         #[arg(long, default_value_t = 8787)]
         port: u16,
+        /// Langsung buka panel web di browser setelah tray muncul
+        #[arg(long)]
+        open: bool,
         /// Flag internal untuk proses anak tersembunyi (detach tray); jangan dipakai manual
         #[arg(long, hide = true)]
         hidden: bool,
@@ -201,16 +213,19 @@ fn main() -> Result<()> {
             hidden: _,
         } => {
             if tray {
-                tray::run(&util::resolve_dir(dir), port)?
+                tray::run(&util::resolve_dir(dir), port, open)?
             } else {
                 ui::serve(&util::resolve_dir(dir), port, open)?
             }
         }
+        Commands::InstallApp { dir } => app_install::install_app(&util::resolve_dir(dir))?,
+        Commands::UninstallApp => app_install::uninstall_app()?,
         Commands::Tray {
             dir,
             port,
+            open,
             hidden: _,
-        } => tray::run(&util::resolve_dir(dir), port)?,
+        } => tray::run(&util::resolve_dir(dir), port, open)?,
         Commands::Pins => {
             println!("mchost          : {}", pins::MCHOST_VERSION);
             println!("minecraft       : {}", pins::MINECRAFT_VERSION);
