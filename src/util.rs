@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
+use std::net::{IpAddr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -167,6 +168,113 @@ pub fn format_player_address(host: &str, port: u16) -> String {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AddressAnalysis {
+    pub host: String,
+    pub explicit_port: Option<u16>,
+    pub is_ip: bool,
+    pub resolved: Vec<IpAddr>,
+}
+
+/// Pisahkan host dan port eksplisit dari alamat pemain.
+/// IPv6 literal tanpa port (banyak ':') tidak dipecah; bentuk [::1]:25566 bisa.
+pub fn split_player_address(addr: &str) -> (String, Option<u16>) {
+    let addr = addr.trim();
+    if let Some(rest) = addr.strip_prefix('[') {
+        if let Some(end) = rest.find(']') {
+            let host = rest[..end].to_string();
+            let port = rest[end + 1..]
+                .strip_prefix(':')
+                .and_then(|p| p.parse::<u16>().ok());
+            return (host, port);
+        }
+    }
+    if addr.matches(':').count() == 1 {
+        if let Some((host, port)) = addr.split_once(':') {
+            if let Ok(p) = port.parse::<u16>() {
+                return (host.to_string(), Some(p));
+            }
+        }
+    }
+    (addr.to_string(), None)
+}
+
+/// Resolve host dari alamat pemain (DNS A/AAAA via resolver OS; literal IP
+/// tidak butuh jaringan). Hasil kosong = domain belum resolve/terarah.
+pub fn analyze_player_address(addr: &str, default_port: u16) -> AddressAnalysis {
+    let (host, explicit_port) = split_player_address(addr);
+    let is_ip = host.parse::<IpAddr>().is_ok();
+    let resolved = if let Ok(ip) = host.parse::<IpAddr>() {
+        vec![ip]
+    } else {
+        let mut out: Vec<IpAddr> = Vec::new();
+        if let Ok(iter) = (host.as_str(), explicit_port.unwrap_or(default_port)).to_socket_addrs() {
+            for sa in iter {
+                let ip = sa.ip();
+                if !out.contains(&ip) {
+                    out.push(ip);
+                }
+            }
+        }
+        out
+    };
+    AddressAnalysis {
+        host,
+        explicit_port,
+        is_ip,
+        resolved,
+    }
+}
+
+/// IP publik yang terlihat dari mesin ini (via layanan ipify). None kalau offline/gagal.
+pub fn public_ip() -> Option<IpAddr> {
+    let text = http_get_text("https://api.ipify.org").ok()?;
+    text.trim().parse::<IpAddr>().ok()
+}
+
+/// Baca TXT record lewat DNS-over-HTTPS (Google). Mengembalikan isi TXT yang sudah dibersihkan dari tanda kutip.
+pub fn dns_txt_doh(name: &str) -> Result<Vec<String>> {
+    let url = format!("https://dns.google/resolve?name={name}&type=TXT");
+    let text = http_get_text(&url)?;
+    let parsed: serde_json::Value = serde_json::from_str(&text)?;
+    let mut out = Vec::new();
+    if let Some(answers) = parsed.get("Answer").and_then(|a| a.as_array()) {
+        for ans in answers {
+            if ans.get("type").and_then(|t| t.as_u64()) == Some(16) {
+                if let Some(data) = ans.get("data").and_then(|d| d.as_str()) {
+                    out.push(clean_txt_data(data));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn clean_txt_data(data: &str) -> String {
+    data.trim()
+        .trim_matches('"')
+        .replace("\" \"", "")
+        .trim()
+        .to_string()
+}
+
+/// Token tantangan kepemilikan: cukup acak untuk beta (bukan kripto-resmi).
+/// Dibuat dari waktu + pid + IP lokal lalu di-sha256.
+pub fn verification_token() -> String {
+    let mut entropy = Vec::new();
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    entropy.extend_from_slice(&nanos.to_le_bytes());
+    entropy.extend_from_slice(&std::process::id().to_le_bytes());
+    entropy.extend_from_slice(timestamp_now().as_bytes());
+    if let Some(ip) = local_ip() {
+        entropy.extend_from_slice(ip.as_bytes());
+    }
+    sha256_hex(&entropy)[..32].to_string()
+}
+
 /// IP lokal yang akan dipakai traffic keluar (tanpa mengirim paket).
 pub fn local_ip() -> Option<String> {
     let sock = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
@@ -293,6 +401,38 @@ mod tests {
             "mc.example.com"
         );
         assert_eq!(format_player_address("", 25565), "");
+    }
+
+    #[test]
+    fn address_split_and_analyze_ip_literals() {
+        assert_eq!(
+            split_player_address("play.example.com"),
+            ("play.example.com".into(), None)
+        );
+        assert_eq!(
+            split_player_address("play.example.com:25566"),
+            ("play.example.com".into(), Some(25566))
+        );
+        assert_eq!(
+            split_player_address("[2001:db8::1]:25566"),
+            ("2001:db8::1".into(), Some(25566))
+        );
+        assert_eq!(
+            split_player_address("2001:db8::1"),
+            ("2001:db8::1".into(), None)
+        );
+
+        let a = analyze_player_address("203.0.113.10:25566", 25565);
+        assert!(a.is_ip);
+        assert_eq!(a.resolved, vec!["203.0.113.10".parse::<IpAddr>().unwrap()]);
+        assert_eq!(a.explicit_port, Some(25566));
+    }
+
+    #[test]
+    fn verification_token_shape() {
+        let t = verification_token();
+        assert_eq!(t.len(), 32);
+        assert!(t.chars().all(|c| c.is_ascii_hexdigit()));
     }
 
     #[test]

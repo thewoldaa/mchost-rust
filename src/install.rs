@@ -28,6 +28,14 @@ pub struct Manifest {
     /// `server.properties` (server-ip adalah alamat bind, bukan alamat publik).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub public_address: Option<String>,
+    /// Token tantangan TXT untuk bukti kontrol DNS atas domain custom.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address_verify_token: Option<String>,
+    /// Host domain yang sudah lolos verifikasi TXT (dan kapan).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address_verified_host: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address_verified_utc: Option<String>,
 }
 
 impl Manifest {
@@ -341,6 +349,9 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
             .as_ref()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty()),
+        address_verify_token: None,
+        address_verified_host: None,
+        address_verified_utc: None,
     };
     manifest.save(dir)?;
     let shown_address = match &manifest.public_address {
@@ -353,6 +364,20 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
         shown_address,
         dir.display()
     );
+    if let Some(addr) = &manifest.public_address {
+        let a = util::analyze_player_address(addr, opts.port);
+        if a.is_ip {
+            eprintln!("Alamat berupa IP literal; tidak perlu DNS. Pastikan IP itu IP publik server ini dan port terbuka.");
+        } else if a.resolved.is_empty() {
+            eprintln!("peringatan: domain {addr} saat ini tidak ter-resolve. Tambahkan A/AAAA record di DNS provider-mu ke IP publik server, lalu cek lagi dengan `mchost address --check`.");
+        } else {
+            eprintln!(
+                "DNS {addr} ter-resolve ke: {} (lanjut verifikasi kepemilikan: mchost address --dir {} --verify lalu --check).",
+                a.resolved.iter().map(|ip| ip.to_string()).collect::<Vec<_>>().join(", "),
+                dir.display()
+            );
+        }
+    }
     Ok(manifest)
 }
 

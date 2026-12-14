@@ -6,6 +6,56 @@ use crate::install::{find_launch_jar, install_core_mod, install_fabric_api, Mani
 use crate::pins::*;
 use crate::util::{self, Result};
 
+fn server_port_of(dir: &Path) -> u16 {
+    util::read_properties(&dir.join("server.properties"))
+        .get("server-port")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(25565)
+}
+
+fn address_dns_line(addr: &str, port: u16) -> String {
+    let a = util::analyze_player_address(addr, port);
+    if a.is_ip {
+        format!("[IP] {} adalah IP literal (tidak perlu DNS)", a.host)
+    } else if a.resolved.is_empty() {
+        format!(
+            "[BELUM] {} belum ter-resolve — tambah A/AAAA record ke IP publik server",
+            a.host
+        )
+    } else {
+        format!(
+            "[OK] {} -> {}",
+            a.host,
+            a.resolved
+                .iter()
+                .map(|ip| ip.to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    }
+}
+
+fn verified_line(m: &Manifest, addr: &str) -> String {
+    let (host, _) = util::split_player_address(addr);
+    match &m.address_verified_host {
+        Some(h) if *h == host => format!("[TERVERIFIKASI TXT] kontrol DNS {host} terbukti (dikonfirmasi {})", m.address_verified_utc.as_deref().unwrap_or("?")),
+        _ => "[BELUM] belum ada bukti kontrol DNS — jalankan `mchost address --verify` lalu `--check`".to_string(),
+    }
+}
+
+fn print_dns_guidance(addr: &str, port: u16) {
+    let a = util::analyze_player_address(addr, port);
+    if a.is_ip {
+        println!("alamat berupa IP literal: tidak ada DNS yang dicek. IP ini harus IP publik mesin server dan port {port} harus terbuka dari internet.");
+        return;
+    }
+    println!("dns {}: {}", a.host, address_dns_line(addr, port));
+    if a.resolved.is_empty() {
+        println!("  -> di panel DNS domainmu tambahkan: A {} -> <IP publik servermu> (atau AAAA untuk IPv6), TTL 300. Tunggu propagasi, lalu cek lagi.", a.host);
+    }
+    println!("  -> bukti kepemilikan/kontrol DNS: mchost address --verify (pasang TXT _mchost-verify.{}) lalu --check", a.host);
+}
+
 pub fn doctor(dir: &Path) -> Result<()> {
     println!("== mchost doctor ==");
     println!("dir instance : {}", dir.display());
@@ -51,6 +101,12 @@ pub fn doctor(dir: &Path) -> Result<()> {
             "[BELUM] belum terpasang lewat mchost"
         }
     );
+    if let Ok(m) = Manifest::load(dir) {
+        if let Some(addr) = &m.public_address {
+            println!("dns custom   : {}", address_dns_line(addr, port));
+            println!("kepemilikan  : {}", verified_line(&m, addr));
+        }
+    }
     let eula = fs::read_to_string(dir.join("eula.txt")).unwrap_or_default();
     println!(
         "eula         : {}",
@@ -98,11 +154,18 @@ pub fn status(dir: &Path) -> Result<()> {
     println!("port         : {port}");
     println!("== alamat untuk pemain ==");
     println!("  LAN/default  : {local}:{port}");
-    match Manifest::load(dir).ok().and_then(|m| m.public_address) {
-        Some(addr) => {
-            let p: u16 = port.parse().unwrap_or(25565);
-            println!("  Custom       : {}  (dari mchost-manifest.json; ganti: mchost address --dir {} --set <alamat>)", util::format_player_address(&addr, p), dir.display());
-        }
+    match Manifest::load(dir).ok() {
+        Some(m) => match &m.public_address {
+            Some(addr) => {
+                let p: u16 = port.parse().unwrap_or(25565);
+                println!("  Custom       : {}  (dari mchost-manifest.json; ganti: mchost address --dir {} --set <alamat>)", util::format_player_address(addr, p), dir.display());
+                println!("  DNS          : {}", address_dns_line(addr, p));
+                println!("  Kepemilikan  : {}", verified_line(&m, addr));
+            }
+            None => {
+                println!("  Custom       : (belum diatur — mchost address --dir {} --set play.domainkamu.com)", dir.display());
+            }
+        },
         None => {
             println!("  Custom       : (belum diatur — mchost address --dir {} --set play.domainkamu.com)", dir.display());
         }
@@ -133,36 +196,164 @@ pub fn status(dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Atur/hapus alamat custom pemain di manifest (hanya tampilan status;
-/// tidak mengubah bind server sama sekali).
-pub fn set_address(dir: &Path, set: Option<String>, clear: bool) -> Result<()> {
-    let mut manifest = Manifest::load(dir).map_err(|e| {
-        format!(
-            "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
-            dir.display()
-        )
-    })?;
+/// Atur/hapus/daftarkan alamat custom pemain di manifest.
+/// Alamat tidak ditulis ke server.properties (bukan bind address), tapi
+/// sejak sekarang mchost juga memeriksa DNS-nya, dan dengan --verify/--check
+/// membuktikan kontrol DNS lewat TXT challenge (_mchost-verify.<host>).
+pub fn set_address(
+    dir: &Path,
+    set: Option<String>,
+    clear: bool,
+    verify: bool,
+    check: bool,
+) -> Result<()> {
+    let load = || {
+        Manifest::load(dir).map_err(|e| {
+            format!(
+                "manifest tidak terbaca di {} ({e}); jalankan mchost install dulu",
+                dir.display()
+            )
+        })
+    };
+    let port = server_port_of(dir);
+
     if clear {
+        let mut manifest = load()?;
         manifest.public_address = None;
+        manifest.address_verify_token = None;
+        manifest.address_verified_host = None;
+        manifest.address_verified_utc = None;
         manifest.save(dir)?;
         println!("alamat custom dihapus. Status kembali menampilkan IP LAN + port.");
         return Ok(());
     }
+
+    // --verify: buat token + cetak instruksi record TXT.
+    if verify {
+        let mut manifest = load()?;
+        let addr = manifest
+            .public_address
+            .clone()
+            .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
+        let (host, _) = util::split_player_address(&addr);
+        if host.parse::<std::net::IpAddr>().is_ok() {
+            return Err("alamat saat ini IP literal, tidak ada DNS yang perlu diverifikasi".into());
+        }
+        if manifest.address_verify_token.is_none() {
+            manifest.address_verify_token = Some(util::verification_token());
+        }
+        let token = manifest.address_verify_token.clone().unwrap_or_default();
+        manifest.save(dir)?;
+        println!("Tambahkan record TXT berikut di panel DNS untuk {host}:");
+        println!("  Host / Name : _mchost-verify.{host}");
+        println!("  Type        : TXT");
+        println!("  Value       : mchost-verify={token}");
+        println!("  TTL         : 300");
+        println!(
+            "Setelah tersimpan dan terpropagasi (biasanya <1 menit s.d. beberapa menit), jalankan:"
+        );
+        println!("  mchost address --dir {} --check", dir.display());
+        println!("Kalau TXT itu terbaca publik, mchost mencatat bahwa kamu mengontrol DNS domain ini. Kepemilikan legal domain tetap ditentukan registrar/domain account-mu — mchost tidak bisa dan tidak mengklaim membuktikannya dari teks saja.");
+        return Ok(());
+    }
+
+    // --check: baca TXT publik + resolve A/AAAA + bandingkan IP publik mesin.
+    if check {
+        let mut manifest = load()?;
+        let addr = manifest
+            .public_address
+            .clone()
+            .ok_or("belum ada alamat custom; atur dulu dengan --set <domain>")?;
+        let token = manifest
+            .address_verify_token
+            .clone()
+            .ok_or("token verifikasi belum dibuat; jalankan dulu --verify")?;
+        let a = util::analyze_player_address(&addr, port);
+        if a.is_ip {
+            return Err("alamat saat ini IP literal, tidak ada DNS yang perlu dicek".into());
+        }
+        let challenge_host = format!("_mchost-verify.{}", a.host);
+        let expected = format!("mchost-verify={token}");
+        let txts = util::dns_txt_doh(&challenge_host).unwrap_or_default();
+        let txt_ok = txts.iter().any(|t| t == &expected);
+        let pubip = util::public_ip();
+        println!("== cek alamat {} (port {port}) ==", a.host);
+        println!(
+            "TXT {challenge_host}: {}",
+            if txts.is_empty() {
+                "[BELUM ADA] record tidak ditemukan (belum dipasang / belum terpropagasi)"
+                    .to_string()
+            } else if txt_ok {
+                "[COCOK] token terbaca publik".to_string()
+            } else {
+                format!(
+                    "[ADA, ISI BEDA] terbaca: {} (harapkan: {expected})",
+                    txts.join(" | ")
+                )
+            }
+        );
+        println!(
+            "DNS A/AAAA {}: {}",
+            a.host,
+            if a.resolved.is_empty() {
+                "[BELUM] tidak ter-resolve/tidak terarah".to_string()
+            } else {
+                format!(
+                    "[OK] -> {}",
+                    a.resolved
+                        .iter()
+                        .map(|ip| ip.to_string())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            }
+        );
+        match &pubip {
+            Some(ip) => println!(
+                "IP publik mesin ini: {ip} -> DNS {} mengarah ke mesin ini",
+                if a.resolved.contains(ip) {
+                    "[YA]"
+                } else {
+                    "[TIDAK]"
+                }
+            ),
+            None => {
+                println!("IP publik mesin ini: tidak terdeteksi (offline / layanan deteksi gagal)")
+            }
+        }
+        if !txt_ok {
+            return Err("verifikasi belum lolos: pasang TXT dari --verify, tunggu propagasi, lalu --check lagi".into());
+        }
+        manifest.address_verified_host = Some(a.host.clone());
+        manifest.address_verified_utc = Some(util::timestamp_now());
+        manifest.save(dir)?;
+        println!("[TERVERIFIKASI] Kamu terbukti mengontrol DNS {}. Status sekarang menandainya terverifikasi.", a.host);
+        return Ok(());
+    }
+
     let addr = set
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
-        .ok_or("pakai --set <domain-atau-ip> atau --clear")?;
-    let props = util::read_properties(&dir.join("server.properties"));
-    let port: u16 = props
-        .get("server-port")
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(25565);
+        .ok_or("pakai --set <domain-atau-ip>, --verify, --check, atau --clear")?;
+    let mut manifest = load()?;
+    let (new_host, _) = util::split_player_address(&addr);
+    let old_host = manifest
+        .public_address
+        .as_deref()
+        .map(|o| util::split_player_address(o).0);
+    if old_host.as_deref() != Some(new_host.as_str()) {
+        // Ganti domain: tantangan & verifikasi lama tidak berlaku.
+        manifest.address_verify_token = None;
+        manifest.address_verified_host = None;
+        manifest.address_verified_utc = None;
+    }
     manifest.public_address = Some(addr.clone());
     manifest.save(dir)?;
     println!(
         "alamat pemain custom: {} (player mengetik ini di Minecraft). Ganti lagi kapan saja dengan perintah yang sama.",
         util::format_player_address(&addr, port)
     );
+    print_dns_guidance(&addr, port);
     Ok(())
 }
 

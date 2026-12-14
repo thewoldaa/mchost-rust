@@ -51,6 +51,20 @@ Trade-off yang disadari: view-distance kecil terasa di panoramic view;
 hanya setelah `/mchost perf` (MSPT) benar-benar mendekati 50ms secara
 konsisten — dan profil dulu (spark/lag-goggles), jangan menembak membabi buta.
 
+## Domain & alamat publik
+
+Alamat custom (`mchost address --set`) hanya label untuk pemain; yang
+membuatnya benar-benar bisa dipakai dari internet adalah DNS + jaringan:
+A/AAAA record domain → IP publik server, port TCP server terbuka
+(25565 atau port lain + SRV `_minecraft._tcp` kalau bukan default).
+Kepemilikan tidak bisa dibuktikan dari teks: siapa pun bisa mengetik
+domain orang lain. Yang bisa dibuktikan mesin adalah **kontrol DNS saat
+ini**, lewat challenge TXT `_mchost-verify.<domain>` berisi token acak
+(`--verify` membuat token, `--check` membaca TXT itu dari DNS-over-HTTPS
+publik, me-resolve A/AAAA, dan membandingkan dengan IP publik yang
+terdeteksi dari mesin ini). Kepemilikan legal tetap wewenang
+registrar/akun DNS pemilik domain.
+
 ## Map besar, latency kecil
 
 - Seed bisa dikunci sejak install (`mchost install --seed <seed>`), jadi

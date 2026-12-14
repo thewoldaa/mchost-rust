@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.01`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.03`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -30,6 +30,27 @@ pemain lewat `status` — misalnya domain `play.smprumah.com` atau IP publik
 **tidak** ditulis ke `server.properties` (di sana `server-ip` adalah alamat
 bind); untuk internet, domain/IP publikmu harus menunjuk ke mesin ini
 dengan port 25565/TCP yang diteruskan di router/VPS.
+
+**Kalau kamu punya domain sendiri**, alurnya tiga langkah:
+
+```sh
+mchost address --dir instances/smp --set play.domainkamu.com
+# lalu di panel DNS domainmu (registrar/DNS provider):
+#   A     play.domainkamu.com -> <IP publik servermu>      (TTL 300)
+#   TXT   _mchost-verify.play.domainkamu.com -> mchost-verify=<token dari --verify>
+mchost address --dir instances/smp --verify   # cetak token + instruksi TXT
+mchost address --dir instances/smp --check    # cek TXT publik + DNS A/AAAA + arah ke IP publik mesin ini
+mchost status --dir instances/smp             # baris DNS & Kepemilikan ikut berubah
+```
+
+`--check` membaca TXT lewat DNS-over-HTTPS publik dan me-resolve A/AAAA
+domainmu, lalu membandingkannya dengan IP publik yang terdeteksi dari
+mesin ini. Kalau token TXT cocok, `status` menandai domain itu
+`[TERVERIFIKASI TXT]` — artinya kamu terbukti mengontrol DNS-nya.
+Penting: **kepemilikan legal** atas domain ditentukan registrar/akun
+DNS-mu, bukan oleh teks yang diketik ke mchost — siapa pun bisa mengetik
+domain orang lain ke `--set`, tapi hanya pemilik DNS yang bisa memasang
+TXT token itu dan mengarahkan A record-nya.
 
 `install` mengunduh Minecraft + Fabric Loader (via Fabric Installer resmi),
 Fabric API dari Modrinth (pin versi + verifikasi sha512), dan mod
@@ -73,7 +94,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.01`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.03`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.

@@ -17,7 +17,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.02-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.03-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -71,6 +71,12 @@ enum Commands {
         /// Hapus alamat custom, kembali ke IP LAN
         #[arg(long)]
         clear: bool,
+        /// Buat/cetak token tantangan TXT (_mchost-verify.<domain>) untuk bukti kontrol DNS
+        #[arg(long)]
+        verify: bool,
+        /// Periksa TXT tantangan + DNS A/AAAA domain custom saat ini
+        #[arg(long)]
+        check: bool,
     },
     /// Jalankan server; konsol server bisa diketik langsung (stop, say, …), Ctrl+C = stop sopan
     Run {
@@ -149,9 +155,13 @@ fn main() -> Result<()> {
         Commands::Run { dir, restart } => run::run_server(&util::resolve_dir(dir), restart)?,
         Commands::Doctor { dir } => ops::doctor(&util::resolve_dir(dir))?,
         Commands::Status { dir } => ops::status(&util::resolve_dir(dir))?,
-        Commands::Address { dir, set, clear } => {
-            ops::set_address(&util::resolve_dir(dir), set, clear)?
-        }
+        Commands::Address {
+            dir,
+            set,
+            clear,
+            verify,
+            check,
+        } => ops::set_address(&util::resolve_dir(dir), set, clear, verify, check)?,
         Commands::Backup { dir, out } => ops::backup(&util::resolve_dir(dir), out)?,
         Commands::Update { dir, core_jar } => ops::update(&util::resolve_dir(dir), core_jar)?,
         Commands::Pins => {
