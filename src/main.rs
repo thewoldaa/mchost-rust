@@ -20,7 +20,7 @@ use util::Result;
 /// sampai VPS kecil 512MB–1GB. Pemain cukup Minecraft Java 26.1.2 biasa
 /// dan masuk lewat IP server — mod mchost hanya hidup di server.
 #[derive(Parser)]
-#[command(name = "mchost", version = "0.0.06-beta", about, long_about = None)]
+#[command(name = "mchost", version = "0.0.07-beta", about, long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -39,15 +39,18 @@ enum Commands {
         /// Port server
         #[arg(long, default_value_t = 25565)]
         port: u16,
-        /// Maksimum pemain
-        #[arg(long, default_value_t = 20)]
-        players: u32,
+        /// Maksimum pemain (default mengikuti template)
+        #[arg(long)]
+        players: Option<u32>,
         /// Seed dunia (kosong = acak dari Minecraft)
         #[arg(long)]
         seed: Option<String>,
-        /// Profil memori: 512M, 1G (default), atau 2G
-        #[arg(long, default_value = "1G")]
-        memory: String,
+        /// Profil memori: 512M, 1G, atau 2G (default mengikuti template)
+        #[arg(long)]
+        memory: Option<String>,
+        /// Template instance ala egg: smp (default), mini, ramai, hardcore
+        #[arg(long)]
+        template: Option<String>,
         /// Path jar mchost-core (default: cari di dist/ atau build mod)
         #[arg(long)]
         core_jar: Option<PathBuf>,
@@ -166,19 +169,25 @@ fn main() -> Result<()> {
             players,
             seed,
             memory,
+            template,
             core_jar,
             offline,
             force_properties,
             skip_fabric_api,
             address,
         } => {
-            let mem = MemoryProfile::parse(&memory)
+            let tpl = profile::template_by_name(template.as_deref().unwrap_or("smp"))
                 .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
+            let mem = match &memory {
+                Some(m) => MemoryProfile::parse(m)
+                    .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?,
+                None => tpl.memory,
+            };
             let opts = InstallOptions {
                 dir: dir.unwrap_or_else(util::default_instance_dir),
                 name,
                 port,
-                max_players: players,
+                max_players: players.unwrap_or(tpl.players),
                 seed,
                 profile: mem,
                 online_mode: !offline,
@@ -186,6 +195,10 @@ fn main() -> Result<()> {
                 force_properties,
                 skip_fabric_api,
                 public_address: address,
+                template_name: tpl.name.to_string(),
+                gamemode: tpl.gamemode.to_string(),
+                difficulty: tpl.difficulty.to_string(),
+                hardcore: tpl.hardcore,
             };
             let m: Manifest = install::install(&opts)?;
             println!(

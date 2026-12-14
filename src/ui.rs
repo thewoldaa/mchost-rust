@@ -15,12 +15,13 @@
 //! lain; keduanya bisa hidup berdampingan (dua proses Java berbeda tidak
 //! akan bentrok selama port Minecraft-nya beda instance).
 
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 use serde_json::json;
 
@@ -33,6 +34,8 @@ const MAX_LOG_LINES: usize = 500;
 
 struct Managed {
     child: Child,
+    pid: u32,
+    started: Instant,
     stdin: Arc<Mutex<Option<std::process::ChildStdin>>>,
 }
 
@@ -41,6 +44,7 @@ pub(crate) struct State {
     token: String,
     managed: Mutex<Option<Managed>>,
     lines: Arc<Mutex<VecDeque<String>>>,
+    players: Arc<Mutex<HashSet<String>>>,
 }
 
 fn reap(state: &State) -> bool {
@@ -67,6 +71,94 @@ fn push_line(lines: &Arc<Mutex<VecDeque<String>>>, line: String) {
             g.pop_front();
         }
         g.push_back(line.trim_end().to_string());
+    }
+}
+
+fn valid_player_name(s: &str) -> bool {
+    (3..=16).contains(&s.len()) && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Catat baris log + lacak pemain online dari pesan join/leave/list vanilla.
+fn ingest_line(
+    lines: &Arc<Mutex<VecDeque<String>>>,
+    players: &Arc<Mutex<HashSet<String>>>,
+    raw: String,
+) {
+    let line = raw.trim_end().to_string();
+    if let Some((_, rest)) = line.rsplit_once(": ") {
+        let mut set = players.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(name) = rest.strip_suffix(" joined the game") {
+            if valid_player_name(name) {
+                set.insert(name.to_string());
+            }
+        } else if let Some(name) = rest.strip_suffix(" left the game") {
+            set.remove(name);
+        } else if let Some((_, names)) = rest.split_once("players online:") {
+            set.clear();
+            for n in names.split(',') {
+                let n = n.trim();
+                if valid_player_name(n) {
+                    set.insert(n.to_string());
+                }
+            }
+        }
+    }
+    push_line(lines, line);
+}
+
+/// RSS proses server (MB). Windows: working set via Psapi; Linux: /proc; lain: None.
+fn rss_mb(pid: u32) -> Option<f64> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Foundation::CloseHandle;
+        use windows_sys::Win32::System::ProcessStatus::{
+            GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS,
+        };
+        use windows_sys::Win32::System::Threading::{
+            OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+        };
+        unsafe {
+            let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if handle.is_null() {
+                return None;
+            }
+            let mut counters: PROCESS_MEMORY_COUNTERS = std::mem::zeroed();
+            counters.cb = std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
+            let ok = GetProcessMemoryInfo(handle, &mut counters, counters.cb);
+            CloseHandle(handle);
+            if ok != windows_sys::Win32::Foundation::TRUE {
+                return None;
+            }
+            Some(counters.WorkingSetSize as f64 / 1_000_000.0)
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+        for line in status.lines() {
+            if let Some(rest) = line.strip_prefix("VmRSS:") {
+                let kb: f64 = rest.split_whitespace().next()?.parse().ok()?;
+                return Some(kb / 1000.0);
+            }
+        }
+        None
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        let _ = pid;
+        None
+    }
+}
+
+/// Catat aktivitas panel ke <instance>/mchost-activity.log (untuk kartu Aktivitas di UI).
+pub(crate) fn activity_log(dir: &Path, msg: &str) {
+    let line = format!("{} {msg}\n", util::timestamp_now());
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("mchost-activity.log"))
+    {
+        let _ = f.write_all(line.as_bytes());
     }
 }
 
@@ -97,20 +189,23 @@ fn start_server(state: &State) -> std::result::Result<String, String> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| format!("gagal menjalankan java: {e}"))?;
+    let pid = child.id();
     let stdin = Arc::new(Mutex::new(child.stdin.take()));
     if let Some(out) = child.stdout.take() {
         let lines = Arc::clone(&state.lines);
+        let players = Arc::clone(&state.players);
         std::thread::spawn(move || {
             for line in BufReader::new(out).lines().map_while(|r| r.ok()) {
-                push_line(&lines, line);
+                ingest_line(&lines, &players, line);
             }
         });
     }
     if let Some(err) = child.stderr.take() {
         let lines = Arc::clone(&state.lines);
+        let players = Arc::clone(&state.players);
         std::thread::spawn(move || {
             for line in BufReader::new(err).lines().map_while(|r| r.ok()) {
-                push_line(&lines, line);
+                ingest_line(&lines, &players, line);
             }
         });
     }
@@ -118,7 +213,13 @@ fn start_server(state: &State) -> std::result::Result<String, String> {
         &state.lines,
         "[mchost-ui] server dimulai via panel web".to_string(),
     );
-    *state.managed.lock().unwrap_or_else(|p| p.into_inner()) = Some(Managed { child, stdin });
+    activity_log(&state.dir, "server dimulai dari panel web");
+    *state.managed.lock().unwrap_or_else(|p| p.into_inner()) = Some(Managed {
+        child,
+        pid,
+        started: Instant::now(),
+        stdin,
+    });
     Ok("server dimulai; pantau log di bawah sampai 'Done'".to_string())
 }
 
@@ -142,6 +243,7 @@ pub(crate) fn stop_server(state: &State) -> std::result::Result<String, String> 
         return Ok("server memang tidak sedang berjalan di panel ini".to_string());
     }
     write_console(state, "stop")?;
+    activity_log(&state.dir, "server distop dari panel");
     Ok("perintah stop dikirim; tunggu proses selesai (log 'Stopping')".to_string())
 }
 
@@ -177,12 +279,66 @@ fn status_json(state: &State, port: u16) -> serde_json::Value {
     }
     mods.sort();
     let footprint_mb = (util::dir_size(&state.dir) as f64 / 1_000_000.0 * 10.0).round() / 10.0;
+    // Info hidup proses yang dikelola panel: pid, uptime, RSS.
+    let (pid, uptime_sec) = {
+        let mut guard = state.managed.lock().unwrap_or_else(|p| p.into_inner());
+        match guard.as_mut() {
+            Some(m) => match m.child.try_wait() {
+                Ok(Some(_)) => {
+                    *guard = None;
+                    (None, None)
+                }
+                Ok(None) => (Some(m.pid), Some(m.started.elapsed().as_secs())),
+                Err(_) => {
+                    *guard = None;
+                    (None, None)
+                }
+            },
+            None => (None, None),
+        }
+    };
+    let rss_mb = pid.and_then(rss_mb).map(|v| (v * 10.0).round() / 10.0);
+    let mut player_names: Vec<String> = state
+        .players
+        .lock()
+        .map(|g| g.iter().cloned().collect())
+        .unwrap_or_default();
+    player_names.sort();
+    let heap_mb = manifest
+        .as_ref()
+        .and_then(|m| MemoryProfile::parse(&m.memory_profile).ok())
+        .map(|p| p.heap_mb());
+    let schedules: Vec<serde_json::Value> = manifest
+        .as_ref()
+        .map(|m| {
+            m.schedules
+                .iter()
+                .map(|s| {
+                    json!({
+                        "id": s.id,
+                        "label": s.label,
+                        "action": s.action,
+                        "everyHours": s.every_hours,
+                        "command": s.command,
+                        "enabled": s.enabled,
+                        "lastRun": m.schedule_last_run.get(&s.id),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     json!({
         "managedRunning": running,
         "lanAddress": lan,
         "customAddress": custom,
         "dnsLine": dns_line,
         "ownershipLine": own_line,
+        "playersOnline": player_names.len(),
+        "players": player_names,
+        "uptimeSec": uptime_sec,
+        "rssMb": rss_mb,
+        "heapMb": heap_mb,
+        "schedules": schedules,
         "instance": {
             "dir": state.dir.to_string_lossy(),
             "mchost": manifest.as_ref().map(|m| m.mchost.clone()),
@@ -190,13 +346,173 @@ fn status_json(state: &State, port: u16) -> serde_json::Value {
             "fabric_loader": manifest.as_ref().map(|m| m.fabric_loader.clone()),
             "fabric_api": manifest.as_ref().map(|m| m.fabric_api.clone()),
             "memory_profile": manifest.as_ref().map(|m| m.memory_profile.clone()),
+            "template": manifest.as_ref().and_then(|m| m.template.clone()),
             "core_mod_jar": manifest.as_ref().and_then(|m| m.core_mod_jar.clone()),
             "motd": props.get("motd").cloned().unwrap_or_default(),
+            "maxPlayers": props.get("max-players").and_then(|v| v.parse::<u64>().ok()),
             "port": port,
             "footprintMb": footprint_mb,
             "mods": mods,
         }
     })
+}
+
+/// Path di dalam folder instance untuk rel-path dari API. Menolak `..`,
+/// drive, dan path yang lolos dari root setelah canonicalize.
+fn sandbox_path(root: &Path, rel: &str) -> std::result::Result<PathBuf, String> {
+    let root_c = std::fs::canonicalize(root).map_err(|e| e.to_string())?;
+    let mut p = root_c.clone();
+    for part in rel.replace('\\', "/").split('/') {
+        if part.is_empty() || part == "." {
+            continue;
+        }
+        if part == ".." || part.contains(':') {
+            return Err("path di luar folder instance".to_string());
+        }
+        p.push(part);
+    }
+    let target = std::fs::canonicalize(&p).map_err(|_| "tidak ditemukan".to_string())?;
+    if !target.starts_with(&root_c) {
+        return Err("path di luar folder instance".to_string());
+    }
+    Ok(target)
+}
+
+fn backups_root(dir: &Path) -> PathBuf {
+    dir.parent().unwrap_or(Path::new(".")).join("backups")
+}
+
+fn list_backups(dir: &Path) -> Vec<serde_json::Value> {
+    let root = backups_root(dir);
+    let mut out = Vec::new();
+    if let Ok(entries) = std::fs::read_dir(&root) {
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                let name = e.file_name().to_string_lossy().to_string();
+                out.push(json!({
+                    "name": name,
+                    "sizeMb": (util::dir_size(&p) as f64 / 1_000_000.0 * 10.0).round() / 10.0,
+                }));
+            }
+        }
+    }
+    out.sort_by(|a, b| b["name"].as_str().cmp(&a["name"].as_str()));
+    out
+}
+
+fn set_properties(dir: &Path, updates: &[(&str, &str)]) -> std::result::Result<(), String> {
+    let path = dir.join("server.properties");
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    for (key, value) in updates {
+        let mut found = false;
+        for line in lines.iter_mut() {
+            if let Some((k, _)) = line.split_once('=') {
+                if k.trim() == *key {
+                    *line = format!("{key}={value}");
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if !found {
+            lines.push(format!("{key}={value}"));
+        }
+    }
+    std::fs::write(&path, lines.join("\n") + "\n").map_err(|e| e.to_string())
+}
+
+fn exec_schedule(state: &State, sched: &crate::install::Schedule) -> String {
+    match sched.action.as_str() {
+        "backup" => {
+            // Flush dunia dulu supaya salinan konsisten (abaikan error: server mungkin mati).
+            let _ = write_console(state, "save-all");
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            match crate::ops::backup(&state.dir, None) {
+                Ok(()) => format!("jadwal '{}': backup selesai", sched.label),
+                Err(e) => format!("jadwal '{}': backup gagal: {e}", sched.label),
+            }
+        }
+        "command" => {
+            let cmd = sched.command.clone().unwrap_or_default();
+            match write_console(state, &cmd) {
+                Ok(()) => format!("jadwal '{}': perintah '{cmd}' terkirim", sched.label),
+                Err(e) => format!(
+                    "jadwal '{}': perintah gagal (server jalan?): {e}",
+                    sched.label
+                ),
+            }
+        }
+        "restart" => {
+            if reap(state) {
+                let _ = stop_server(state);
+                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(90);
+                while reap(state) && std::time::Instant::now() < deadline {
+                    std::thread::sleep(std::time::Duration::from_secs(1));
+                }
+            }
+            match start_server(state) {
+                Ok(m) => format!("jadwal '{}': restart: {m}", sched.label),
+                Err(e) => format!("jadwal '{}': restart gagal: {e}", sched.label),
+            }
+        }
+        other => format!("jadwal '{}': aksi tidak dikenal '{other}'", sched.label),
+    }
+}
+
+/// Thread penjadwal: cek manifest tiap 30 detik, jalankan yang jatuh tempo.
+fn scheduler_loop(state: Arc<State>) {
+    loop {
+        std::thread::sleep(std::time::Duration::from_secs(30));
+        let Ok(mut manifest) = Manifest::load(&state.dir) else {
+            continue;
+        };
+        let now = util::timestamp_now();
+        let now_unix = util::timestamp_to_unix(&now).unwrap_or(0);
+        let mut changed = false;
+        for sched in manifest.schedules.clone() {
+            if !sched.enabled {
+                continue;
+            }
+            let due = match manifest.schedule_last_run.get(&sched.id) {
+                None => true,
+                Some(last) => {
+                    let last_unix = util::timestamp_to_unix(last).unwrap_or(0);
+                    now_unix - last_unix >= (sched.every_hours as i64) * 3600
+                }
+            };
+            if due {
+                let msg = exec_schedule(&state, &sched);
+                activity_log(&state.dir, &msg);
+                manifest
+                    .schedule_last_run
+                    .insert(sched.id.clone(), now.clone());
+                changed = true;
+            }
+        }
+        if changed {
+            let _ = manifest.save(&state.dir);
+        }
+    }
+}
+
+fn percent_decode(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(if bytes[i] == b'+' { b' ' } else { bytes[i] });
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).to_string()
 }
 
 fn respond(stream: &mut TcpStream, code: u16, content_type: &str, body: &str) {
@@ -447,6 +763,475 @@ fn handle(mut stream: TcpStream, state: &State) {
                     &json_body(&json!({"message": e})),
                 ),
             },
+            ("GET", "/api/files") => {
+                let rel = query
+                    .split('&')
+                    .find_map(|kv| kv.strip_prefix("path="))
+                    .unwrap_or("");
+                let rel_decoded = percent_decode(rel);
+                match sandbox_path(&state.dir, &rel_decoded) {
+                    Ok(target) => {
+                        if !target.is_dir() {
+                            respond(
+                                &mut stream,
+                                409,
+                                "application/json",
+                                &json_body(&json!({"message": "bukan folder"})),
+                            );
+                        } else {
+                            let mut entries = Vec::new();
+                            if let Ok(rd) = std::fs::read_dir(&target) {
+                                for e in rd.flatten() {
+                                    let p = e.path();
+                                    let meta = e.metadata().ok();
+                                    entries.push(json!({
+                                        "name": e.file_name().to_string_lossy(),
+                                        "dir": p.is_dir(),
+                                        "size": meta.map(|m| m.len()).unwrap_or(0),
+                                    }));
+                                }
+                            }
+                            entries.sort_by(|a, b| {
+                                b["dir"]
+                                    .as_bool()
+                                    .cmp(&a["dir"].as_bool())
+                                    .then(a["name"].as_str().cmp(&b["name"].as_str()))
+                            });
+                            respond(
+                                &mut stream,
+                                200,
+                                "application/json",
+                                &json_body(&json!({"path": rel_decoded, "entries": entries})),
+                            );
+                        }
+                    }
+                    Err(e) => respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e})),
+                    ),
+                }
+            }
+            ("GET", "/api/file") => {
+                let rel = query
+                    .split('&')
+                    .find_map(|kv| kv.strip_prefix("path="))
+                    .unwrap_or("");
+                let rel_decoded = percent_decode(rel);
+                match sandbox_path(&state.dir, &rel_decoded) {
+                    Ok(target) => {
+                        let meta = std::fs::metadata(&target).ok();
+                        if !target.is_file() {
+                            respond(
+                                &mut stream,
+                                409,
+                                "application/json",
+                                &json_body(&json!({"message": "bukan file"})),
+                            );
+                        } else if meta.map(|m| m.len()).unwrap_or(0) > 512 * 1024 {
+                            respond(
+                                &mut stream,
+                                409,
+                                "application/json",
+                                &json_body(
+                                    &json!({"message": "file terlalu besar untuk ditampilkan (>512KB)"}),
+                                ),
+                            );
+                        } else {
+                            match std::fs::read(&target) {
+                                Ok(bytes) if bytes[..bytes.len().min(8192)].contains(&0) => {
+                                    respond(
+                                        &mut stream,
+                                        409,
+                                        "application/json",
+                                        &json_body(
+                                            &json!({"message": "file biner, tidak ditampilkan"}),
+                                        ),
+                                    )
+                                }
+                                Ok(bytes) => respond(
+                                    &mut stream,
+                                    200,
+                                    "application/json",
+                                    &json_body(
+                                        &json!({"path": rel_decoded, "content": String::from_utf8_lossy(&bytes)}),
+                                    ),
+                                ),
+                                Err(e) => respond(
+                                    &mut stream,
+                                    409,
+                                    "application/json",
+                                    &json_body(&json!({"message": e.to_string()})),
+                                ),
+                            }
+                        }
+                    }
+                    Err(e) => respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e})),
+                    ),
+                }
+            }
+            ("GET", "/api/backups") => {
+                respond(
+                    &mut stream,
+                    200,
+                    "application/json",
+                    &json_body(&json!({"backups": list_backups(&state.dir)})),
+                );
+            }
+            ("POST", "/api/backups") => match crate::ops::backup(&state.dir, None) {
+                Ok(()) => {
+                    activity_log(&state.dir, "backup dibuat dari panel web");
+                    respond(
+                        &mut stream,
+                        200,
+                        "application/json",
+                        &json_body(
+                            &json!({"message": "backup selesai", "backups": list_backups(&state.dir)}),
+                        ),
+                    )
+                }
+                Err(e) => respond(
+                    &mut stream,
+                    409,
+                    "application/json",
+                    &json_body(&json!({"message": e.to_string()})),
+                ),
+            },
+            ("POST", "/api/backup/restore") => {
+                let body_v: serde_json::Value =
+                    serde_json::from_str(&body_text).unwrap_or(serde_json::Value::Null);
+                let name = body_v
+                    .get("name")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                let confirm = body_v
+                    .get("confirm")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                if reap(state) {
+                    respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": "stop server dulu sebelum restore"})),
+                    );
+                } else if !confirm
+                    || name.is_empty()
+                    || name.contains(['/', '\\', ':'])
+                    || name.contains("..")
+                {
+                    respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(
+                            &json!({"message": "restore butuh {name, confirm:true} yang valid"}),
+                        ),
+                    );
+                } else {
+                    let result = (|| -> std::result::Result<String, String> {
+                        let src = backups_root(&state.dir).join(&name);
+                        if !src.is_dir() {
+                            return Err("folder backup tidak ditemukan".into());
+                        }
+                        let src_props = util::read_properties(&src.join("server.properties"));
+                        let level = src_props
+                            .get("level-name")
+                            .cloned()
+                            .unwrap_or_else(|| "world".into());
+                        if level.contains(['/', '\\', ':']) || level.contains("..") {
+                            return Err("nama level dalam backup tidak valid".into());
+                        }
+                        // Cadangkan keadaan sekarang dulu (bisa di-undo).
+                        let pre = backups_root(&state.dir)
+                            .join(format!("pre-restore-{}", util::timestamp_now()));
+                        crate::ops::backup(&state.dir, Some(pre)).map_err(|e| e.to_string())?;
+                        let world_dst = state.dir.join(&level);
+                        if world_dst.exists() {
+                            std::fs::remove_dir_all(&world_dst).map_err(|e| e.to_string())?;
+                        }
+                        let world_src = src.join(&level);
+                        if world_src.is_dir() {
+                            util::copy_dir_recursive(&world_src, &world_dst)
+                                .map_err(|e| e.to_string())?;
+                        }
+                        let props_src = src.join("server.properties");
+                        if props_src.exists() {
+                            std::fs::copy(&props_src, state.dir.join("server.properties"))
+                                .map_err(|e| e.to_string())?;
+                        }
+                        Ok(format!("backup '{name}' direstore (keadaan sebelum restore dicadangkan sebagai pre-restore)"))
+                    })();
+                    match result {
+                        Ok(msg) => {
+                            activity_log(&state.dir, &format!("restore backup: {msg}"));
+                            respond(
+                                &mut stream,
+                                200,
+                                "application/json",
+                                &json_body(&json!({"message": msg})),
+                            )
+                        }
+                        Err(e) => respond(
+                            &mut stream,
+                            409,
+                            "application/json",
+                            &json_body(&json!({"message": e})),
+                        ),
+                    }
+                }
+            }
+            ("POST", "/api/settings") => {
+                let body_v: serde_json::Value =
+                    serde_json::from_str(&body_text).unwrap_or(serde_json::Value::Null);
+                let mut updates: Vec<(String, String)> = Vec::new();
+                let mut err: Option<String> = None;
+                if let Some(motd) = body_v.get("motd").and_then(|v| v.as_str()) {
+                    if motd.contains(['\n', '\r']) || motd.chars().count() > 120 {
+                        err = Some("motd tidak valid (maks 120 karakter, tanpa baris baru)".into());
+                    } else {
+                        updates.push(("motd".into(), motd.to_string()));
+                    }
+                }
+                if let Some(mp) = body_v.get("maxPlayers").and_then(|v| v.as_u64()) {
+                    if !(1..=1000).contains(&mp) {
+                        err = Some("maxPlayers harus 1..1000".into());
+                    } else {
+                        updates.push(("max-players".into(), mp.to_string()));
+                    }
+                }
+                if let Some(e) = err {
+                    respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e})),
+                    );
+                } else if updates.is_empty() {
+                    respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": "tidak ada setelan yang dikirim"})),
+                    );
+                } else {
+                    let refs: Vec<(&str, &str)> = updates
+                        .iter()
+                        .map(|(k, v)| (k.as_str(), v.as_str()))
+                        .collect();
+                    match set_properties(&state.dir, &refs) {
+                        Ok(()) => {
+                            activity_log(
+                                &state.dir,
+                                &format!("setelan diubah dari panel: {updates:?}"),
+                            );
+                            respond(
+                                &mut stream,
+                                200,
+                                "application/json",
+                                &json_body(
+                                    &json!({"message": "setelan disimpan (berlaku penuh setelah server restart)", "updated": updates}),
+                                ),
+                            )
+                        }
+                        Err(e) => respond(
+                            &mut stream,
+                            409,
+                            "application/json",
+                            &json_body(&json!({"message": e})),
+                        ),
+                    }
+                }
+            }
+            ("GET", "/api/schedules") => {
+                let schedules = Manifest::load(&state.dir)
+                    .map(|m| serde_json::to_value(&m.schedules).unwrap_or(serde_json::Value::Null))
+                    .unwrap_or(serde_json::Value::Null);
+                respond(
+                    &mut stream,
+                    200,
+                    "application/json",
+                    &json_body(&json!({"schedules": schedules})),
+                );
+            }
+            ("POST", "/api/schedules") => {
+                let body_v: serde_json::Value =
+                    serde_json::from_str(&body_text).unwrap_or(serde_json::Value::Null);
+                let label = body_v
+                    .get("label")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                let action = body_v
+                    .get("action")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                let every = body_v
+                    .get("everyHours")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0);
+                let command = body_v
+                    .get("command")
+                    .and_then(|v| v.as_str())
+                    .map(str::to_string);
+                if label.is_empty()
+                    || label.chars().count() > 60
+                    || !["backup", "command", "restart"].contains(&action.as_str())
+                    || !(1..=8760).contains(&every)
+                    || (action == "command" && command.as_deref().unwrap_or("").trim().is_empty())
+                {
+                    respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(
+                            &json!({"message": "jadwal tidak valid (label, aksi backup/command/restart, tiap 1..8760 jam, command wajib untuk aksi command)"}),
+                        ),
+                    );
+                } else {
+                    match Manifest::load(&state.dir) {
+                        Ok(mut m) => {
+                            let id = util::sha256_hex(
+                                format!("{label}{} {}", util::timestamp_now(), action).as_bytes(),
+                            )[..8]
+                                .to_string();
+                            m.schedules.push(crate::install::Schedule {
+                                id: id.clone(),
+                                label: label.clone(),
+                                action,
+                                every_hours: every,
+                                command,
+                                enabled: true,
+                            });
+                            match m.save(&state.dir) {
+                                Ok(()) => {
+                                    activity_log(&state.dir, &format!("jadwal dibuat: {label}"));
+                                    respond(
+                                        &mut stream,
+                                        200,
+                                        "application/json",
+                                        &json_body(
+                                            &json!({"message": format!("jadwal '{label}' dibuat"), "id": id}),
+                                        ),
+                                    )
+                                }
+                                Err(e) => respond(
+                                    &mut stream,
+                                    409,
+                                    "application/json",
+                                    &json_body(&json!({"message": e.to_string()})),
+                                ),
+                            }
+                        }
+                        Err(e) => respond(
+                            &mut stream,
+                            409,
+                            "application/json",
+                            &json_body(&json!({"message": e.to_string()})),
+                        ),
+                    }
+                }
+            }
+            ("POST", "/api/schedules/run") => {
+                let body_v: serde_json::Value =
+                    serde_json::from_str(&body_text).unwrap_or(serde_json::Value::Null);
+                let id = body_v
+                    .get("id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                match Manifest::load(&state.dir) {
+                    Ok(mut m) => {
+                        if let Some(sched) = m.schedules.iter().find(|s| s.id == id).cloned() {
+                            let msg = exec_schedule(state, &sched);
+                            m.schedule_last_run
+                                .insert(id.clone(), util::timestamp_now());
+                            let _ = m.save(&state.dir);
+                            activity_log(&state.dir, &msg);
+                            respond(
+                                &mut stream,
+                                200,
+                                "application/json",
+                                &json_body(&json!({"message": msg})),
+                            )
+                        } else {
+                            respond(
+                                &mut stream,
+                                409,
+                                "application/json",
+                                &json_body(&json!({"message": "jadwal tidak ditemukan"})),
+                            )
+                        }
+                    }
+                    Err(e) => respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e.to_string()})),
+                    ),
+                }
+            }
+            ("POST", "/api/schedules/delete") => {
+                let body_v: serde_json::Value =
+                    serde_json::from_str(&body_text).unwrap_or(serde_json::Value::Null);
+                let id = body_v
+                    .get("id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                match Manifest::load(&state.dir) {
+                    Ok(mut m) => {
+                        m.schedules.retain(|s| s.id != id);
+                        m.schedule_last_run.remove(&id);
+                        match m.save(&state.dir) {
+                            Ok(()) => respond(
+                                &mut stream,
+                                200,
+                                "application/json",
+                                &json_body(&json!({"message": "jadwal dihapus"})),
+                            ),
+                            Err(e) => respond(
+                                &mut stream,
+                                409,
+                                "application/json",
+                                &json_body(&json!({"message": e.to_string()})),
+                            ),
+                        }
+                    }
+                    Err(e) => respond(
+                        &mut stream,
+                        409,
+                        "application/json",
+                        &json_body(&json!({"message": e.to_string()})),
+                    ),
+                }
+            }
+            ("GET", "/api/activity") => {
+                let text = std::fs::read_to_string(state.dir.join("mchost-activity.log"))
+                    .unwrap_or_default();
+                let lines: Vec<&str> = text
+                    .lines()
+                    .rev()
+                    .take(30)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .collect();
+                respond(
+                    &mut stream,
+                    200,
+                    "application/json",
+                    &json_body(&json!({"lines": lines})),
+                );
+            }
             _ => respond(
                 &mut stream,
                 404,
@@ -511,6 +1296,7 @@ pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
         token,
         managed: Mutex::new(None),
         lines: Arc::new(Mutex::new(VecDeque::new())),
+        players: Arc::new(Mutex::new(HashSet::new())),
     });
     let thread_state = Arc::clone(&state);
     std::thread::spawn(move || {
@@ -521,6 +1307,8 @@ pub fn spawn(dir: &Path, port: u16) -> Result<UiHandle> {
             }
         }
     });
+    let sched_state = Arc::clone(&state);
+    std::thread::spawn(move || scheduler_loop(sched_state));
     Ok(UiHandle { url, state })
 }
 

@@ -89,6 +89,19 @@ def main():
     st, body = req("POST", base + "/api/address/check", token, {})
     chk = json.loads(body) if body else {}
     check("POST /api/address/check belum terverifikasi -> 409 + messages", st == 409 and bool(chk.get("messages")))
+    st, body = req("GET", base + "/api/files?path=", token)
+    check("GET /api/files memuat daftar instance", st == 200 and "server.properties" in body)
+    st, body = req("GET", base + "/api/file?path=server.properties", token)
+    check("GET /api/file membaca server.properties", st == 200 and "server-port" in body)
+    st, body = req("GET", base + "/api/backups", token)
+    check("GET /api/backups berbentuk list", st == 200 and "backups" in body)
+    st, body = req("GET", base + "/api/activity", token)
+    check("GET /api/activity berbentuk list", st == 200 and "lines" in body)
+    st, body = req("POST", base + "/api/settings", token, {"motd": "MCHOST Beta", "maxPlayers": 20})
+    check("POST /api/settings (nilai sama) diterima", st == 200)
+    st, body = req("POST", base + "/api/schedules", token, {"label": "uji-check", "action": "backup", "everyHours": 24})
+    sched = json.loads(body) if st == 200 else {}
+    check("POST /api/schedules membuat jadwal backup", st == 200 and bool(sched.get("id")))
     st, _ = req("POST", base + "/api/console", token, {"cmd": "list"})
     check("console sebelum start -> 409", st == 409)
 
@@ -102,6 +115,14 @@ def main():
     st, body = req("GET", base + "/api/logs?n=500", token)
     joined = "\n".join(json.loads(body).get("lines", [])) if st == 200 else ""
     check("respons perf muncul di log", ("TPS" in joined or "Belum ada sampel" in joined))
+    st, body = req("GET", base + "/api/status", token)
+    live = json.loads(body) if st == 200 else {}
+    check("status live: rssMb terisi + playersOnline ada", st == 200 and live.get("rssMb") is not None and "playersOnline" in live)
+    if sched.get("id"):
+        st, body = req("POST", base + "/api/schedules/run", token, {"id": sched["id"]})
+        check("POST /api/schedules/run mengeksekusi backup", st == 200 and "selesai" in body.lower())
+        st, _ = req("POST", base + "/api/schedules/delete", token, {"id": sched["id"]})
+        check("POST /api/schedules/delete menghapus jadwal", st == 200)
 
     if args.screenshot:
         import os, tempfile

@@ -104,6 +104,12 @@ pub fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<u64> {
         if meta.is_dir() {
             copied += copy_dir_recursive(&from, &to)?;
         } else if meta.is_file() {
+            // session.lock dipegang proses Minecraft yang sedang jalan
+            // (Windows: ERROR_LOCK_VIOLATION saat copy). File ini tidak
+            // berisi data pemain — aman dilewati saat backup/restore.
+            if entry.file_name() == "session.lock" {
+                continue;
+            }
             fs::copy(&from, &to)?;
             copied += meta.len();
         }
@@ -322,6 +328,29 @@ pub fn timestamp_now() -> String {
     format!("{year:04}{m:02}{d:02}-{h:02}{mi:02}{s:02}")
 }
 
+/// Invers `timestamp_now`: "YYYYMMDD-HHMMSS" (UTC) -> UNIX epoch detik.
+pub fn timestamp_to_unix(ts: &str) -> Option<i64> {
+    let b = ts.as_bytes();
+    if b.len() != 15 || b[8] != b'-' {
+        return None;
+    }
+    let num = |range: std::ops::Range<usize>| ts.get(range)?.parse::<i64>().ok();
+    let (year, month, day) = (num(0..4)?, num(4..6)?, num(6..8)?);
+    let (hh, mm, ss) = (num(9..11)?, num(11..13)?, num(13..15)?);
+    if !(1..=12).contains(&month) || !(1..=31).contains(&day) || hh > 23 || mm > 59 || ss > 60 {
+        return None;
+    }
+    // days_from_civil (Howard Hinnant)
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let mp = if month > 2 { month - 3 } else { month + 9 };
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    Some(days * 86_400 + hh * 3600 + mm * 60 + ss)
+}
+
 pub fn write_if_absent(path: &Path, content: &str, overwrite: bool) -> Result<bool> {
     if path.exists() && !overwrite {
         return Ok(false);
@@ -433,6 +462,15 @@ mod tests {
         let t = verification_token();
         assert_eq!(t.len(), 32);
         assert!(t.chars().all(|c| c.is_ascii_hexdigit()));
+    }
+
+    #[test]
+    fn timestamp_roundtrip() {
+        assert_eq!(timestamp_to_unix("19700101-000000"), Some(0));
+        assert_eq!(timestamp_to_unix("20260101-000000"), Some(1_767_225_600));
+        assert!(timestamp_to_unix("20261214-023527").unwrap() > 0);
+        assert!(timestamp_to_unix("sampah").is_none());
+        assert!(timestamp_to_unix("20261301-000000").is_none());
     }
 
     #[test]

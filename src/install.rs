@@ -36,6 +36,31 @@ pub struct Manifest {
     pub address_verified_host: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub address_verified_utc: Option<String>,
+    /// Template instance ala egg panel besar (smp/mini/ramai/hardcore).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<String>,
+    /// Jadwal otomatis ala schedules Pterodactyl: backup/command/restart berkala.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub schedules: Vec<Schedule>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub schedule_last_run: std::collections::BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Schedule {
+    pub id: String,
+    pub label: String,
+    /// "backup" | "command" | "restart"
+    pub action: String,
+    pub every_hours: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command: Option<String>,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl Manifest {
@@ -63,6 +88,10 @@ pub struct InstallOptions {
     pub skip_fabric_api: bool,
     /// Alamat custom untuk pemain (domain/IP publik), murni untuk ditampilkan.
     pub public_address: Option<String>,
+    pub template_name: String,
+    pub gamemode: String,
+    pub difficulty: String,
+    pub hardcore: bool,
 }
 
 /// Jar launcher server yang dihasilkan fabric-installer.
@@ -283,6 +312,9 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
         seed: opts.seed.clone(),
         profile: opts.profile,
         online_mode: opts.online_mode,
+        gamemode: opts.gamemode.clone(),
+        difficulty: opts.difficulty.clone(),
+        hardcore: opts.hardcore,
     };
     let wrote_props = util::write_if_absent(
         &dir.join("server.properties"),
@@ -352,6 +384,9 @@ pub fn install(opts: &InstallOptions) -> Result<Manifest> {
         address_verify_token: None,
         address_verified_host: None,
         address_verified_utc: None,
+        template: Some(opts.template_name.clone()),
+        schedules: Vec::new(),
+        schedule_last_run: std::collections::BTreeMap::new(),
     };
     manifest.save(dir)?;
     let shown_address = match &manifest.public_address {

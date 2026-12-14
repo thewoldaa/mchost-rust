@@ -104,6 +104,61 @@ pub struct ServerSettings {
     pub seed: Option<String>,
     pub profile: MemoryProfile,
     pub online_mode: bool,
+    pub gamemode: String,
+    pub difficulty: String,
+    pub hardcore: bool,
+}
+
+/// Template instance ala "egg" panel besar (Pterodactyl/MCSManager),
+/// versi mungilnya: satu nama memilih profil RAM + pemain + aturan game.
+#[derive(Debug, Clone)]
+pub struct Template {
+    pub name: &'static str,
+    pub memory: MemoryProfile,
+    pub players: u32,
+    pub gamemode: &'static str,
+    pub difficulty: &'static str,
+    pub hardcore: bool,
+}
+
+pub fn template_by_name(s: &str) -> Result<Template, String> {
+    match s.trim().to_ascii_lowercase().as_str() {
+        "smp" | "default" => Ok(Template {
+            name: "smp",
+            memory: MemoryProfile::Default1g,
+            players: 20,
+            gamemode: "survival",
+            difficulty: "normal",
+            hardcore: false,
+        }),
+        "mini" => Ok(Template {
+            name: "mini",
+            memory: MemoryProfile::Small512,
+            players: 10,
+            gamemode: "survival",
+            difficulty: "normal",
+            hardcore: false,
+        }),
+        "ramai" => Ok(Template {
+            name: "ramai",
+            memory: MemoryProfile::Large2g,
+            players: 50,
+            gamemode: "survival",
+            difficulty: "normal",
+            hardcore: false,
+        }),
+        "hardcore" => Ok(Template {
+            name: "hardcore",
+            memory: MemoryProfile::Default1g,
+            players: 20,
+            gamemode: "survival",
+            difficulty: "hard",
+            hardcore: true,
+        }),
+        other => Err(format!(
+            "template tidak dikenal: '{other}' (pilihan: smp, mini, ramai, hardcore)"
+        )),
+    }
 }
 
 /// `server.properties` versi ringan. Kunci yang tidak ditulis dibiarkan
@@ -120,9 +175,9 @@ pub fn server_properties(s: &ServerSettings) -> String {
     out.push_str(&format!("server-port={}\n", s.port));
     out.push_str(&format!("max-players={}\n", s.max_players));
     out.push_str("level-name=world\n");
-    out.push_str("gamemode=survival\n");
-    out.push_str("difficulty=normal\n");
-    out.push_str("hardcore=false\n");
+    out.push_str(&format!("gamemode={}\n", s.gamemode));
+    out.push_str(&format!("difficulty={}\n", s.difficulty));
+    out.push_str(&format!("hardcore={}\n", s.hardcore));
     out.push_str(&format!("online-mode={}\n", s.online_mode));
     out.push_str("pvp=true\n");
     out.push_str(&format!("view-distance={}\n", s.profile.view_distance()));
@@ -179,6 +234,9 @@ mod tests {
             seed: Some("12345".into()),
             profile: MemoryProfile::Default1g,
             online_mode: true,
+            gamemode: "survival".into(),
+            difficulty: "normal".into(),
+            hardcore: false,
         };
         let p = server_properties(&s);
         assert!(p.contains("view-distance=6\n"), "{p}");
@@ -197,11 +255,39 @@ mod tests {
             seed: None,
             profile: MemoryProfile::Small512,
             online_mode: true,
+            gamemode: "survival".into(),
+            difficulty: "normal".into(),
+            hardcore: false,
         };
         let p = server_properties(&s);
         assert!(p.contains("view-distance=4\n"));
         assert!(p.contains("simulation-distance=3\n"));
         assert!(!p.contains("level-seed="));
+    }
+
+    #[test]
+    fn templates_resolve() {
+        let mini = template_by_name("mini").unwrap();
+        assert_eq!(mini.memory, MemoryProfile::Small512);
+        assert_eq!(mini.players, 10);
+        let hc = template_by_name("Hardcore").unwrap();
+        assert!(hc.hardcore);
+        assert_eq!(hc.difficulty, "hard");
+        assert!(template_by_name("ngawur").is_err());
+        let s = ServerSettings {
+            name: "HC".into(),
+            port: 25565,
+            max_players: hc.players,
+            seed: None,
+            profile: hc.memory,
+            online_mode: true,
+            gamemode: hc.gamemode.into(),
+            difficulty: hc.difficulty.into(),
+            hardcore: hc.hardcore,
+        };
+        let p = server_properties(&s);
+        assert!(p.contains("hardcore=true\n"), "{p}");
+        assert!(p.contains("difficulty=hard\n"));
     }
 
     #[test]

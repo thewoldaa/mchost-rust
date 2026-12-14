@@ -19,11 +19,14 @@ mchost (Rust CLI, src/)
 ├── status    Versi terpasang, MOTD/port, IP LAN untuk pemain, ukuran folder
 ├── backup    Salin world + config + mods (paling aman saat server stop)
 ├── update    Refresh Fabric API (pin tetap) + mchost-core dari GitHub Release
-├── ui        Panel web lokal di 127.0.0.1 (src/ui.rs + src/ui.html embedded):
-│             status instance, alamat pemain (IP termask default, toggle),
-│             start/stop server yang dikelola panel, konsol + log langsung,
-│             ganti profil RAM, dan verifikasi domain (TXT) dari web.
-│             API JSON bertoken per-sesi; tidak pernah bind ke jaringan luar.
+├── ui        Panel web lokal di 127.0.0.1 (src/ui.rs + src/ui.html embedded),
+│             tab ala panel hosting besar: Ringkasan (KPI: pemain online
+│             dari log, uptime, RSS proses, heap), Konsol, File & Backup
+│             (file manager sandbox + backup/restore), Setelan & Jadwal
+│             (MOTD/pemain max, jadwal backup/command/restart di manifest,
+│             dicek thread tiap 30s). API JSON bertoken per-sesi; IP
+│             termask secara default di halaman. Riset referensi panel:
+│             docs/references-minecraft-panels.md.
 ├── install-app/uninstall-app
 │             Windows: salin exe ke Programs\mchost, shortcut Start Menu +
 │             Desktop (tray --open), entri registry Uninstall; icon exe

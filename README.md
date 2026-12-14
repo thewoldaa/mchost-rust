@@ -7,7 +7,7 @@ dioperasikan penuh lewat CLI (nyaman dari SSH).
 Pemain tidak perlu memasang apa pun: cukup **Minecraft Java 26.1.2 biasa**,
 lalu masuk dengan **IP server**. Mod `mchost-core` hidup hanya di server.
 
-> Beta `0.0.06`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
+> Beta `0.0.07`. Semua versi di-pin: Minecraft 26.1.2 · Fabric Loader 0.20.1 ·
 > Fabric API 0.155.5+26.1.2 · Java 25. Desain & alasan teknis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Pasang & jalankan
@@ -88,10 +88,22 @@ mchost ui --dir instances/smp --port 9000
 
 Panel jalan hanya di `127.0.0.1` (tidak pernah ke jaringan luar) dan
 API-nya dilindungi token per-sesi yang dicetak CLI saat start — jangan
-teruskan port panel ini ke internet. Isinya: status instance, alamat
-pemain (IP **disamarkan secara default**, ada tombol tampilkan/sembunyikan
-untuk screenshot yang aman), tombol Mulai/Stop server, konsol, dan log
-langsung. Semua tetap dikendalikan dari CLI yang sama; perintah lama
+teruskan port panel ini ke internet. Panelnya kini bertab ala panel
+hosting besar (Pterodactyl/Crafty/MCSManager — risetnya di
+[docs/references-minecraft-panels.md](docs/references-minecraft-panels.md)):
+
+- **Ringkasan** — kartu KPI (status, pemain online, uptime, RAM proses,
+  heap, footprint), status instance, alamat pemain (IP **disamarkan
+  secara default** + tombol tampilkan), kontrol Mulai/Stop, profil RAM,
+  verifikasi domain, dan aktivitas terakhir.
+- **Konsol** — log langsung + kirim perintah ke server.
+- **File & Backup** — jelajahi file instance (sandbox), baca file teks,
+  buat backup, dan restore backup (dengan auto-backup pra-restore;
+  restore ditolak saat server jalan).
+- **Setelan & Jadwal** — MOTD/maks pemain, plus jadwal otomatis
+  (backup/perintah/restart tiap N jam) yang jalan selama panel hidup.
+
+Semua tetap dikendalikan dari CLI yang sama; perintah lama
 (`install`, `run`, `status`, `address`, `backup`, `update`, `doctor`)
 tidak berubah. Uji otomatis panel: `python scripts/check_ui.py`.
 
@@ -167,7 +179,7 @@ Lalu `mchost install --core-jar mods/mchost-core/build/libs/mchost-core-0.0.02.j
 
 Repo: `thewoldaa/mchost-rust` · CI (`.github/workflows/build.yml`) membangun
 Rust (Windows+Linux) dan mod Fabric di setiap push.
-Setiap beta dirilis sebagai **tag `beta-0.0.06`** + GitHub Release (binary
+Setiap beta dirilis sebagai **tag `beta-0.0.07`** + GitHub Release (binary
 `.exe`/Linux + jar mod). Ada masalah? Checkout tag sebelumnya atau ambil
 binary dari Release lama — rollback kode, bukan downgrade versi Minecraft
 (format world 26.1.2 tidak bisa mundur). Backup world sebelum update besar.
