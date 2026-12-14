@@ -10,7 +10,6 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use crate::util::Result;
 
@@ -72,6 +71,7 @@ fn ps_quote(s: &str) -> String {
 
 #[cfg(windows)]
 fn install_windows(instance_dir: &Path) -> Result<()> {
+    use std::process::Command;
     let exe = std::fs::canonicalize(std::env::current_exe()?)?;
     let instance_abs = absolute(instance_dir);
     fs::create_dir_all(&instance_abs)?;
@@ -158,6 +158,7 @@ $s.WorkingDirectory = $work; $s.Description = $desc; $s.IconLocation = \"$target
 
 #[cfg(windows)]
 fn uninstall_windows() -> Result<()> {
+    use std::process::Command;
     let install_dir = install_dir_windows();
     // Hapus shortcut + entri registry dulu (file exe yang sedang jalan tidak bisa dihapus langsung).
     let start_menu_dir = std::env::var_os("APPDATA")
